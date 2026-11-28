@@ -1,0 +1,21 @@
+{
+  "test_total": 500,
+  "unseen_gold_text_sample_size": 55,
+  "test_truncation": {
+    "dense": {
+      "max_input_tokens": 512,
+      "truncated_paragraphs": 13,
+      "candidates": 5000,
+      "truncated_queries": 0,
+      "cached_ranking_disagreements": 0
+    },
+    "cross": {
+      "max_input_tokens": 384,
+      "truncated_paragraphs": 59,
+      "candidates": 5000,
+      "truncated_queries": 0,
+      "cached_ranking_disagreements": 0
+    }
+  },
+  "timing": "Total latency is a serial estimate using the uncached selector plus reader time. Full context has reader time only. Oracle has no deployable selector time."
+}

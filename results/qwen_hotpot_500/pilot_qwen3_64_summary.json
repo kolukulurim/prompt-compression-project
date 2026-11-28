@@ -1,0 +1,14 @@
+{
+  "n": 32,
+  "em": 0.5,
+  "f1": 0.5416666666666666,
+  "gold_recall": 0.859375,
+  "all_gold_rate": 0.8125,
+  "mean_prompt_tokens": 543.40625,
+  "abstentions": 6,
+  "output_cap_hits": 0,
+  "max_prompt_tokens": 2616,
+  "peak_allocated_gib": 10.015570640563965,
+  "peak_reserved_gib": 11.1328125,
+  "cap_hit_conditions": []
+}
