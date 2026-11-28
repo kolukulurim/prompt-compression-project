@@ -324,23 +324,24 @@ The picture is the same, but `full` is missing 28 answers and there was no signi
 ## Setup
 
 ```bash
-# Project virtual environment (Windows; on Linux/macOS use .venv/bin/python)
-py -3.14 -m venv .venv
-.venv\Scripts\python -m pip install torch --index-url https://download.pytorch.org/whl/cu128   # CUDA build (RTX 50-series needs CUDA 12.8+)
-.venv\Scripts\python -m pip install -r requirements.txt
+# Python 3.12 via the Windows launcher (on Linux/macOS use python3.12). Plain `py` may start a newer Python without these packages.
+py -3.12 -m pip install torch --index-url https://download.pytorch.org/whl/cu128   # CUDA build (RTX 50-series needs CUDA 12.8+)
+py -3.12 -m pip install -r requirements.txt
 
-# Register it as a Jupyter kernel, then pick "Prompt Optimizer NLP (.venv, CUDA)" in VS Code / Jupyter
-.venv\Scripts\python -m ipykernel install --user --name prompt-optimizer-nlp --display-name "Prompt Optimizer NLP (.venv, CUDA)"
+# Register it as a Jupyter kernel, then pick "Prompt Optimizer NLP (Python 3.12, CUDA)" in VS Code / Jupyter
+py -3.12 -m ipykernel install --user --name prompt-optimizer-nlp --display-name "Prompt Optimizer NLP (Python 3.12, CUDA)"
 ```
+
+`r5_4epochs` ran on Python 3.12.10 with the versions noted in `requirements.txt`. A virtual environment (`py -3.12 -m venv .venv`) works too. Keep the same `transformers` version between runs, or the answer cache can't be reused (see *Caching*).
 
 **Single run:** open the notebook and Run All. Section 1 should print `CUDA: True` and the GPU name.
 
 **Full sweep** (6 MiniLM runs + `r6_qwen3_4b`). The 5 MiniLM runs still to do and `r6_qwen3_4b` should take roughly 5–6 h on an RTX 5070 Ti. The `full`, `oracle`, `random` and `bm25` answers for the 1,300 questions are already cached. If the Python and `transformers` versions stay the same, each MiniLM run only generates its own `minilm@k` answers, and the Qwen3-4B run takes most of the remaining answer time.
 
 ```bash
-.venv\Scripts\python run_experiments.py              # every run; runs already in results/experiments.csv are skipped
-.venv\Scripts\python run_experiments.py r4_len384    # a single run
-.venv\Scripts\python run_experiments.py --fresh      # new sweep: first move the old CSV and best model to backups
+py -3.12 run_experiments.py              # every run; runs already in results/experiments.csv are skipped
+py -3.12 run_experiments.py r4_len384    # a single run
+py -3.12 run_experiments.py --fresh      # new sweep: first move the old CSV and best model to backups
 ```
 
 - To continue the current sweep, run it **without** `--fresh`; `--fresh` would move the `r5_4epochs` results to a backup. `r6_qwen3_4b` runs last and reuses the best saved MiniLM.
