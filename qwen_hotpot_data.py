@@ -30,6 +30,8 @@ ABSTENTION = "If the passages do not provide enough information, return ‘Insuf
 PROMPT_FORMAT = "{instruction}\n\nPassages:\n{passages}\n\nQuestion: {question}"
 DEV_SEED = 20261119
 TEST_SEED = 42
+N_TEST = 1500  # test questions, the same number as N_EVAL_QUESTIONS in relevance_classifier.ipynb
+N_DEV = 100    # dev questions, used only to choose the instruction template
 K_VALUES = tuple(range(1, 6))
 SELECTORS = ("dense", "cross")
 CONDITIONS = ("full", "oracle", *(f"{selector}@{k}" for selector in SELECTORS for k in K_VALUES))
@@ -62,6 +64,18 @@ def file_hash(path):
         return hashlib.file_digest(source, "sha256").hexdigest()
 
 
+def best_run(repo):
+    """The run that results/experiments.csv marks as the best model."""
+    path = repo / "results" / "experiments.csv"
+    if not path.is_file():
+        raise FileNotFoundError(f"{path} is missing. Finish a notebook run first.")
+    with path.open(encoding="utf-8-sig", newline="") as source:
+        best = [row["run"] for row in csv.DictReader(source) if row.get("best_model", "").lower() == "true"]
+    if not best:
+        raise ValueError("results/experiments.csv marks no best run. Finish a notebook run first.")
+    return best[0]
+
+
 def checkpoint_info(folder):
     meta_path = folder / "best_run.json"
     if not meta_path.is_file():
@@ -76,8 +90,7 @@ def checkpoint_info(folder):
     tokenizer_files = [p for p in (folder / "tokenizer.json", folder / "vocab.txt") if p.is_file()]
     if not all(p.is_file() for p in required) or not weights or not tokenizer_files:
         raise FileNotFoundError(f"Missing model config, tokenizer files or fine-tuned weights in {folder}")
-    with (Path(__file__).parent / "results" / "experiments.csv").open(encoding="utf-8-sig", newline="") as source:
-        recorded_best = next(row["run"] for row in csv.DictReader(source) if row["best_model"].lower() == "true")
+    recorded_best = best_run(Path(__file__).parent)
     if meta["run"] != recorded_best:
         raise ValueError(f"This repo records {recorded_best} as the best run. The supplied checkpoint is {meta['run']}.")
     return {"metadata": meta, "weights": [file.name for file in weights],
@@ -110,7 +123,9 @@ def gold_positions(row, pairs):
 
 
 def historical_ids(repo, split):
-    name = "r5_4epochs_answers.csv" if split == "test" else "r5_4epochs_dev_answers.csv"
+    # Question IDs in the order the notebook's best run answered them (its first N_EVAL_QUESTIONS)
+    run = best_run(repo)
+    name = f"{run}_answers.csv" if split == "test" else f"{run}_dev_answers.csv"
     with (repo / "results" / "runs" / name).open(newline="", encoding="utf-8-sig") as f:
         return [row["qid"] for row in csv.DictReader(f) if row["condition"] == "full"]
 
@@ -136,8 +151,9 @@ def prepare(out):
     repo = Path(__file__).parent
     history = {s: historical_ids(repo, s) for s in old_order}
     for s, qids in history.items():
-        if len(qids) != 300 or list(old_order[s]["id"][:300]) != qids:
-            raise ValueError(f"Reconstructed {s} order disagrees with the notebook's historical 300 IDs.")
+        # Works for any number of notebook questions (300, 1,300, 1,500): they must be the start of the same order
+        if not qids or list(old_order[s]["id"][:len(qids)]) != qids:
+            raise ValueError(f"Reconstructed {s} order disagrees with the question IDs the notebook saved.")
 
     train_titles, train_text = set(), set()
     for row in splits["train"].select_columns(["context"]):
@@ -166,11 +182,11 @@ def prepare(out):
         return audit["candidate_count"] == 10 and audit["gold_count"] > 0 and not audit["missing_gold_titles"]
 
     test_order = list(old_order["test"]["id"])
-    test_ids = [qid for qid in test_order if eligible(qid)][:300]
+    test_ids = [qid for qid in test_order if eligible(qid)][:N_TEST]
     dev_eligible = [qid for qid in ids["dev"] if eligible(qid)]
-    dev_ids = random.Random(DEV_SEED).sample(dev_eligible, 100)
-    if len(test_ids) != 300:
-        raise ValueError("There are fewer than 300 eligible test questions.")
+    dev_ids = random.Random(DEV_SEED).sample(dev_eligible, N_DEV)
+    if len(test_ids) != N_TEST:
+        raise ValueError(f"There are fewer than {N_TEST} eligible test questions.")
 
     examples = {}
     for split, sample in (("dev", dev_ids), ("test", test_ids)):
@@ -210,10 +226,11 @@ def prepare(out):
         "dataset": DATASET, "revision": DATA_REVISION, "configuration": "distractor",
         "split_arguments": SPLIT, "split_sizes": SPLIT_SIZES, "id_intersections": 0,
         "data_software": {p: version(p) for p in ("datasets", "numpy", "pyarrow")},
-        "previous_use": "Historical 300 test IDs informed prompt tuning, and the full project test split was scored.",
+        "previous_use": "The first 300 test IDs of this order informed prompt tuning, and the full project test split was scored.",
         "test_policy": "Keep historical seeded order and fill from its continuation only if an old ID is ineligible.",
         "test_seed": TEST_SEED, "dev_seed": DEV_SEED, "pilot_ids": pilot_ids,
-        "historical_test_replacements": [qid for qid in history["test"] if qid not in test_ids],
+        "test_sample_size": N_TEST, "dev_sample_size": N_DEV,
+        "historical_test_replacements": [qid for qid in test_order[:N_TEST] if not eligible(qid)],
         "eligibility": "Exactly 10 supplied passages, at least one gold paragraph and all annotated titles present.",
         "prompts": TEMPLATES, "abstention": ABSTENTION, "format": PROMPT_FORMAT, "passage_separator": "\n\n",
         "models": MODELS, "dense": DENSE,
@@ -222,7 +239,7 @@ def prepare(out):
     write_csv(out / "paragraph_overlap.csv", audit_rows)
     write_json(out / "overlap_summary.json", summary)
     write_json(out / "question_ids.json", {**ids, "dev_sample": dev_ids, "test_sample": test_ids,
-                                           "pilot": pilot_ids, "historical_test_sample": history["test"]})
+                                           "pilot": pilot_ids, "historical_test_sample": test_order[:N_TEST]})
     write_json(out / "prepared.json", {"manifest": manifest, "examples": examples})
     print(f"Prepared {len(dev_ids)} dev and {len(test_ids)} test questions. Audit in {out / 'overlap_summary.json'}.")
 
@@ -246,6 +263,11 @@ def make_messages(inputs, indices, template):
 def clean_answer(raw):
     # Keep the whole completion, including accidental explanations, to avoid rescuing answers after the fact.
     return raw.strip()
+
+
+def is_abstention(answer):
+    # "Insufficient evidence", ignoring case, spaces, quotes and a final full stop (Qwen3 adds the full stop)
+    return normalized(answer).strip(" .!'\"‘’“”") == "insufficient evidence"
 
 
 def answer_scores(prediction, gold):

@@ -12,8 +12,8 @@ from pathlib import Path
 from time import perf_counter
 
 from qwen_hotpot_data import (
-    ABSTENTION, CONDITIONS, DENSE, MODELS, SELECTORS, TEMPLATES, answer_scores,
-    checkpoint_info, clean_answer, file_hash, load_json, make_messages,
+    ABSTENTION, CONDITIONS, DENSE, MODELS, N_TEST, SELECTORS, TEMPLATES, answer_scores,
+    checkpoint_info, clean_answer, file_hash, is_abstention, load_json, make_messages,
     prepare, select_indices, selector_text, write_csv, write_json,
 )
 
@@ -62,6 +62,22 @@ def software():
 def code_hash():
     root = Path(__file__).parent
     return {name: file_hash(root / name) for name in ("evaluate_qwen_hotpot.py", "qwen_hotpot_data.py")}
+
+
+def check_prepared(db, prepared_path, read_only):
+    # Stages that add data must use the code that made this folder, so results never mix code versions.
+    # The read-only report may use newer code: it only recomputes metrics from the saved answers.
+    current = {"sha256": file_hash(prepared_path), "code_sha256": code_hash()}
+    stored = db.execute("SELECT value FROM metadata WHERE key = 'prepared'").fetchone()
+    if not read_only or stored is None:
+        pin_config(db, "prepared", current)
+        return
+    stored = json.loads(stored[0])
+    if stored["sha256"] != current["sha256"]:
+        raise ValueError("prepared.json changed. Use the original file or a new output directory.")
+    if stored["code_sha256"] != current["code_sha256"]:
+        print("The evaluator code changed since this folder was made. "
+              "The report is recomputed from the saved answers.", flush=True)
 
 
 def hardware(torch, device):
@@ -321,7 +337,7 @@ def run_reader(args, db, examples, ranks, cap, frozen_template):
             "raw_generation": raw, "generated_token_ids": new_ids, "answer": extracted,
             "gold_answer": ex["reference"]["answer"], "em": em, "f1": f1, "prompt_tokens": n_prompt,
             "generated_tokens": len(new_ids), "hit_output_cap_without_eos": hit_cap,
-            "insufficient_evidence": extracted.casefold() == "insufficient evidence",
+            "insufficient_evidence": is_abstention(extracted),
             "answer_seconds": seconds, "uncached_selector_seconds": selection_seconds,
             "total_seconds": None if condition == "oracle" else (selection_seconds or 0.0) + seconds,
             "vram_peak_allocated_bytes": torch.cuda.max_memory_allocated(),
@@ -349,7 +365,8 @@ def metrics(rows):
         "gold_recall": mean(r["gold_recall"] for r in rows) if rows else None,
         "all_gold_rate": mean(r["all_gold"] for r in rows) if rows else None,
         "mean_prompt_tokens": mean(r["prompt_tokens"] for r in rows) if rows else None,
-        "abstentions": sum(r["insufficient_evidence"] for r in rows),
+        # Recomputed from the answer text, so answers saved with the older, stricter check are counted too
+        "abstentions": sum(is_abstention(r["answer"]) for r in rows),
         "output_cap_hits": sum(r["hit_output_cap_without_eos"] for r in rows),
     }
 
@@ -389,7 +406,7 @@ def freeze(out, db, examples, cap):
                     results.append({"template": template, "model": model, "condition": f"{selector}@2",
                                     "subset": subset, **metrics(rows)})
     eligible = [r for r in results if r["model"] == "all" and r["subset"] == "all"]
-    # With 100 answers in each configuration, pooled EM and F1 weight all four configurations equally.
+    # With N_DEV answers in each configuration, pooled EM and F1 weight all four configurations equally.
     best = max(eligible, key=lambda r: (r["em"], r["f1"]))
     frozen = {"template": best["template"], "instruction": TEMPLATES[best["template"]],
               "abstention": ABSTENTION, "max_new_tokens": cap, "dev_em": best["em"], "dev_f1": best["f1"],
@@ -450,7 +467,7 @@ def summarize_condition(model, condition, subset, rows, full):
     return result
 
 
-def plot_test(out, summaries):
+def plot_test(out, summaries, n_questions):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -474,7 +491,7 @@ def plot_test(out, summaries):
         ax.grid(alpha=0.23)
     axes[0].set_ylabel("HotpotQA answer EM (%)")
     axes[0].legend(frameon=False, fontsize=8)
-    fig.suptitle("Answer accuracy and token reduction on 300 HotpotQA questions")
+    fig.suptitle(f"Answer accuracy and token reduction on {n_questions:,} HotpotQA questions")
     fig.savefig(out / "accuracy_vs_token_reduction.png", dpi=180)
     plt.close(fig)
 
@@ -496,7 +513,7 @@ def report(out, db, examples, ranks, frozen, audit_summary):
     write_csv(out / "test_answers.csv", test)
     write_csv(out / "test_aggregate.csv", aggregates)
     write_csv(out / "primary_comparisons.csv", comparisons)
-    plot_test(out, aggregates)
+    plot_test(out, aggregates, len(examples))
 
     metadata = {key: json.loads(val) for key, val in db.execute("SELECT * FROM metadata")}
     by_condition = {(r["model"], r["condition"], r["subset"]): r for r in aggregates}
@@ -518,7 +535,7 @@ def report(out, db, examples, ranks, frozen, audit_summary):
     lines = [
         "# HotpotQA Qwen evaluation\n",
         f"Both readers used the **{frozen['template']}** instruction selected on dev with a "
-        f"{frozen['max_new_tokens']}-token output cap. Results below use the same 300 questions per condition. "
+        f"{frozen['max_new_tokens']}-token output cap. Results below use the same {len(examples):,} questions per condition. "
         f"The zero-overlap subset has {untouched} questions with neither gold paragraph text seen in project training.\n",
         "| Reader | Selector (k=2) | All gold | EM | Δ EM vs full (95% CI) | Holm p | Tokens saved | EM on unseen text |",
         "|---|---|---:|---:|---:|---:|---:|---:|",
@@ -545,8 +562,8 @@ def report(out, db, examples, ranks, frozen, audit_summary):
         "pretrained for matching queries with passages and received no project training. The cross-encoder was "
         "fine-tuned on project HotpotQA contexts. Both scored the same supplied candidates.",
         "",
-        "The project previously used this test split and tuned an earlier prompt with the historical 300-question "
-        "sample. The overlap audit covers project training only. It cannot rule out overlap with the models’ "
+        "The project previously used this test split and tuned an earlier prompt on the first 300 questions of "
+        "this sample's order. The overlap audit covers project training only. It cannot rule out overlap with the models’ "
         "original training data or detect near-duplicate text. Both readers are in the Qwen family. The paired "
         "95% bootstrap intervals are pointwise. Significance claims use exact McNemar p-values adjusted with Holm "
         "across the four primary comparisons. A nonsignificant result does not establish equivalence.",
@@ -605,7 +622,8 @@ def report_selection(out, split, examples, rank_rows):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, default=Path("results/qwen_hotpot"))
+    # The folder name includes the test sample size, so a new size never reuses an older folder's fixed samples
+    parser.add_argument("--out", type=Path, default=Path(f"results/qwen_hotpot_{N_TEST}"))
     commands = parser.add_subparsers(dest="stage", required=True)
     commands.add_parser("prepare", help="Reconstruct split IDs and audit paragraph overlap.")
     rank = commands.add_parser("rank", help="Score and cache the ten supplied paragraphs.")
@@ -639,7 +657,7 @@ def main():
     examples["pilot"] = [ex for ex in examples["dev"] if ex["qid"] in pilot_ids]
     try:
         with open_store(out) as db:
-            pin_config(db, "prepared", {"sha256": file_hash(prepared_path), "code_sha256": code_hash()})
+            check_prepared(db, prepared_path, read_only=args.stage == "report")
             if (args.stage in ("test", "report") or (args.stage == "rank" and args.split == "test")):
                 frozen = load_json(out / "frozen.json")
                 pin_config(db, "frozen", frozen)

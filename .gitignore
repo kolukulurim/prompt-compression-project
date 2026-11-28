@@ -6,6 +6,14 @@ outputs/
 results/*
 !results/experiments.csv
 !results/runs/
+# Teammate's Qwen evaluator: keep its reports and answers, ignore its SQLite store and the large files
+# that its `prepare` and `rank` stages rebuild
+!results/qwen_hotpot*/
+results/qwen_hotpot*/evaluation.sqlite3*
+results/qwen_hotpot*/prepared.json
+results/qwen_hotpot*/question_ids.json
+results/qwen_hotpot*/paragraph_overlap.csv
+results/qwen_hotpot*/selector_scores.json
 *.pt
 *.pth
 *.bin
