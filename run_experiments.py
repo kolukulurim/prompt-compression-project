@@ -22,14 +22,13 @@ import papermill as pm
 
 # Everything not listed keeps the default of the notebook's Section 0 configuration cell
 RUNS = {
-    # Every MiniLM run trains 3 epochs longer than in the first version of this sweep. r5_4epochs (4 epochs)
-    # already ran and stays in results/experiments.csv as the reference; r5_7epochs is its longer version.
-    "r1_baseline":        dict(TRAIN_BATCH_SIZE=32, LEARNING_RATE=2e-5, EPOCHS=6, MAX_LENGTH=256),
-    "r2_bs16":            dict(TRAIN_BATCH_SIZE=16, LEARNING_RATE=2e-5, EPOCHS=6, MAX_LENGTH=256),
-    "r3_bs64_lr4e-5":     dict(TRAIN_BATCH_SIZE=64, LEARNING_RATE=4e-5, EPOCHS=6, MAX_LENGTH=256),
-    "r4_len384":          dict(TRAIN_BATCH_SIZE=32, LEARNING_RATE=2e-5, EPOCHS=6, MAX_LENGTH=384),
-    "r5_7epochs":         dict(TRAIN_BATCH_SIZE=32, LEARNING_RATE=2e-5, EPOCHS=7, MAX_LENGTH=256),
-    "r7_bs64_lr3e-5_6ep": dict(TRAIN_BATCH_SIZE=64, LEARNING_RATE=3e-5, EPOCHS=6, MAX_LENGTH=256, WARMUP_FRAC=0.15),
+    # Every MiniLM run trains for 4 epochs. r1_baseline has the same settings as r5_4epochs (which ran earlier
+    # with 1,300 questions), so this sweep has no separate r5 run.
+    "r1_baseline":        dict(TRAIN_BATCH_SIZE=32, LEARNING_RATE=2e-5, EPOCHS=4, MAX_LENGTH=256),
+    "r2_bs16":            dict(TRAIN_BATCH_SIZE=16, LEARNING_RATE=2e-5, EPOCHS=4, MAX_LENGTH=256),
+    "r3_bs64_lr4e-5":     dict(TRAIN_BATCH_SIZE=64, LEARNING_RATE=4e-5, EPOCHS=4, MAX_LENGTH=256),
+    "r4_len384":          dict(TRAIN_BATCH_SIZE=32, LEARNING_RATE=2e-5, EPOCHS=4, MAX_LENGTH=384),
+    "r7_bs64_lr3e-5_4ep": dict(TRAIN_BATCH_SIZE=64, LEARNING_RATE=3e-5, EPOCHS=4, MAX_LENGTH=256, WARMUP_FRAC=0.15),
     # Second answering LLM, run last: it reuses the best MiniLM of the runs above (not retrained) and its
     # settings, so only the reader changes. Qwen3-4B needs more VRAM per token than SmolLM3, so it runs
     # under a hard 12 GB limit with smaller generation batches.

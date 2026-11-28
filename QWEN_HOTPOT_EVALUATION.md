@@ -1,6 +1,6 @@
 # HotpotQA prompt compression with two Qwen readers
 
-The evaluator runs separately from `relevance_classifier.ipynb` and `run_experiments.py`. Put `evaluate_qwen_hotpot.py` and `qwen_hotpot_data.py` in the repository root. The evaluator reads the saved answers of the best run in `results/experiments.csv` to verify split reconstruction and writes new results under `results/qwen_hotpot_1500/`. The folder name holds the number of test questions (`N_TEST` in `qwen_hotpot_data.py`). The earlier 300-question run is in `results/qwen_hotpot/`.
+The evaluator runs separately from `relevance_classifier.ipynb` and `run_experiments.py`. Put `evaluate_qwen_hotpot.py` and `qwen_hotpot_data.py` in the repository root. The evaluator reads the saved answers of the best run in `results/experiments.csv` to verify split reconstruction and writes new results under `results/qwen_hotpot_500/`. The folder name holds the number of test questions (`N_TEST` in `qwen_hotpot_data.py`). The earlier 300-question run is in `results/qwen_hotpot/`.
 
 ## Before running
 
@@ -44,7 +44,7 @@ py -3.12 evaluate_qwen_hotpot.py test --model qwen3
 py -3.12 evaluate_qwen_hotpot.py report
 ```
 
-The test stage saves 36,000 answers, with 18,000 per reader (1,500 questions × 12 conditions). Each completed ranking and generation is committed to SQLite. Rerun an interrupted command to continue with the same settings, software and hardware. Global `--out PATH` goes before the stage name and selects an independent run directory; the default is `results/qwen_hotpot_1500`. Keep a single command active against an output directory. Stages that add data refuse to run in a folder made with different code, so after changing either `.py` file use a new `--out`. `report` still works in such a folder and recomputes its metrics from the saved answers.
+The test stage saves 12,000 answers, with 6,000 per reader (500 questions × 12 conditions). Each completed ranking and generation is committed to SQLite. Rerun an interrupted command to continue with the same settings, software and hardware. Global `--out PATH` goes before the stage name and selects an independent run directory; the default is `results/qwen_hotpot_500`. Keep a single command active against an output directory. Stages that add data refuse to run in a folder made with different code, so after changing either `.py` file use a new `--out`. `report` still works in such a folder and recomputes its metrics from the saved answers.
 
 ## What to check in the outputs
 
@@ -62,7 +62,7 @@ The test stage saves 36,000 answers, with 18,000 per reader (1,500 questions × 
 
 `evaluation.sqlite3` and the files that `prepare` and `rank` rebuild (`prepared.json`, `question_ids.json`, `paragraph_overlap.csv`, `selector_scores.json`) are git-ignored; the other outputs can be committed.
 
-The test sample is the first 1,500 questions of the notebook's seeded test order. Questions with fewer than 10 supplied paragraphs are replaced by the next eligible IDs in the same order; `prepared.json` lists them under `historical_test_replacements`. The first 300 questions of this order were used to choose the notebook's earlier prompt. The template here is chosen on dev only. The earlier 300-question run kept 295 of those IDs, and its overlap counts for 0, 1 and 2 gold paragraph texts seen in project training were 33, 102 and 165.
+The test sample is the first 500 questions of the notebook's seeded test order. Questions with fewer than 10 supplied paragraphs are replaced by the next eligible IDs in the same order; `prepared.json` lists them under `historical_test_replacements`. The first 300 questions of this order were used to choose the notebook's earlier prompt. The template here is chosen on dev only. The earlier 300-question run kept 295 of those IDs, and its overlap counts for 0, 1 and 2 gold paragraph texts seen in project training were 33, 102 and 165.
 
 The dense selector uses normalized vectors and dot products to compute cosine similarity. Its exact title-plus-body embeddings are cached across repeated passages. The cross-encoder scores each of the ten question–paragraph pairs separately, in one batch. The selectors are independent. The dense selector was pretrained for retrieval and the cross-encoder was fine-tuned on project examples, so training and architecture both differ. Both reader models belong to the Qwen family.
 

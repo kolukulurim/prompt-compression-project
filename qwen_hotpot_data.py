@@ -30,7 +30,7 @@ ABSTENTION = "If the passages do not provide enough information, return ‘Insuf
 PROMPT_FORMAT = "{instruction}\n\nPassages:\n{passages}\n\nQuestion: {question}"
 DEV_SEED = 20261119
 TEST_SEED = 42
-N_TEST = 1500  # test questions, the same number as N_EVAL_QUESTIONS in relevance_classifier.ipynb
+N_TEST = 500   # test questions, the same number as N_EVAL_QUESTIONS in relevance_classifier.ipynb
 N_DEV = 100    # dev questions, used only to choose the instruction template
 K_VALUES = tuple(range(1, 6))
 SELECTORS = ("dense", "cross")
@@ -151,7 +151,7 @@ def prepare(out):
     repo = Path(__file__).parent
     history = {s: historical_ids(repo, s) for s in old_order}
     for s, qids in history.items():
-        # Works for any number of notebook questions (300, 1,300, 1,500): they must be the start of the same order
+        # Works for any number of notebook questions (300, 500, 1,300): they must be the start of the same order
         if not qids or list(old_order[s]["id"][:len(qids)]) != qids:
             raise ValueError(f"Reconstructed {s} order disagrees with the question IDs the notebook saved.")
 
