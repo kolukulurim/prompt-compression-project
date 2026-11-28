@@ -15,11 +15,11 @@ NLP (CS6120) project. Long prompts are expensive and mostly noise. We train a **
 | 6 | Export 66 random questions to Excel for manual review |
 | 7 | Baseline: BM25 ranking |
 | 8 | Fine-tune the `cross-encoder/ms-marco-MiniLM-L-6-v2` cross-encoder, compare all models, compression demo |
-| 9 | **End-to-end test:** a local LLM (`SmolLM3-3B`) answers 1,300 test questions from full, oracle, random, BM25 and MiniLM prompts (k = 1–5). Exact Match / F1 against tokens saved, with McNemar significance tests |
+| 9 | **End-to-end test:** a local LLM (`SmolLM3-3B`) answers 500 test questions from full, oracle, random, BM25 and MiniLM prompts (k = 1–5). Exact Match / F1 against tokens saved, with McNemar significance tests |
 | 9b | The same tests on the dev questions |
 | 10 | **Report:** every setting, metric and timing → `results/experiments.csv`; only the best MiniLM is kept |
 
-Everything is in [`relevance_classifier.ipynb`](relevance_classifier.ipynb). [`run_experiments.py`](run_experiments.py) runs the whole notebook once per hyper-parameter setting.
+Everything is in [`relevance_classifier.ipynb`](relevance_classifier.ipynb). [`run_experiments.py`](run_experiments.py) runs the whole notebook once per hyper-parameter setting. A teammate's separate evaluator, [`evaluate_qwen_hotpot.py`](evaluate_qwen_hotpot.py), compares our fine-tuned MiniLM with a dense selector using two Qwen readers (see *Results*).
 
 ## Metrics
 
@@ -96,7 +96,7 @@ Ranking is evaluated by keeping the top *k* of 10 paragraphs and checking that *
 
 ### End-to-end answer test (Sections 9, 9b)
 
-"All gold in top-k" is a proxy, so we also check whether the answer is still right. For 1,300 test questions, and again for 1,300 dev questions (`N_EVAL_QUESTIONS`), the **same LLM gets the same instruction** with different contexts.
+"All gold in top-k" is a proxy, so we also check whether the answer is still right. For 500 test questions, and again for 500 dev questions (`N_EVAL_QUESTIONS`), the **same LLM gets the same instruction** with different contexts.
 
 | Condition | Context | Purpose |
 |---|---|---|
@@ -106,7 +106,7 @@ Ranking is evaluated by keeping the top *k* of 10 paragraphs and checking that *
 | `bm25@k` | BM25's top k | word-overlap baseline |
 | `minilm@k` | MiniLM's top k | **our model** |
 
-Each `@k` runs at k = 1–5: 17 conditions × 1,300 questions = 22,100 answers per question set. 1,300 questions narrow the 95% CI of an EM difference from about ±5.6 points (300 questions) to about ±2.7.
+Each `@k` runs at k = 1–5: 17 conditions × 500 questions = 8,500 answers per question set. With 500 questions the 95% CI of an EM difference is about ±4.4 points (±5.6 with 300 questions, ±2.7 with the 1,300 questions of `r5_4epochs`), so gains of 2–3 points may not show as significant.
 
 **Answering LLM.** `HuggingFaceTB/SmolLM3-3B`, local, bf16 (~6 GB VRAM), greedy decoding, thinking mode off, and `/system_override` to keep the date out of the prompt. It replaced `Qwen/Qwen3-4B-Instruct-2507` (run 0), which ran out of memory on a 16 GB card. With the memory fixes below, Qwen3-4B now runs as a second reader (`r6_qwen3_4b`).
 
@@ -118,7 +118,7 @@ Each `@k` runs at k = 1–5: 17 conditions × 1,300 questions = 22,100 answers p
 | "if yes/no question, yes/no; otherwise a short phrase" | 57.7% | 67.7% | 45.0% | 56.8% | 31 |
 | **"shortest phrase from the context; yes/no only for yes/no questions"** (used) | **58.3%** | **70.2%** | **48.0%** | **58.2%** | **7** |
 
-*The A/B test used 300 test questions (now part of the 1,300), so the wording was picked on test data. The dev check in Section 9b (questions never used for the A/B) gives similar results, so the choice does not seem to have inflated the test numbers.*
+*The A/B test used 300 test questions (the first 300 of the 500), so the wording was picked on test data. The dev check in Section 9b (questions never used for the A/B) gives similar results, so the choice does not seem to have inflated the test numbers.*
 
 **GPU memory.** Run 0 crashed with CUDA OOM when Windows started spilling VRAM into system RAM. The fixes:
 - **Token-budget batching:** a batch closes at `GEN_BATCH_SIZE` (16) prompts or `GEN_MAX_BATCH_TOKENS` (16,384; 4,096 for Qwen3-4B) tokens, whichever comes first.
@@ -131,19 +131,21 @@ Each `@k` runs at k = 1–5: 17 conditions × 1,300 questions = 22,100 answers p
 
 ### Hyper-parameter sweep (Section 10, `run_experiments.py`)
 
-[`run_experiments.py`](run_experiments.py) uses [papermill](https://papermill.readthedocs.io) to run the whole notebook once per setting. The current sweep trains longer than the previous one (3–4 epochs instead of 1–2):
+[`run_experiments.py`](run_experiments.py) uses [papermill](https://papermill.readthedocs.io) to run the whole notebook once per setting. Every run of the current sweep trains for 4 epochs (the previous sweep used 1–2) and answers 500 questions per set:
 
 | Run | Batch | LR | Epochs | Max len | Status |
 |---|---|---|---|---|---|
-| `r1_baseline` | 32 | 2e-5 | 3 | 256 | to run |
-| `r2_bs16` | 16 | 2e-5 | 3 | 256 | to run |
-| `r3_bs64_lr4e-5` | 64 | 4e-5 | 3 | 256 | to run |
-| `r4_len384` | 32 | 2e-5 | 3 | 384 | to run |
-| `r5_4epochs` | 32 | 2e-5 | 4 | 256 | **done** (1,300 questions) |
-| `r7_bs64_lr3e-5_3ep` | 64 | 3e-5 | 3 | 256 (warm-up 15%) | to run |
+| `r1_baseline` | 32 | 2e-5 | 4 | 256 | to run |
+| `r2_bs16` | 16 | 2e-5 | 4 | 256 | to run |
+| `r3_bs64_lr4e-5` | 64 | 4e-5 | 4 | 256 | to run |
+| `r4_len384` | 32 | 2e-5 | 4 | 384 | to run |
+| `r7_bs64_lr3e-5_4ep` | 64 | 3e-5 | 4 | 256 (warm-up 15%) | to run |
 | `r6_qwen3_4b` | best run's MiniLM, reader `Qwen3-4B-Instruct-2507` | | | | to run, last |
+| `r5_4epochs` (reference) | 32 | 2e-5 | 4 | 256 | **done** (1,300 questions); moved to a backup by `--fresh` |
 
-All runs share the same split, 1,300 evaluation questions per set, k = 1–5 and SmolLM3-3B as the reader, except `r6_qwen3_4b`. That run does not train: it reuses the best MiniLM (`TRAIN_MINILM = False`) and only swaps the reader, under a 12 GB VRAM limit.
+`r5_4epochs` has the same settings as `r1_baseline` and ran earlier with 1,300 questions. Its results below are the current numbers until the new sweep finishes. `r1_baseline` repeats it with 500 questions, so this sweep has no separate r5 run. The new sweep starts with `--fresh` (see *Setup*), which moves the `r5_4epochs` row and model to backups, so every run in the new `results/experiments.csv` uses 500 questions and the best model is picked among the new runs.
+
+All runs share the same split, 500 evaluation questions per set, k = 1–5 and SmolLM3-3B as the reader, except `r6_qwen3_4b`. That run does not train: it reuses the best MiniLM (`TRAIN_MINILM = False`) and only swaps the reader, under a 12 GB VRAM limit.
 
 Each run writes `experiments/<run>.ipynb`, one row in `results/experiments.csv`, and `results/runs/<run>_answers.csv`, `<run>_dev_answers.csv` and `<run>_accuracy_vs_tokens.png`.
 
@@ -155,7 +157,7 @@ Each run writes `experiments/<run>.ipynb`, one row in `results/experiments.csv`,
 
 ## Results
 
-All numbers come from `results/experiments.csv` (run `r5_4epochs`) unless a note says otherwise. Only `r5_4epochs` of the new sweep has run so far, with 1,300 evaluation questions per set (87 min in total: 43 min of fine-tuning and about 19 min of answers each for test and dev). It ran in the main notebook (Python 3.12.10, transformers 5.17.0), so its outputs are in [`relevance_classifier.ipynb`](relevance_classifier.ipynb). Results of the previous sweep are kept further down. Hardware: RTX 5070 Ti (16 GB), Intel Core Ultra 7 265KF, 32 GB RAM.
+All numbers come from `results/experiments.csv` (run `r5_4epochs`) unless a note says otherwise. So far only `r5_4epochs` has run; the new 500-question sweep is still to do. It used 1,300 evaluation questions per set (87 min in total: 43 min of fine-tuning and about 19 min of answers each for test and dev); the new sweep uses 500. It ran in the main notebook (Python 3.12.10, transformers 5.17.0), so its outputs are in [`relevance_classifier.ipynb`](relevance_classifier.ipynb). Results of the previous sweep are kept further down. Hardware: RTX 5070 Ti (16 GB), Intel Core Ultra 7 265KF, 32 GB RAM.
 
 ### Relevance models (19,571 test questions)
 
@@ -204,9 +206,9 @@ All numbers come from `results/experiments.csv` (run `r5_4epochs`) unless a note
 | `r4_len384` | 32 | 2e-5 | 1 | 384 | 87.92% | 87.28% | 94.68% | 0.9867 | 0.949 | 0.838 | 0.925 | 0.879 | 0.270 | 14.6 min | 22.2 min |
 | **`r5_2epochs`** (best) | 32 | 2e-5 | 2 | 256 | **89.25%** | **89.07%** | **95.48%** | **0.9893** | **0.957** | 0.866 | 0.928 | **0.896** | 0.199 | 52.0 min | 59.3 min |
 
-*The executed notebooks are in `experiments/<run>.ipynb`. These rows come from `results/experiments.backup_20261118_1804.csv` (git-ignored).*
+*The executed notebooks were in `experiments/<run>.ipynb`. The new sweep reuses the names `r1`–`r4` and `r6`, so it overwrites those files; the old versions stay in git history (for example commit `3cd02fa`), and `r5_2epochs.ipynb` is kept. These rows come from `results/experiments.backup_20261118_1804.csv` (git-ignored).*
 
-- More epochs helped most; this is why the new sweep trains for 3–4 epochs.
+- More epochs helped most; this is why the new sweep trains for 4 epochs.
 - `r3` (batch 64, LR 4e-5) was the best and fastest one-epoch setting. `MAX_LENGTH = 384` added time but no gain, since almost every pair fits in 256 tokens.
 - LLM accuracy barely differed between runs (`minilm@2`: 54.7–55.3% EM); the relevance metrics on 19,571 questions are what separate them.
 
@@ -301,11 +303,36 @@ Same 300 test questions and prompts, with `r5_2epochs`' MiniLM; only the answeri
 | **`minilm@4`** | 603 | 58% | 51.7% | 74.0% | 81.9% | 96% | 23 / 9 | 814 |
 | **`minilm@5`** | 741 | 49% | 54.7% | 70.3% | 79.7% | 95% | 13 / 10 | 1,054 |
 
-*Answer preservation and fixed / broken compare Qwen3-4B with its own full prompt. Prompt token counts differ a little from SmolLM3's because the chat templates differ. All conditions and McNemar tests are in `experiments/r6_qwen3_4b.ipynb`.*
+*Answer preservation and fixed / broken compare Qwen3-4B with its own full prompt. Prompt token counts differ a little from SmolLM3's because the chat templates differ. All conditions and McNemar tests are in `experiments/r6_qwen3_4b.ipynb` as of commit `3cd02fa`; the new sweep overwrites that file.*
 
 - **Qwen3-4B is a much stronger reader:** full-prompt EM 69.3% vs 49.0% for SmolLM3.
 - **Compression keeps the accuracy with the stronger reader too:** MiniLM top-2 removes 77% of the prompt and keeps 95% of the correct answers (EM 73.7% vs 69.3%). After the Holm correction no k ≥ 2 differs significantly from the full prompt (k = 2: p = 0.12); k = 1 is clearly worse (−24 points).
 - **MiniLM beats BM25 by even more:** +28 EM points at k = 2 (p < 0.001), and 4.8× cheaper per correct answer than the full prompt.
+
+### Separate evaluator: dense vs fine-tuned selector with two Qwen readers
+
+A teammate's evaluator, [`evaluate_qwen_hotpot.py`](evaluate_qwen_hotpot.py) with [`qwen_hotpot_data.py`](qwen_hotpot_data.py), tests the same idea apart from the notebook. It trains nothing. Details and commands are in [`QWEN_HOTPOT_EVALUATION.md`](QWEN_HOTPOT_EVALUATION.md).
+
+| Part | Setup |
+|---|---|
+| Selectors | A dense bi-encoder with no project training (`sentence-transformers/multi-qa-MiniLM-L6-cos-v1`) vs our fine-tuned MiniLM cross-encoder (the best model in `models/minilm-hotpotqa-best/`) |
+| Readers | `Qwen/Qwen2.5-3B-Instruct` and `Qwen/Qwen3-4B` with thinking off. This is not the `Qwen3-4B-Instruct-2507` of `r6_qwen3_4b`. |
+| Questions | 500 test questions in the notebook's order; questions with fewer than 10 paragraphs are swapped for the next ones. The instruction is chosen on 100 dev questions, never on test. |
+| Conditions | `full`, `oracle`, and each selector's top k for k = 1–5. One prompt at a time, with timings. |
+| Statistics | McNemar + Holm for the four k = 2 vs `full` comparisons, with bootstrap 95% CIs. EM is also split by how many gold paragraphs appeared in training. |
+
+It needs a finished notebook run: it checks its question order against the best run's saved answers and uses the best MiniLM. Run it with `py -3.12` after installing `sentence-transformers`. New runs write to `results/qwen_hotpot_500/`; the folder name holds the number of test questions, so a new size never reuses an older sample.
+
+**Earlier result** (300 test questions, `results/qwen_hotpot/`, with the `r5_4epochs` model of its 300-question run):
+
+| Reader | Full EM | Oracle EM | Dense@2: all gold / EM | Cross-encoder@2: all gold / EM | Cross-encoder@2 vs full (95% CI), Holm p |
+|---|---|---|---|---|---|
+| Qwen2.5-3B-Instruct | 56.7% | 66.0% | 34.3% / 35.7% | 90.7% / 61.3% | +4.7 pts (−1.0 to +10.3), 0.13 |
+| Qwen3-4B | 55.7% | 68.7% | 34.3% / 35.7% | 90.7% / 65.0% | +9.3 pts (+4.3 to +14.3), 0.001 |
+
+- **Our cross-encoder keeps both gold paragraphs at k = 2 in 91% of questions**, against 34% for the dense selector. Both remove about 79% of the prompt tokens.
+- **With the cross-encoder, k = 2 matches the full prompt for Qwen2.5 and beats it for Qwen3** (significant after Holm). The dense selector loses about 20 points for both readers (p < 0.001).
+- That run counted 0 "Insufficient evidence." answers for Qwen3-4B; the real number is 605 of 3,600. This is fixed now; EM and F1 were not affected. Running `report` on that folder again (`py -3.12 evaluate_qwen_hotpot.py --out results/qwen_hotpot report`) recomputes the counts.
 
 ### Run 0: first configuration with Qwen3-4B
 
@@ -324,27 +351,28 @@ The picture is the same, but `full` is missing 28 answers and there was no signi
 ## Setup
 
 ```bash
-# Project virtual environment (Windows; on Linux/macOS use .venv/bin/python)
-py -3.14 -m venv .venv
-.venv\Scripts\python -m pip install torch --index-url https://download.pytorch.org/whl/cu128   # CUDA build (RTX 50-series needs CUDA 12.8+)
-.venv\Scripts\python -m pip install -r requirements.txt
+# Python 3.12 via the Windows launcher (on Linux/macOS use python3.12). Plain `py` may start a newer Python without these packages.
+py -3.12 -m pip install torch --index-url https://download.pytorch.org/whl/cu128   # CUDA build (RTX 50-series needs CUDA 12.8+)
+py -3.12 -m pip install -r requirements.txt
 
-# Register it as a Jupyter kernel, then pick "Prompt Optimizer NLP (.venv, CUDA)" in VS Code / Jupyter
-.venv\Scripts\python -m ipykernel install --user --name prompt-optimizer-nlp --display-name "Prompt Optimizer NLP (.venv, CUDA)"
+# Register it as a Jupyter kernel, then pick "Prompt Optimizer NLP (Python 3.12, CUDA)" in VS Code / Jupyter
+py -3.12 -m ipykernel install --user --name prompt-optimizer-nlp --display-name "Prompt Optimizer NLP (Python 3.12, CUDA)"
 ```
+
+`r5_4epochs` ran on Python 3.12.10 with the versions noted in `requirements.txt`. A virtual environment (`py -3.12 -m venv .venv`) works too. Keep the same `transformers` version between runs, or the answer cache can't be reused (see *Caching*).
 
 **Single run:** open the notebook and Run All. Section 1 should print `CUDA: True` and the GPU name.
 
-**Full sweep** (6 MiniLM runs + `r6_qwen3_4b`). The 5 MiniLM runs still to do and `r6_qwen3_4b` should take roughly 5–6 h on an RTX 5070 Ti. The `full`, `oracle`, `random` and `bm25` answers for the 1,300 questions are already cached. If the Python and `transformers` versions stay the same, each MiniLM run only generates its own `minilm@k` answers, and the Qwen3-4B run takes most of the remaining answer time.
+**Full sweep** (5 MiniLM runs + `r6_qwen3_4b`). It should take roughly 6 h on an RTX 5070 Ti, most of it fine-tuning: about 4 h for the 5 MiniLM runs at 4 epochs (about 11 min per epoch at batch 32, 17 min at batch 16, 10 min at batch 64, 15 min with `MAX_LENGTH = 384`). The `full`, `oracle`, `random` and `bm25` answers for all 500 questions are already cached. If the Python and `transformers` versions stay the same, each MiniLM run only generates its own `minilm@k` answers, and the Qwen3-4B run takes most of the remaining answer time.
 
 ```bash
-.venv\Scripts\python run_experiments.py              # every run; runs already in results/experiments.csv are skipped
-.venv\Scripts\python run_experiments.py r4_len384    # a single run
-.venv\Scripts\python run_experiments.py --fresh      # new sweep: first move the old CSV and best model to backups
+py -3.12 run_experiments.py --fresh      # new sweep: first move the old CSV and best model to backups
+py -3.12 run_experiments.py              # continue a sweep; runs already in results/experiments.csv are skipped
+py -3.12 run_experiments.py r4_len384    # a single run
 ```
 
-- To continue the current sweep, run it **without** `--fresh`; `--fresh` would move the `r5_4epochs` results to a backup. `r6_qwen3_4b` runs last and reuses the best saved MiniLM.
-- `r5_4epochs` is already in `results/experiments.csv` (1,300 questions), so the script skips it.
+- **Start the new 500-question sweep with `--fresh`.** It moves the `r5_4epochs` row (1,300 questions) and the best model to backups, so every row in the new `results/experiments.csv` uses 500 questions. If the sweep stops, continue it **without** `--fresh`. `r6_qwen3_4b` runs last and reuses the best saved MiniLM.
+- `r5_4epochs` is no longer in the script. Its 1,300-question results stay in this README, in `results/runs/` and in the backup CSV.
 - Sections 1–8 fall back to the CPU without a GPU, but that is too slow for the whole dataset; lower `SAMPLE_FRAC` / `TRAIN_FRAC`.
 - Section 9 needs a CUDA GPU (~6 GB download for SmolLM3, ~8 GB for Qwen3-4B). If memory is tight, lower `GEN_MAX_BATCH_TOKENS`.
 - Delete `results/e2e_cache_*.jsonl` to force every answer to regenerate.
@@ -362,4 +390,9 @@ results/experiments.csv               one row per run: settings, metrics, timing
 results/runs/                         per-run LLM answers (test and dev) and accuracy-vs-tokens plot
 results/e2e_cache_*.jsonl             cached LLM answers (git-ignored)
 models/minilm-hotpotqa-best/          the best fine-tuned MiniLM + best_run.json (git-ignored)
+evaluate_qwen_hotpot.py               teammate's separate evaluator: dense vs fine-tuned selector, two Qwen readers
+qwen_hotpot_data.py                   its split rebuild, prompts and scoring
+QWEN_HOTPOT_EVALUATION.md             how to run it and what it writes
+results/qwen_hotpot*/                 its reports and answers (qwen_hotpot/ = 300 questions, qwen_hotpot_500/ = new runs);
+                                      the SQLite store and the files `prepare` / `rank` rebuild are git-ignored
 ```
