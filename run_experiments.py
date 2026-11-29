@@ -31,8 +31,9 @@ RUNS = {
     "r7_bs64_lr3e-5_4ep": dict(TRAIN_BATCH_SIZE=64, LEARNING_RATE=3e-5, EPOCHS=4, MAX_LENGTH=256, WARMUP_FRAC=0.15),
     # Second answering LLM, run last: it reuses the best MiniLM of the runs above (not retrained) and its
     # settings, so only the reader changes. Qwen3-4B needs more VRAM per token than SmolLM3, so it runs
-    # under a hard 12 GB limit with smaller generation batches.
-    "r6_qwen3_4b":        dict(TRAIN_MINILM=False, LLM_NAME="Qwen/Qwen3-4B-Instruct-2507", GPU_MAX_GB=12.0,
+    # under a hard 13 GB limit with smaller generation batches. The longest dev prompt (3,735 tokens) alone
+    # needs 12.2 GB, so a 12 GB limit is not enough.
+    "r6_qwen3_4b":        dict(TRAIN_MINILM=False, LLM_NAME="Qwen/Qwen3-4B-Instruct-2507", GPU_MAX_GB=13.0,
                                GEN_MAX_BATCH_TOKENS=4096),
 }
 

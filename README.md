@@ -18,6 +18,7 @@ NLP (CS6120) project. Long prompts are expensive and mostly noise. We train a **
 | 9 | **End-to-end test:** a local LLM (`SmolLM3-3B`) answers 500 test questions from full, oracle, random, BM25 and MiniLM prompts (k = 1–5). Exact Match / F1 against tokens saved, with McNemar significance tests |
 | 9b | The same tests on the dev questions |
 | 10 | **Report:** every setting, metric and timing → `results/experiments.csv`; only the best MiniLM is kept |
+| 11 | **Wrap-up:** key numbers for every run and the teammate's evaluator, two summary charts and a short summary of the findings. It only reads saved results, so it can run on its own |
 
 Everything is in [`relevance_classifier.ipynb`](relevance_classifier.ipynb). [`run_experiments.py`](run_experiments.py) runs the whole notebook once per hyper-parameter setting. A teammate's separate evaluator, [`evaluate_qwen_hotpot.py`](evaluate_qwen_hotpot.py), compares our fine-tuned MiniLM with a dense selector using two Qwen readers (see *Results*).
 
@@ -122,7 +123,7 @@ Each `@k` runs at k = 1–5: 17 conditions × 500 questions = 8,500 answers per 
 
 **GPU memory.** Run 0 crashed with CUDA OOM when Windows started spilling VRAM into system RAM. The fixes:
 - **Token-budget batching:** a batch closes at `GEN_BATCH_SIZE` (16) prompts or `GEN_MAX_BATCH_TOKENS` (16,384; 4,096 for Qwen3-4B) tokens, whichever comes first.
-- **Hard VRAM cap:** free VRAM at start-up minus `GPU_HEADROOM_GB` (1 GB), or `GPU_MAX_GB` if lower (12 GB for Qwen3-4B). PyTorch never goes over it, so VRAM can't spill.
+- **Hard VRAM cap:** free VRAM at start-up minus `GPU_HEADROOM_GB` (1 GB), or `GPU_MAX_GB` if lower (13 GB for Qwen3-4B). PyTorch never goes over it, so VRAM can't spill.
 - **Automatic retry:** a batch that runs out of memory is split in half and retried.
 
 **Caching.** Answers are cached in `results/e2e_cache_<model>.jsonl`, keyed by a hash of the prompt and the generation settings. A prompt is generated once across all runs, and interrupted runs resume. The settings include the `transformers` version, so a library upgrade regenerates every answer.
@@ -140,12 +141,12 @@ Each `@k` runs at k = 1–5: 17 conditions × 500 questions = 8,500 answers per 
 | `r3_bs64_lr4e-5` | 64 | 4e-5 | 4 | 256 | done |
 | **`r4_len384`** | 32 | 2e-5 | 4 | 384 | **done, best on dev** |
 | `r7_bs64_lr3e-5_4ep` | 64 | 3e-5 | 4 | 256 (warm-up 15%) | done |
-| `r6_qwen3_4b` | best run's MiniLM, reader `Qwen3-4B-Instruct-2507` | | | | stopped: out of GPU memory during the dev answers; to re-run |
+| `r6_qwen3_4b` | best run's MiniLM, reader `Qwen3-4B-Instruct-2507` | | | | done |
 | `r5_4epochs` (reference) | 32 | 2e-5 | 4 | 256 | done earlier with 1,300 questions |
 
 `r5_4epochs` has the same settings as `r1_baseline` and ran earlier with 1,300 questions. `r1_baseline` repeats it with 500 questions, so this sweep has no separate r5 run. The sweep started with `--fresh` (see *Setup*), which moved the `r5_4epochs` row and model to backups (`results/experiments.backup_20261128_1131.csv`). So every run in `results/experiments.csv` uses 500 questions, and the best model was picked among the new runs.
 
-All runs share the same split, 500 evaluation questions per set, k = 1–5 and SmolLM3-3B as the reader, except `r6_qwen3_4b`. That run does not train: it reuses the best MiniLM (`TRAIN_MINILM = False`) and only swaps the reader, under a 12 GB VRAM limit.
+All runs share the same split, 500 evaluation questions per set, k = 1–5 and SmolLM3-3B as the reader, except `r6_qwen3_4b`. That run does not train: it reuses the best MiniLM (`TRAIN_MINILM = False`) and only swaps the reader, under a 13 GB VRAM limit.
 
 Each run writes `experiments/<run>.ipynb`, one row in `results/experiments.csv`, and `results/runs/<run>_answers.csv`, `<run>_dev_answers.csv` and `<run>_accuracy_vs_tokens.png`.
 
@@ -289,7 +290,7 @@ Section 9 runs McNemar's exact test on the same questions; every value is also s
 - **MiniLM clearly beats BM25** at k = 2–5 on test and dev (p < 0.001 after Holm). At k = 1 it wins on test; on dev the gap (+3.4) is not significant.
 - **On test, compression to 2–3 paragraphs improves accuracy.** After the Holm correction `minilm@2` beats the full prompt by +10.0 points (95% CI +5.8 to +14.2) and `minilm@3` by +6.6 (CI +2.7 to +10.5).
 - **On dev the gain is not significant:** `minilm@2` +3.2 (CI −1.0 to +7.4), `minilm@3` +3.0 (CI −0.8 to +6.8). k = 4–5 ties with the full prompt on both sets; only k = 1 is clearly worse.
-- **How to read this.** With 500 questions the 95% CI of an EM difference is about ±4.4 points, too wide to settle a gain of 3–5 points. The 1,300-question run (`r5_4epochs`, below) found +5.9 on test and +5.2 on dev, both significant, and the teammate's evaluator finds +10 to +13 with two Qwen readers. So a real gain of about 5 points at k = 2 is the most likely reading.
+- **How to read this.** With 500 questions the 95% CI of an EM difference is about ±4.4 points, too wide to settle a gain of 3–5 points. The 1,300-question run (`r5_4epochs`, below) found +5.9 on test and +5.2 on dev, both significant. With Qwen3-4B as the reader (`r6_qwen3_4b`) k = 2 gains +5.6 on test, and the teammate's evaluator finds +10 to +13 with two Qwen readers. So a real gain of about 5 points at k = 2 is the most likely reading.
 - **Why can less context help?** The 8 distractors were picked to look like the question. Removing them most likely leaves a small reader like SmolLM3 less to be misled by. The oracle (59.6%) shows the most this can gain.
 
 **Run-to-run noise.** Batched bf16 generation is not *batch-invariant*: a prompt's answer can depend on the other prompts in its batch, which change whenever MiniLM is retrained or the cache is cleared. Three runs of the same 300 full prompts gave EM 48.0%, 49.3% and 49.0%, so read a single EM number as ±1–1.5 points. In `r4_len384`, 8,278 of the 8,500 test answers and 8,207 of the 8,500 dev answers came from the cache; only its own new `minilm@k` prompts were generated.
@@ -311,27 +312,28 @@ Same settings as `r1_baseline`, run on 2026-11-19 with 1,300 questions per set; 
 - With 1,300 questions the 95% CI is about ±2.7 points, narrow enough to show the k = 2–3 gain on both sets. With 300 questions none of these gains were significant.
 - Fine-tuned MiniLM: dev top-2 90.45%, test top-2 89.76%, the same as `r1_baseline` above.
 
-### Second reader: Qwen3-4B (`r6_qwen3_4b`, previous sweep)
+### Second reader: Qwen3-4B (`r6_qwen3_4b`)
 
-Same 300 test questions and prompts, with `r5_2epochs`' MiniLM; only the answering LLM changes to `Qwen/Qwen3-4B-Instruct-2507`. It ran under a 12 GB VRAM limit with 4,096-token batches: peak 10.6 GB, no out-of-memory batches, 9.1 min for 4,446 prompts. Its re-run in the new sweep (with `r4_len384`'s MiniLM and 500 questions) answered all test questions but ran out of GPU memory during the dev answers, so these are still the previous sweep's numbers.
+Same 500 test and 500 dev questions and prompts, with `r4_len384`'s MiniLM; only the answering LLM changes to `Qwen/Qwen3-4B-Instruct-2507`. It ran under a 13 GB VRAM limit with 4,096-token batches: peak 12.3 GB, no out-of-memory batches. A 12 GB limit was not enough, because the longest dev prompt (3,735 tokens) alone needs 12.2 GB.
 
-| Condition | Avg prompt tokens | Token reduction | EM (SmolLM3-3B, `r5_2epochs`) | EM (Qwen3-4B) | F1 (Qwen3-4B) | Answer preservation | Fixed / broken | Tokens per correct answer |
-|---|---|---|---|---|---|---|---|---|
-| `full` (10 paragraphs) | 1,479 | 0% | 49.0% | 69.3% | 78.3% | 100% | – | 2,133 |
-| `oracle` (2 gold paragraphs) | 329 | 77% | 58.3% | 78.7% | 87.4% | 98% | 32 / 4 | 418 |
-| `random@2` | 382 | 73% | 20.7% | 20.7% | 24.6% | 28% | 4 / 150 | 1,848 |
-| `bm25@2` | 320 | 77% | 37.7% | 45.7% | 53.3% | 62% | 8 / 79 | 700 |
-| **`minilm@1`** | 216 | 85% | 38.7% | 45.3% | 53.5% | 58% | 16 / 88 | 476 |
-| **`minilm@2`** | 329 | 77% | 55.3% | **73.7%** | **82.5%** | **95%** | 24 / 11 | **446** |
-| **`minilm@3`** | 465 | 67% | 55.3% | 72.7% | 81.7% | 95% | 21 / 11 | 641 |
-| **`minilm@4`** | 603 | 58% | 51.7% | 74.0% | 81.9% | 96% | 23 / 9 | 814 |
-| **`minilm@5`** | 741 | 49% | 54.7% | 70.3% | 79.7% | 95% | 13 / 10 | 1,054 |
+| Condition | Avg prompt tokens | Token reduction | EM (SmolLM3-3B) | EM (Qwen3-4B) | F1 (Qwen3-4B) | Answer preservation | Fixed / broken | Tokens per correct answer | EM dev (Qwen3-4B) |
+|---|---|---|---|---|---|---|---|---|---|
+| `full` (10 paragraphs) | 1,497 | 0% | 47.0% | 68.4% | 77.5% | 100% | – | 2,189 | 72.2% |
+| `oracle` (2 gold paragraphs) | 333 | 77% | 59.6% | 77.8% | 86.6% | 97% | 58 / 11 | 428 | 78.4% |
+| `random@2` | 389 | 73% | 19.0% | 21.8% | 25.7% | 30% | 8 / 241 | 1,783 | 22.6% |
+| `bm25@2` | 320 | 78% | 37.0% | 44.4% | 51.3% | 60% | 16 / 136 | 720 | 46.4% |
+| **`minilm@1`** | 217 | 85% | 38.6% | 46.4% | 53.6% | 59% | 31 / 141 | 467 | 46.0% |
+| **`minilm@2`** | 331 | 77% | 57.0% | **74.0%** | **82.6%** | **94%** | 50 / 22 | **448** | 74.4% |
+| **`minilm@3`** | 467 | 68% | 53.6% | 74.0% | 82.9% | 94% | 50 / 22 | 632 | 76.0% |
+| **`minilm@4`** | 602 | 59% | 50.0% | 72.4% | 81.9% | 93% | 43 / 23 | 831 | 75.0% |
+| **`minilm@5`** | 743 | 49% | 50.0% | 71.0% | 80.4% | 94% | 33 / 20 | 1,047 | 76.2% |
 
-*Answer preservation and fixed / broken compare Qwen3-4B with its own full prompt. Prompt token counts differ a little from SmolLM3's because the chat templates differ. All conditions and McNemar tests are in `experiments/r6_qwen3_4b.ipynb` as of commit `3cd02fa`; the new sweep overwrote that file.*
+*Test questions unless marked dev. Answer preservation and fixed / broken compare Qwen3-4B with its own full prompt. Prompt token counts differ a little from SmolLM3's because the chat templates differ. All conditions and McNemar tests are in `experiments/r6_qwen3_4b.ipynb`.*
 
-- **Qwen3-4B is a much stronger reader:** full-prompt EM 69.3% vs 49.0% for SmolLM3.
-- **Compression keeps the accuracy with the stronger reader too:** MiniLM top-2 removes 77% of the prompt and keeps 95% of the correct answers (EM 73.7% vs 69.3%). After the Holm correction no k ≥ 2 differs significantly from the full prompt (k = 2: p = 0.12); k = 1 is clearly worse (−24 points).
-- **MiniLM beats BM25 by even more:** +28 EM points at k = 2 (p < 0.001), and 4.8× cheaper per correct answer than the full prompt.
+- **Qwen3-4B is a much stronger reader:** full-prompt EM 68.4% vs 47.0% for SmolLM3 on test, and 72.2% vs 52.0% on dev.
+- **Compression helps the stronger reader too.** MiniLM top-2 removes 77% of the prompt, keeps 94% of the correct answers and raises EM from 68.4% to 74.0% on test (+5.6 points, 95% CI +2.3 to +8.9, Holm p = 0.005). On test, k = 2–4 all beat the full prompt after Holm. On dev the gains are smaller: k = 3 (+3.8) and k = 5 (+4.0) are significant, k = 2 (+2.2, p = 0.23) is not. k = 1 is clearly worse (−22 points on test).
+- **MiniLM beats BM25 by even more:** +29.6 EM points at k = 2 on test and +28.0 on dev (p < 0.001), and 4.9× cheaper per correct answer than the full prompt (448 vs 2,189 tokens).
+- **Previous sweep** (300 questions, `r5_2epochs`' MiniLM): full 69.3% and `minilm@2` 73.7%, but no k ≥ 2 differed significantly from the full prompt (k = 2: p = 0.12). With 500 questions the k = 2 gain on test is significant.
 
 ### Separate evaluator: dense vs fine-tuned selector with two Qwen readers
 
@@ -406,7 +408,8 @@ py -3.12 run_experiments.py r4_len384    # a single run
 ## Repository layout
 
 ```
-relevance_classifier.ipynb            main notebook (Sections 0–10), with the outputs of r5_4epochs
+relevance_classifier.ipynb            main notebook (Sections 0–11); Sections 1–10 show the outputs of r5_4epochs,
+                                      Section 11 the summary of the Nov 28 sweep
 run_experiments.py                    runs the notebook once per run setting (papermill)
 data/hotpotqa_66_manual_review.xlsx   66-question sheet for manual notes (never overwritten by the notebook)
 data/hotpotqa_250_manual_review.xlsx  older 250-question sheet from run 0's 30% sample
