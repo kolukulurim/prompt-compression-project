@@ -43,11 +43,11 @@ Everything is in [`relevance_classifier.ipynb`](relevance_classifier.ipynb). [`r
 | **Token reduction** | Share of prompt tokens removed compared with the full prompt. |
 | **EM retained** | Condition EM ÷ full-prompt EM. Above 100% = the compressed prompt scored higher. |
 | **Answer preservation** | Of the questions the full prompt got right, the share still right after compression. |
-| **Fixed / broken** | Questions that compression turned wrong → right and right → wrong. |
+| **Wrong → right / right → wrong** | Questions the compressed prompt got right where the full prompt was wrong, and the other way round. |
 | **Tokens per correct answer** | Prompt tokens ÷ correct answers. Lower is better. |
 | **p-value / 95% CI** | McNemar's test on the same questions: is an EM difference bigger than luck, and in what range does the real change probably lie? |
 
-A good compressor shows **high token reduction with high answer preservation and few broken answers**.
+A good compressor shows **high token reduction with high answer preservation and few answers going right → wrong**.
 
 ---
 
@@ -222,7 +222,7 @@ All numbers come from `results/experiments.csv` (best run `r4_len384`, 500 evalu
 
 ### End-to-end answer accuracy (`r4_len384`, SmolLM3-3B, 500 test questions)
 
-| Condition | Avg prompt tokens | Token reduction | All gold kept | EM | F1 | EM retained | Answer preservation | Fixed / broken | Tokens per correct answer |
+| Condition | Avg prompt tokens | Token reduction | All gold kept | EM | F1 | EM retained | Answer preservation | Wrong → right / right → wrong | Tokens per correct answer |
 |---|---|---|---|---|---|---|---|---|---|
 | `full` (10 paragraphs) | 1,436 | 0% | 100% | 47.0% | 57.6% | 100% | 100% | – | 3,055 |
 | `oracle` (2 gold paragraphs) | 324 | 76% | 100% | 59.6% | 70.1% | 127% | 88% | 92 / 29 | 544 |
@@ -244,7 +244,7 @@ All numbers come from `results/experiments.csv` (best run `r4_len384`, 500 evalu
 
 ![Accuracy vs prompt size](results/runs/r4_len384_accuracy_vs_tokens.png)
 
-- **MiniLM top-2 removes 76% of the prompt** (1,436 → 323 tokens) and keeps **85% of the full prompt's correct answers**, fixing 85 and breaking 35. EM goes from 47.0% to 57.0%, 2.6 points below the oracle. The gain is significant after correction (see below).
+- **MiniLM top-2 removes 76% of the prompt** (1,436 → 323 tokens) and keeps **85% of the full prompt's correct answers**: 85 answers go wrong → right and 35 go right → wrong. EM goes from 47.0% to 57.0%, 2.6 points below the oracle. The gain is significant after correction (see below).
 - **5× cheaper per correct answer:** 567 tokens with `minilm@2` vs 3,055 with the full prompt (BM25: 845, random: 1,994).
 - **Not every lost answer is compression's fault.** Even the oracle preserves only 88%. Of the 34 answers `minilm@3` lost, 29 (85%) still had all gold paragraphs, so the errors came from the reader or from strict EM scoring (e.g. "Old Orchard Shopping Center" for "Westfield Old Orchard").
 - **k = 2 is the sweet spot:** the best EM at close to the lowest cost per correct answer. From k = 2 to k = 5, EM slides back towards the full prompt as more distractors come in. k = 1 is 8 points below the full prompt.
@@ -253,7 +253,7 @@ All numbers come from `results/experiments.csv` (best run `r4_len384`, 500 evalu
 
 ### Dev questions (Section 9b, 500 dev questions)
 
-| Condition | Token reduction | EM test | EM dev | Answer preservation (dev) | Fixed / broken (dev) |
+| Condition | Token reduction | EM test | EM dev | Answer preservation (dev) | Wrong → right / right → wrong (dev) |
 |---|---|---|---|---|---|
 | `full` | 0% | 47.0% | 52.0% | 100% | – |
 | `oracle` | 77% | 59.6% | 58.8% | 84% | 75 / 41 |
@@ -316,7 +316,7 @@ Same settings as `r1_baseline`, run on 2026-11-19 with 1,300 questions per set; 
 
 Same 500 test and 500 dev questions and prompts, with `r4_len384`'s MiniLM; only the answering LLM changes to `Qwen/Qwen3-4B-Instruct-2507`. It ran under a 13 GB VRAM limit with 4,096-token batches: peak 12.3 GB, no out-of-memory batches. A 12 GB limit was not enough, because the longest dev prompt (3,735 tokens) alone needs 12.2 GB.
 
-| Condition | Avg prompt tokens | Token reduction | EM (SmolLM3-3B) | EM (Qwen3-4B) | F1 (Qwen3-4B) | Answer preservation | Fixed / broken | Tokens per correct answer | EM dev (Qwen3-4B) |
+| Condition | Avg prompt tokens | Token reduction | EM (SmolLM3-3B) | EM (Qwen3-4B) | F1 (Qwen3-4B) | Answer preservation | Wrong → right / right → wrong | Tokens per correct answer | EM dev (Qwen3-4B) |
 |---|---|---|---|---|---|---|---|---|---|
 | `full` (10 paragraphs) | 1,497 | 0% | 47.0% | 68.4% | 77.5% | 100% | – | 2,189 | 72.2% |
 | `oracle` (2 gold paragraphs) | 333 | 77% | 59.6% | 77.8% | 86.6% | 97% | 58 / 11 | 428 | 78.4% |
@@ -328,7 +328,7 @@ Same 500 test and 500 dev questions and prompts, with `r4_len384`'s MiniLM; only
 | **`minilm@4`** | 602 | 59% | 50.0% | 72.4% | 81.9% | 93% | 43 / 23 | 831 | 75.0% |
 | **`minilm@5`** | 743 | 49% | 50.0% | 71.0% | 80.4% | 94% | 33 / 20 | 1,047 | 76.2% |
 
-*Test questions unless marked dev. Answer preservation and fixed / broken compare Qwen3-4B with its own full prompt. Prompt token counts differ a little from SmolLM3's because the chat templates differ. All conditions and McNemar tests are in `experiments/r6_qwen3_4b.ipynb`.*
+*Test questions unless marked dev. Answer preservation and the wrong → right / right → wrong counts compare Qwen3-4B with its own full prompt. Prompt token counts differ a little from SmolLM3's because the chat templates differ. All conditions and McNemar tests are in `experiments/r6_qwen3_4b.ipynb`.*
 
 - **Qwen3-4B is a much stronger reader:** full-prompt EM 68.4% vs 47.0% for SmolLM3 on test, and 72.2% vs 52.0% on dev.
 - **Compression helps the stronger reader too.** MiniLM top-2 removes 77% of the prompt, keeps 94% of the correct answers and raises EM from 68.4% to 74.0% on test (+5.6 points, 95% CI +2.3 to +8.9, Holm p = 0.005). On test, k = 2–4 all beat the full prompt after Holm. On dev the gains are smaller: k = 3 (+3.8) and k = 5 (+4.0) are significant, k = 2 (+2.2, p = 0.23) is not. k = 1 is clearly worse (−22 points on test).
