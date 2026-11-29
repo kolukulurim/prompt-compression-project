@@ -1,8 +1,8 @@
 # Prompt Compression with Relevance Maintainer
 
-NLP (CS6120) project. Long prompts are expensive and mostly noise. We train a **relevance classifier** that scores each context paragraph against the question, so a prompt can be cut to its top-*k* paragraphs **without losing what is needed to answer it**.
+NLP (CS6120) project by **Madhumita, Swapnanil and Anupama**. Long prompts are expensive and mostly noise. We train a **relevance classifier** that scores each context paragraph against the question, so a prompt can be cut to its top-*k* paragraphs **without losing what is needed to answer it**.
 
-**Main result** (best run `r4_len384`, HotpotQA): the fine-tuned MiniLM keeps both gold paragraphs in its top 2 for **89.9%** of test questions (BM25: 25.9%). Cutting the prompt to those 2 paragraphs removes **76% of the tokens** and **raises** answer accuracy: EM 57.0% vs 47.0% for the full prompt on 500 test questions, significant after correction (McNemar + Holm). On 500 dev questions the gain is smaller (55.2% vs 52.0%) and not significant at this size. The earlier 1,300-question run (`r5_4epochs`) found a significant gain on both sets, and a teammate's evaluator finds +10 to +13 points with two Qwen readers. Each correct answer costs **5× fewer prompt tokens**.
+**Main result** (best run `r4_len384`, HotpotQA): the fine-tuned MiniLM keeps both gold paragraphs in its top 2 for **89.9%** of test questions (BM25: 25.9%). Cutting the prompt to those 2 paragraphs removes **76% of the tokens** and **raises** answer accuracy: EM 57.0% vs 47.0% for the full prompt on 500 test questions, significant after correction (McNemar + Holm). On 500 dev questions the gain is smaller (55.2% vs 52.0%) and not significant at this size. The earlier 1,300-question run (`r5_4epochs`) found a significant gain on both sets, and Anupama's evaluator finds +10 to +13 points with two Qwen readers. Each correct answer costs **5× fewer prompt tokens**.
 
 ## Overview
 
@@ -18,9 +18,9 @@ NLP (CS6120) project. Long prompts are expensive and mostly noise. We train a **
 | 9 | **End-to-end test:** a local LLM (`SmolLM3-3B`) answers 500 test questions from full, oracle, random, BM25 and MiniLM prompts (k = 1–5). Exact Match / F1 against tokens saved, with McNemar significance tests |
 | 9b | The same tests on the dev questions |
 | 10 | **Report:** every setting, metric and timing → `results/experiments.csv`; only the best MiniLM is kept |
-| 11 | **Wrap-up:** key numbers for every run and the teammate's evaluator, two summary charts and a short summary of the findings. It only reads saved results, so it can run on its own |
+| 11 | **Wrap-up:** key numbers for every run and Anupama's evaluator, two summary charts and a short summary of the findings. It only reads saved results, so it can run on its own |
 
-Everything is in [`relevance_classifier.ipynb`](relevance_classifier.ipynb). [`run_experiments.py`](run_experiments.py) runs the whole notebook once per hyper-parameter setting. A teammate's separate evaluator, [`evaluate_qwen_hotpot.py`](evaluate_qwen_hotpot.py), compares our fine-tuned MiniLM with a dense selector using two Qwen readers (see *Results*).
+Everything is in [`relevance_classifier.ipynb`](relevance_classifier.ipynb). [`run_experiments.py`](run_experiments.py) runs the whole notebook once per hyper-parameter setting. Anupama's separate evaluator, [`evaluate_qwen_hotpot.py`](evaluate_qwen_hotpot.py), compares our fine-tuned MiniLM with a dense selector using two Qwen readers (see *Results*).
 
 ## Metrics
 
@@ -68,12 +68,12 @@ There are two separate models: the **relevance model** we train (it only scores 
 
 ### Data and splits (Sections 1–4)
 
-- [HotpotQA](https://huggingface.co/datasets/hotpotqa/hotpot_qa), `distractor` config: each question comes with **10 paragraphs, 2 gold and 8 distractors** picked for word overlap with the question. A paragraph is relevant if its title is in `supporting_facts`. Gold evidence averages ~72 words against ~944 for the full context, so **only ~8% of each prompt matters**.
+- [HotpotQA](https://huggingface.co/datasets/hotpotqa/hotpot_qa), `distractor` config: each question comes with **10 paragraphs, 2 gold and 8 distractors** picked for word overlap with the question. A paragraph is relevant if its title is in `supporting_facts`. The supporting sentences average ~56 words against ~887 for the full context (~138 for the two gold paragraphs), so **only about 6% of each prompt is the actual evidence**.
 - Two question types:
   - **Comparison** ("Which airport is in Maine, A or B?"): both entities are in the question, so word matching finds them.
   - **Bridge** ("What nationality was James Henry Miller's wife?"): the second-hop paragraph (about Peggy Seeger) never mentions Miller. This is the hard case.
-- `train` (90,447) + `validation` (7,405) = 97,852 questions, split **80/20 by question**, with **5% of train held out as dev**: ≈74.4k train, ≈3.9k dev, ≈19.6k test. The seed is fixed (`SEED = 42`), so every run uses the same questions. Dev is only used to pick the best run.
-- Each question becomes 10 `(qid, question, paragraph, label)` rows: ~740k train, 39k dev and 196k test pairs, 20% positive.
+- `train` (90,447) + `validation` (7,405) = 97,852 questions, split **80/20 by question**, with **5% of train held out as dev**: ≈74.4k train, ≈3.9k dev, ≈19.6k test. The seed is fixed (`SEED = 42`), so every run uses the same questions. Dev is never used for training: it picks the best run and repeats the tests as a second check (Section 9b).
+- Each question becomes one `(qid, question, paragraph, label)` row per paragraph, usually 10 (a few questions have fewer): 739,809 train, 39,017 dev and 194,541 test pairs, 20% positive.
 
 ### Baselines (Sections 5, 7)
 
@@ -290,7 +290,7 @@ Section 9 runs McNemar's exact test on the same questions; every value is also s
 - **MiniLM clearly beats BM25** at k = 2–5 on test and dev (p < 0.001 after Holm). At k = 1 it wins on test; on dev the gap (+3.4) is not significant.
 - **On test, compression to 2–3 paragraphs improves accuracy.** After the Holm correction `minilm@2` beats the full prompt by +10.0 points (95% CI +5.8 to +14.2) and `minilm@3` by +6.6 (CI +2.7 to +10.5).
 - **On dev the gain is not significant:** `minilm@2` +3.2 (CI −1.0 to +7.4), `minilm@3` +3.0 (CI −0.8 to +6.8). k = 4–5 ties with the full prompt on both sets; only k = 1 is clearly worse.
-- **How to read this.** With 500 questions the 95% CI of an EM difference is about ±4.4 points, too wide to settle a gain of 3–5 points. The 1,300-question run (`r5_4epochs`, below) found +5.9 on test and +5.2 on dev, both significant. With Qwen3-4B as the reader (`r6_qwen3_4b`) k = 2 gains +5.6 on test, and the teammate's evaluator finds +10 to +13 with two Qwen readers. So a real gain of about 5 points at k = 2 is the most likely reading.
+- **How to read this.** With 500 questions the 95% CI of an EM difference is about ±4.4 points, too wide to settle a gain of 3–5 points. The 1,300-question run (`r5_4epochs`, below) found +5.9 on test and +5.2 on dev, both significant. With Qwen3-4B as the reader (`r6_qwen3_4b`) k = 2 gains +5.6 on test, and Anupama's evaluator finds +10 to +13 with two Qwen readers. So a real gain of about 5 points at k = 2 is the most likely reading.
 - **Why can less context help?** The 8 distractors were picked to look like the question. Removing them most likely leaves a small reader like SmolLM3 less to be misled by. The oracle (59.6%) shows the most this can gain.
 
 **Run-to-run noise.** Batched bf16 generation is not *batch-invariant*: a prompt's answer can depend on the other prompts in its batch, which change whenever MiniLM is retrained or the cache is cleared. Three runs of the same 300 full prompts gave EM 48.0%, 49.3% and 49.0%, so read a single EM number as ±1–1.5 points. In `r4_len384`, 8,278 of the 8,500 test answers and 8,207 of the 8,500 dev answers came from the cache; only its own new `minilm@k` prompts were generated.
@@ -335,9 +335,9 @@ Same 500 test and 500 dev questions and prompts, with `r4_len384`'s MiniLM; only
 - **MiniLM beats BM25 by even more:** +29.6 EM points at k = 2 on test and +28.0 on dev (p < 0.001), and 4.9× cheaper per correct answer than the full prompt (448 vs 2,189 tokens).
 - **Previous sweep** (300 questions, `r5_2epochs`' MiniLM): full 69.3% and `minilm@2` 73.7%, but no k ≥ 2 differed significantly from the full prompt (k = 2: p = 0.12). With 500 questions the k = 2 gain on test is significant.
 
-### Separate evaluator: dense vs fine-tuned selector with two Qwen readers
+### Anupama's evaluator: dense vs fine-tuned selector with two Qwen readers
 
-A teammate's evaluator, [`evaluate_qwen_hotpot.py`](evaluate_qwen_hotpot.py) with [`qwen_hotpot_data.py`](qwen_hotpot_data.py), tests the same idea apart from the notebook. It trains nothing. Details and commands are in [`QWEN_HOTPOT_EVALUATION.md`](QWEN_HOTPOT_EVALUATION.md).
+Anupama built a separate evaluator, [`evaluate_qwen_hotpot.py`](evaluate_qwen_hotpot.py) with [`qwen_hotpot_data.py`](qwen_hotpot_data.py), that tests the same idea outside the notebook. It trains nothing. Details and commands are in [`QWEN_HOTPOT_EVALUATION.md`](QWEN_HOTPOT_EVALUATION.md).
 
 | Part | Setup |
 |---|---|
@@ -391,7 +391,7 @@ The current sweep ran on Python 3.12.10 with the versions noted in `requirements
 
 **Single run:** open the notebook and Run All. Section 1 should print `CUDA: True` and the GPU name.
 
-**Full sweep** (5 MiniLM runs + `r6_qwen3_4b`). The 5 MiniLM runs took 4.4 h on an RTX 5070 Ti, almost all of it fine-tuning: about 10 min per epoch at batch 32, 15 min at batch 16, 9 min at batch 64 and 14 min with `MAX_LENGTH = 384`. `r6_qwen3_4b` adds about 30–40 min and the teammate's evaluator about 1 h. The `full`, `oracle`, `random` and `bm25` answers for all 500 questions are cached. If the Python and `transformers` versions stay the same, each MiniLM run only generates its own `minilm@k` answers.
+**Full sweep** (5 MiniLM runs + `r6_qwen3_4b`). The 5 MiniLM runs took 4.4 h on an RTX 5070 Ti, almost all of it fine-tuning: about 10 min per epoch at batch 32, 15 min at batch 16, 9 min at batch 64 and 14 min with `MAX_LENGTH = 384`. `r6_qwen3_4b` adds about 30–40 min and Anupama's evaluator about 1 h. The `full`, `oracle`, `random` and `bm25` answers for all 500 questions are cached. If the Python and `transformers` versions stay the same, each MiniLM run only generates its own `minilm@k` answers.
 
 ```bash
 py -3.12 run_experiments.py --fresh      # new sweep: first move the old CSV and best model to backups
@@ -419,9 +419,13 @@ results/experiments.csv               one row per run: settings, metrics, timing
 results/runs/                         per-run LLM answers (test and dev) and accuracy-vs-tokens plot
 results/e2e_cache_*.jsonl             cached LLM answers (git-ignored)
 models/minilm-hotpotqa-best/          the best fine-tuned MiniLM + best_run.json (git-ignored)
-evaluate_qwen_hotpot.py               teammate's separate evaluator: dense vs fine-tuned selector, two Qwen readers
+evaluate_qwen_hotpot.py               Anupama's separate evaluator: dense vs fine-tuned selector, two Qwen readers
 qwen_hotpot_data.py                   its split rebuild, prompts and scoring
 QWEN_HOTPOT_EVALUATION.md             how to run it and what it writes
 results/qwen_hotpot*/                 its reports and answers (qwen_hotpot/ = 300 questions, qwen_hotpot_500/ = current run);
                                       the SQLite store and the files `prepare` / `rank` rebuild are git-ignored
 ```
+
+## What's next
+
+Madhumita is working on negation and will add it to the notebook soon. Once that's in, we'll do our last run and update the results here.
