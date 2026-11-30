@@ -102,9 +102,50 @@ def add_verified_hard_negatives(train, path):
     return result, review_records
 
 
+def hard_negative_weights(train, path, weight=3.0):
+    """Emphasize mined distractors already in train, without duplicating rows.
+
+    The original dataset label must be 0. A mined row is not a human verification.
+    Rejected candidates can remain in a review file but receive no extra weight.
+    """
+    if not isfinite(weight) or weight <= 1:
+        raise ValueError('Hard-negative weight must be finite and greater than 1')
+    positions = {(pair.qid, pair.paragraph): i for i, pair in enumerate(train)}
+    weights = [1.0] * len(train)
+    selected, seen = [], set()
+    with Path(path).open(encoding='utf-8') as stream:
+        for number, line in enumerate(stream, 1):
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            key = (row['qid'], row['paragraph'])
+            if key not in positions:
+                raise ValueError(f'Candidate on line {number} is not an original training pair')
+            pair = train[positions[key]]
+            if (pair.question != row['question'] or pair.label != 0
+                    or type(row.get('label')) is not int or row['label'] != 0):
+                raise ValueError('Mined candidates must match original training questions and negative labels')
+            if key in seen:
+                raise ValueError('Duplicate mined candidate')
+            seen.add(key)
+            status = row.get('review_status', 'unreviewed')
+            if status not in ('unreviewed', 'keep', 'reject'):
+                raise ValueError('review_status must be unreviewed, keep, or reject')
+            if status == 'reject':
+                continue
+            if status == 'keep':
+                if not row.get('reviewer', '').strip() or not row.get('reason', '').strip():
+                    raise ValueError('Reviewed keep decisions need a reviewer and reason')
+            weights[positions[key]] = weight
+            selected.append(row)
+    if not selected:
+        raise ValueError('No usable mined hard negatives')
+    return weights, selected
+
+
 def relevance_metrics(pairs, scores, k=2):
     """Paragraph metrics; all-gold@k means every annotated positive was selected."""
-    if len(pairs) != len(scores) or not pairs or k < 1:
+    if len(pairs) != len(scores) or not pairs or type(k) is not int or k < 1:
         raise ValueError('Need nonempty pairs, matching scores, and positive k')
     if not all(isfinite(float(s)) for s in scores):
         raise ValueError('Scores must be finite')
@@ -112,10 +153,14 @@ def relevance_metrics(pairs, scores, k=2):
     grouped = defaultdict(list)
     for i, (p, score) in enumerate(zip(pairs, scores)):
         pred = float(score) >= 0
-        tp += pred and p.label == 1
-        fp += pred and p.label == 0
-        fn += not pred and p.label == 1
-        correct += pred == bool(p.label)
+        if pred and p.label == 1:
+            tp += 1
+        elif pred and p.label == 0:
+            fp += 1
+        elif not pred and p.label == 1:
+            fn += 1
+        if pred == bool(p.label):
+            correct += 1
         grouped[p.qid].append(i)
     precision = tp / (tp + fp) if tp + fp else 0.0
     recall = tp / (tp + fn) if tp + fn else 0.0
@@ -159,6 +204,8 @@ class RelevanceClassifier:
                    device=device)
 
     def encode(self, questions, paragraphs):
+        if len(questions) != len(paragraphs):
+            raise ValueError('Need one question per paragraph')
         return self.tokenizer(list(questions), list(paragraphs), padding=True,
                               truncation='only_second', max_length=self.max_length,
                               return_tensors='pt').to(self.device)
@@ -166,7 +213,7 @@ class RelevanceClassifier:
     def score(self, question, paragraphs, batch_size=32):
         """Inference accepts no gold labels; returns raw logits in input order."""
         import torch
-        if batch_size < 1:
+        if type(batch_size) is not int or batch_size < 1:
             raise ValueError('batch_size must be positive')
         if not isinstance(question, str) or not question.strip():
             raise ValueError('question must be nonempty text')
@@ -212,8 +259,11 @@ class TrainConfig:
             raise ValueError('warmup_fraction must be in [0,1)')
 
 
-def evaluate(classifier, pairs, batch_size=32, k=2):
+def score_pairs(classifier, pairs, batch_size=32):
+    """Batch different questions together, preserving the order of the pair file."""
     import torch
+    if not pairs or type(batch_size) is not int or batch_size < 1:
+        raise ValueError('Evaluation needs nonempty pairs and a positive batch size')
     classifier.model.eval()
     scores, loss_sum = [], 0.0
     with torch.inference_mode():
@@ -224,10 +274,15 @@ def evaluate(classifier, pairs, batch_size=32, k=2):
             labels = torch.tensor([p.label for p in chunk], dtype=torch.float32, device=classifier.device)
             loss_sum += torch.nn.functional.binary_cross_entropy_with_logits(logits, labels, reduction='sum').item()
             scores.extend(logits.cpu().tolist())
-    return {**relevance_metrics(pairs, scores, k), 'loss': loss_sum / len(pairs)}
+    return scores, loss_sum / len(pairs)
 
 
-def fit(classifier, train, dev, output_dir, config=TrainConfig()):
+def evaluate(classifier, pairs, batch_size=32, k=2):
+    scores, loss = score_pairs(classifier, pairs, batch_size)
+    return {**relevance_metrics(pairs, scores, k), 'loss': loss}
+
+
+def fit(classifier, train, dev, output_dir, config=TrainConfig(), sample_weights=None):
     """Explicit training entry point. Choose best epoch on dev, never test.
 
     Refuse an existing output directory; never delete a teammate's checkpoint.
@@ -236,9 +291,18 @@ def fit(classifier, train, dev, output_dir, config=TrainConfig()):
     import math
     import random
     import torch
+    from tqdm.auto import tqdm
     validate_splits(train, dev)
+    if sample_weights is None:
+        sample_weights = [1.0] * len(train)
+    if len(sample_weights) != len(train) or any(
+            not isfinite(w) or w <= 0 for w in sample_weights):
+        raise ValueError('Need a finite positive weight for every training pair')
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=False)
+    (output_dir / 'split_ids.json').write_text(json.dumps({
+        'train': sorted({p.qid for p in train}), 'dev': sorted({p.qid for p in dev})
+    }), encoding='utf-8')
     random.seed(config.seed)
     torch.manual_seed(config.seed)
     if classifier.device.type == 'cuda':
@@ -246,21 +310,26 @@ def fit(classifier, train, dev, output_dir, config=TrainConfig()):
     positives = sum(p.label for p in train)
     positive_weight = (len(train) - positives) / positives
     loss_fn = torch.nn.BCEWithLogitsLoss(
-        pos_weight=torch.tensor(positive_weight, device=classifier.device))
+        pos_weight=torch.tensor(positive_weight, device=classifier.device), reduction='none')
     optimizer = torch.optim.AdamW(classifier.model.parameters(), lr=config.learning_rate,
                                  weight_decay=config.weight_decay)
     steps_per_epoch = math.ceil(len(train) / config.batch_size)
     total_steps = steps_per_epoch * config.epochs
     warmup = max(1, int(total_steps * config.warmup_fraction)) if config.warmup_fraction else 0
     rng = random.Random(config.seed)
-    history, best_key, step = [], None, 0
+    history = []
+    best_key = None
+    step = 0
     for epoch in range(config.epochs):
         classifier.model.train()
         order = list(range(len(train)))
         rng.shuffle(order)
         total_loss = 0.0
-        for start in range(0, len(train), config.batch_size):
-            chunk = [train[i] for i in order[start:start + config.batch_size]]
+        batches = tqdm(range(0, len(train), config.batch_size),
+                       desc=f'Epoch {epoch + 1}/{config.epochs}', unit='batch')
+        for start in batches:
+            batch_indices = order[start:start + config.batch_size]
+            chunk = [train[i] for i in batch_indices]
             # Set LR explicitly before each update: linear warm-up, then decay.
             factor = ((step + 1) / warmup if step < warmup else
                       (total_steps - step) / max(1, total_steps - warmup))
@@ -270,13 +339,17 @@ def fit(classifier, train, dev, output_dir, config=TrainConfig()):
             enc = classifier.encode([p.question for p in chunk], [p.paragraph for p in chunk])
             labels = torch.tensor([p.label for p in chunk], dtype=torch.float32, device=classifier.device)
             logits = classifier.model(**enc).logits.reshape(-1).float()
-            loss = loss_fn(logits, labels)
+            weights = torch.tensor([sample_weights[i] for i in batch_indices],
+                                   dtype=torch.float32, device=classifier.device)
+            # All weights=1 gives exactly the ordinary mean BCE objective.
+            loss = (loss_fn(logits, labels) * weights).mean()
             if not torch.isfinite(loss):
                 raise ValueError('Nonfinite training loss; stop and inspect the inputs')
             loss.backward()
             torch.nn.utils.clip_grad_norm_(classifier.model.parameters(), 1.0)
             optimizer.step()
             total_loss += loss.item() * len(chunk)
+            batches.set_postfix(loss=f'{loss.item():.4f}')
             step += 1
         metrics = evaluate(classifier, dev, config.batch_size, config.selection_k)
         record = {'epoch': epoch + 1, 'train_loss': total_loss / len(train), 'dev': metrics}
@@ -290,5 +363,6 @@ def fit(classifier, train, dev, output_dir, config=TrainConfig()):
         (output_dir / 'training_report.json').write_text(json.dumps({
             'config': asdict(config), 'max_length': classifier.max_length,
             'positive_weight': positive_weight, 'train_pairs': len(train), 'dev_pairs': len(dev),
-            'history': history}, indent=2))
+            'weighted_pairs': sum(w != 1 for w in sample_weights),
+            'max_sample_weight': max(sample_weights), 'history': history}, indent=2))
     return history
