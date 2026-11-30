@@ -1,0 +1,109 @@
+{
+  "normalization": "Unicode NFKC, casefold, collapse whitespace. SHA-256 of paragraph body without title.",
+  "training_scope": "Every paragraph in every question of the reconstructed project training split.",
+  "train_unique_titles": 423916,
+  "train_unique_text_hashes": 423802,
+  "dev": {
+    "n": 3915,
+    "candidate_count": {
+      "2": 5,
+      "3": 4,
+      "4": 5,
+      "5": 4,
+      "6": 2,
+      "8": 2,
+      "9": 3,
+      "10": 3890
+    },
+    "gold_count": {
+      "2": 3915
+    },
+    "gold_title_matches": {
+      "0": 508,
+      "1": 1414,
+      "2": 1993
+    },
+    "gold_text_matches": {
+      "0": 509,
+      "1": 1413,
+      "2": 1993
+    },
+    "missing_gold_titles": {
+      "0": 3915
+    }
+  },
+  "test": {
+    "n": 19571,
+    "candidate_count": {
+      "2": 57,
+      "3": 44,
+      "4": 23,
+      "5": 19,
+      "6": 20,
+      "7": 18,
+      "8": 13,
+      "9": 12,
+      "10": 19365
+    },
+    "gold_count": {
+      "2": 19571
+    },
+    "gold_title_matches": {
+      "0": 2512,
+      "1": 6990,
+      "2": 10069
+    },
+    "gold_text_matches": {
+      "0": 2513,
+      "1": 6990,
+      "2": 10068
+    },
+    "missing_gold_titles": {
+      "0": 19571
+    }
+  },
+  "dev_sample": {
+    "n": 100,
+    "candidate_count": {
+      "10": 100
+    },
+    "gold_count": {
+      "2": 100
+    },
+    "gold_title_matches": {
+      "0": 11,
+      "1": 36,
+      "2": 53
+    },
+    "gold_text_matches": {
+      "0": 11,
+      "1": 36,
+      "2": 53
+    },
+    "missing_gold_titles": {
+      "0": 100
+    }
+  },
+  "test_sample": {
+    "n": 500,
+    "candidate_count": {
+      "10": 500
+    },
+    "gold_count": {
+      "2": 500
+    },
+    "gold_title_matches": {
+      "0": 55,
+      "1": 173,
+      "2": 272
+    },
+    "gold_text_matches": {
+      "0": 55,
+      "1": 173,
+      "2": 272
+    },
+    "missing_gold_titles": {
+      "0": 500
+    }
+  }
+}
