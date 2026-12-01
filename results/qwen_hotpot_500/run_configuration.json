@@ -124,6 +124,7 @@
           "LLM_NAME": "HuggingFaceTB/SmolLM3-3B",
           "MAX_LENGTH": 384,
           "MAX_NEW_TOKENS": 32,
+          "MINILM_DIR": null,
           "N_EVAL_QUESTIONS": 500,
           "SAMPLE_FRAC": 1.0,
           "SEED": 42,
@@ -132,13 +133,13 @@
           "TRAIN_FRAC": 1.0,
           "TRAIN_MINILM": true,
           "WARMUP_FRAC": 0.1,
-          "dev_metric": 0.9047254150702426,
+          "dev_metric": 0.9052362707535121,
           "run": "r4_len384"
         },
         "sha256": {
-          "best_run.json": "4b430b653aa764db4f3d6b3ad8d2e5427fa2da3ee82ea4033736b27abbeb6c4c",
+          "best_run.json": "a646fbe0fd1989e007cf4df1e8e755053590f4897b6e3a768c04fe6f5d327ac6",
           "config.json": "bde16d9648b01e19b9d4c5f3deca28cd2851fbbc660f8a90cecd87efde5c5429",
-          "model.safetensors": "a9ecf06a1e5106c45da203d07dd47b612220e0ad2a2727aae32881e09616644e",
+          "model.safetensors": "f3cd12e9f76af0ce2c756e4c86ae7ffcc9bf96fcc73e02b64ed10d419e788317",
           "tokenizer.json": "763dda398f1672682f6ec76ad63e27de637499435000a7fe855b071801b58428",
           "tokenizer_config.json": "101aeeb501e32e26fe79b342409f6a74d7e366862b41ac979bfb650303b3120a"
         },
@@ -420,7 +421,7 @@
       "abstention": "If the passages do not provide enough information, return ‘Insufficient evidence’.",
       "dev_answers_at_cap_without_eos": 2,
       "dev_em": 0.5475,
-      "dev_f1": 0.6089431792622582,
+      "dev_f1": 0.6065820681511471,
       "instruction": "Answer the question using only the supplied passages. Return only the shortest complete answer, without explanation.",
       "max_new_tokens": 64,
       "template": "direct",

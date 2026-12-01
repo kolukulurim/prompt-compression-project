@@ -52,7 +52,8 @@ def main():
     parser.add_argument('--output-dir', required=True)
     parser.add_argument('--batch-size', type=int, default=128)
     parser.add_argument('--ks', type=int, nargs='+', default=[2, 3, 4, 5])
-    parser.add_argument('--device', choices=['cpu', 'cuda', 'mps'], default='cpu')
+    parser.add_argument('--device', choices=['cpu', 'cuda', 'mps'], default=None,
+                        help='default: cuda when available, else cpu')
     args = parser.parse_args()
     output = Path(args.output_dir)
     if output.exists():
@@ -61,6 +62,9 @@ def main():
         parser.error('Batch size and k values must be positive')
     if not Path(args.checkpoint).is_dir():
         parser.error('--checkpoint must be an existing local checkpoint directory')
+    if args.device is None:  # default: the GPU when there is one
+        import torch
+        args.device = 'cuda' if torch.cuda.is_available() else 'cpu'
     pairs = load_pairs(args.pairs)
     split_checked = check_evaluation_split(pairs, args.checkpoint, args.split)
     classifier = RelevanceClassifier.from_pretrained(args.checkpoint, device=args.device)

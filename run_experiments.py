@@ -4,9 +4,9 @@ Each run writes its executed notebook to experiments/<run>.ipynb (saved after ev
 opened while the run is going) and adds one row to results/experiments.csv (Section 10 of the notebook).
 Runs already in results/experiments.csv are skipped, so the script can be restarted after an interruption.
 
-    python run_experiments.py              # every run below, in order
-    python run_experiments.py r2_bs16      # selected runs only
-    python run_experiments.py --fresh      # new sweep: first move the old results and best model to backups
+    py -3.12 run_experiments.py              # every run below, in order
+    py -3.12 run_experiments.py r2_bs16      # selected runs only
+    py -3.12 run_experiments.py --fresh      # new sweep: first move the old results and best model to backups
 
 The notebook runs on the Jupyter kernel "prompt-optimizer-nlp" (see the README). Set NB_KERNEL to use
 another one, e.g. NB_KERNEL=python3.
@@ -31,10 +31,13 @@ RUNS = {
     "r7_bs64_lr3e-5_4ep": dict(TRAIN_BATCH_SIZE=64, LEARNING_RATE=3e-5, EPOCHS=4, MAX_LENGTH=256, WARMUP_FRAC=0.15),
     # Second answering LLM, run last: it reuses the best MiniLM of the runs above (not retrained) and its
     # settings, so only the reader changes. Qwen3-4B needs more VRAM per token than SmolLM3, so it runs
-    # under a hard 13 GB limit with smaller generation batches. The longest dev prompt (3,735 tokens) alone
+    # under a hard 14 GB limit with smaller generation batches. The longest dev prompt (3,735 tokens) alone
     # needs 12.2 GB, so a 12 GB limit is not enough.
-    "r6_qwen3_4b":        dict(TRAIN_MINILM=False, LLM_NAME="Qwen/Qwen3-4B-Instruct-2507", GPU_MAX_GB=13.0,
+    "r6_qwen3_4b":        dict(TRAIN_MINILM=False, LLM_NAME="Qwen/Qwen3-4B-Instruct-2507", GPU_MAX_GB=14.0,
                                GEN_MAX_BATCH_TOKENS=4096),
+    # Madhumita's hard-negative MiniLM (train_relevance_classifier.py, linked with link_hard_negative_model.py),
+    # through the same end-to-end test with SmolLM3. Not trained here, so it never replaces the best model.
+    "r8_hard_negatives":  dict(TRAIN_MINILM=False, MINILM_DIR="models/minilm-hard-negatives/best"),
 }
 
 ROOT = Path(__file__).resolve().parent

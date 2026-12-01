@@ -198,6 +198,9 @@ class RelevanceClassifier:
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
         metadata = Path(path) / 'relevance_config.json'
         config = json.loads(metadata.read_text()) if metadata.is_file() else {}
+        best_run = Path(path) / 'best_run.json'  # a checkpoint saved by the notebook
+        if 'max_length' not in config and best_run.is_file():
+            config['max_length'] = int(json.loads(best_run.read_text())['MAX_LENGTH'])
         return cls(AutoModelForSequenceClassification.from_pretrained(path),
                    AutoTokenizer.from_pretrained(path),
                    max_length=max_length if max_length is not None else config.get('max_length', 256),
@@ -240,7 +243,7 @@ class RelevanceClassifier:
 
 @dataclass(frozen=True)
 class TrainConfig:
-    epochs: int = 2
+    epochs: int = 4
     batch_size: int = 32
     learning_rate: float = 2e-5
     weight_decay: float = 0.01

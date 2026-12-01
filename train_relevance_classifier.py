@@ -25,7 +25,7 @@ def main():
     parser.add_argument('--hard-negative-weight', type=float, default=3.0)
     parser.add_argument('--output-dir', help='New checkpoint directory, required for actual training')
     parser.add_argument('--base-model', default='cross-encoder/ms-marco-MiniLM-L-6-v2')
-    parser.add_argument('--epochs', type=int, default=2)
+    parser.add_argument('--epochs', type=int, default=4)
     parser.add_argument('--batch-size', type=int, default=32)
     parser.add_argument('--learning-rate', type=float, default=2e-5)
     parser.add_argument('--warmup-fraction', type=float, default=0.1)
@@ -33,7 +33,8 @@ def main():
     parser.add_argument('--selection-k', type=int, default=2)
     parser.add_argument('--max-length', type=int, default=256)
     parser.add_argument('--seed', type=int, default=42)
-    parser.add_argument('--device', choices=['cpu', 'cuda', 'mps'], default='cpu')
+    parser.add_argument('--device', choices=['cpu', 'cuda', 'mps'], default=None,
+                        help='default: cuda when available, else cpu')
     parser.add_argument('--validate-only', action='store_true')
     args = parser.parse_args()
     if args.max_length < 8:
@@ -62,6 +63,9 @@ def main():
         return
     if not args.output_dir or Path(args.output_dir).exists():
         parser.error('Actual training requires --output-dir pointing to a NEW directory')
+    if args.device is None:  # default: the GPU when there is one
+        import torch
+        args.device = 'cuda' if torch.cuda.is_available() else 'cpu'
     import torch
     # Set seed before loading a model in case any parameters require initialization.
     torch.manual_seed(args.seed)

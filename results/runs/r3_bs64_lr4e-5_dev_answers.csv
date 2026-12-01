@@ -3585,7 +3585,7 @@ minilm@2,5ab299bc554299194fa93432,"[2, 7]",True,186,Sabrina,Sabrina Salerno,brid
 minilm@2,5adf68095542993344016c74,"[7, 9]",True,220,no,no,comparison,1.0,1.0,1.0,0.7477064220183487,1.0,False,False
 minilm@2,5ae1867355429920d52343f5,"[5, 7]",True,231,no,no,comparison,1.0,1.0,0.0,0.8229885057471265,,True,False
 minilm@2,5a7e84ba5542997cc2c4755b,"[1, 3]",True,279,Albert Capellani,Albert Capellani,comparison,1.0,1.0,1.0,0.7327586206896552,1.0,False,False
-minilm@2,5ac3caa15542995ef918c23a,"[2, 8]",True,317,Sandy Bentley,Bentley Twins,bridge,0.0,0.5,0.0,0.7216856892010536,,False,False
+minilm@2,5ac3caa15542995ef918c23a,"[8, 9]",False,278,Sandy Bentley,Bentley Twins,bridge,0.0,0.5,0.0,0.7559262510974539,,False,False
 minilm@2,5abb3009554299232ef4a3d9,"[2, 5]",True,306,Krauss-Maffei,Krauss-Maffei,bridge,1.0,1.0,0.0,0.7627906976744185,,True,False
 minilm@2,5ab5f2795542992aa134a3f0,"[1, 4]",True,380,Karaoke,TV,bridge,0.0,0.0,0.0,0.7129909365558913,,False,False
 minilm@2,5a818d235542995ce29dcbfc,"[1, 4]",True,364,Camelot Group,Camelot Group,bridge,1.0,1.0,1.0,0.6792951541850221,1.0,False,False
@@ -3668,7 +3668,7 @@ minilm@2,5ac02c4a5542992a796decbd,"[2, 4]",True,312,Ashridge,Chiltern Hills,brid
 minilm@2,5ade65655542997c77adee19,"[5, 7]",True,435,4 World Trade Center,4 World Trade Center,comparison,1.0,1.0,1.0,0.7564389697648376,1.0,False,False
 minilm@2,5a7e13f85542997cc2c4751b,"[4, 8]",True,475,"""All the world's a stage""",All the world's a stage,bridge,1.0,1.0,1.0,0.6957078795643818,1.0,False,False
 minilm@2,5adecb865542995ec70e8f18,"[3, 4]",False,300,Anson,Jay Anson,bridge,0.0,0.6666666666666666,1.0,0.8284734133790738,0.0,False,True
-minilm@2,5a7907b055429974737f7949,"[4, 5]",False,257,no,player's strike,bridge,0.0,0.0,0.0,0.8619763694951665,,False,False
+minilm@2,5a7907b055429974737f7949,"[1, 4]",True,403,Player's strike,player's strike,bridge,1.0,1.0,0.0,0.7835660580021482,,True,False
 minilm@2,5a728d235542992359bc30ed,"[1, 8]",False,359,Writers' Trust of Canada,Survival: A Thematic Guide to Canadian Literature,bridge,0.0,0.0,1.0,0.7069387755102041,0.0,False,True
 minilm@2,5ae137565542997b2ef7d134,"[3, 5]",True,252,no,Danny Cannon,comparison,0.0,0.0,0.0,0.7692307692307692,,False,False
 minilm@2,5abc1a3a5542996583600423,"[7, 8]",True,184,1982,1982,bridge,1.0,1.0,1.0,0.882202304737516,1.0,False,False
@@ -3996,7 +3996,7 @@ minilm@2,5aba8dac554299232ef4a332,"[0, 2]",False,293,third,fifth,bridge,0.0,0.0,
 minilm@2,5a73232e55429901807daf8a,"[1, 6]",True,317,Jerry Tarkanian,Jerry Tarkanian,comparison,1.0,1.0,0.0,0.801875,,True,False
 minilm@2,5a7624b85542992db947372c,"[3, 4]",True,241,1813,"January 18, 1813",bridge,0.0,0.5,0.0,0.7882249560632689,,False,False
 minilm@2,5ac560235542993e66e82396,"[1, 4]",True,388,filmmaker,director,comparison,0.0,0.0,0.0,0.7169948942377826,,False,False
-minilm@2,5ab951b0554299131ca422f6,"[3, 4]",False,324,Cambridge,Stanford was educated at the University of Cambridge,bridge,0.0,0.25,0.0,0.810304449648712,,False,False
+minilm@2,5ab951b0554299131ca422f6,"[1, 3]",True,277,Cambridge,Stanford was educated at the University of Cambridge,bridge,0.0,0.25,0.0,0.8378220140515222,,False,False
 minilm@2,5a77780d55429967ab1051aa,"[2, 9]",True,327,Micky Dolenz,"George Michael Dolenz, Jr.",comparison,0.0,0.3333333333333333,0.0,0.7971464019851117,,False,False
 minilm@2,5a8838915542994846c1ce3a,"[1, 4]",True,353,Kurt Vonnegut,Mark Haddon,bridge,0.0,0.0,0.0,0.7534916201117319,,False,False
 random@3,5adf8d26554299025d62a2b4,"[0, 1, 3]",False,626,Cleland Conservation Park,Cleland Conservation Park,bridge,1.0,1.0,1.0,0.5547652916073968,1.0,False,False
@@ -5134,7 +5134,7 @@ minilm@3,5a778adb5542995d831811ae,"[3, 4, 5]",True,375,South Florida,Miami,bridg
 minilm@3,5a7cad455542996dd594b97e,"[0, 1, 9]",True,427,Battle of Amiens,Battle of the Scarpe,bridge,0.0,0.6666666666666666,0.0,0.7602470522178552,,False,False
 minilm@3,5a778a8e5542992a6e59deca,"[1, 2, 9]",True,457,William Fichtner,William Fichtner,bridge,1.0,1.0,1.0,0.740193291642979,1.0,False,False
 minilm@3,5a85f2125542991dd0999ed0,"[4, 5, 6]",True,616,"Tønsberg, Norway","Vestfold, Norway",bridge,0.0,0.5,0.0,0.7292307692307692,,False,False
-minilm@3,5abbdd695542992ccd8e7fc8,"[3, 6, 8]",True,618,Type R ship,Air,bridge,0.0,0.0,0.0,0.5795918367346939,,False,False
+minilm@3,5abbdd695542992ccd8e7fc8,"[3, 5, 6]",True,437,Boeing 767-300ER and Boeing 757-200,Air,bridge,0.0,0.0,0.0,0.7027210884353742,,False,False
 minilm@3,5abf62b15542997719eab68e,"[1, 5, 8]",True,422,Emerson wrote Essays: Second Series in 1844,1844,bridge,0.0,0.25,1.0,0.6459731543624161,0.0,False,True
 minilm@3,5a8aa2095542992d82986f35,"[1, 5, 7]",True,366,Countee Cullen,Countee Cullen,bridge,1.0,1.0,1.0,0.708133971291866,1.0,False,False
 minilm@3,5a847760554299123d8c2261,"[3, 6, 9]",True,439,NHL on NBC,NBC,bridge,0.0,0.5,0.0,0.6997264021887826,,False,False
@@ -5226,7 +5226,7 @@ minilm@3,5abc7b8f5542993a06baf8ee,"[5, 6, 7]",True,300,bombers and reconnaissanc
 minilm@3,5ab81d6355429934fafe6cec,"[1, 3, 9]",True,654,Tarzan Boy,Tarzan Boy,bridge,1.0,1.0,1.0,0.6447582835415535,1.0,False,False
 minilm@3,5ac2561755429951e9e68555,"[0, 6, 9]",True,285,Josh Kelly,Josh Kelly,bridge,1.0,1.0,1.0,0.7718174539631706,1.0,False,False
 minilm@3,5a8df39e55429917b4a5bcf1,"[0, 5, 6]",True,301,Dreamworld,Dreamworld,bridge,1.0,1.0,1.0,0.7762081784386617,1.0,False,False
-minilm@3,5ab6be2f55429954757d335c,"[2, 3, 6]",True,543,guitarist,"singer, songwriter, and multi-instrumentalist",comparison,0.0,0.0,0.0,0.6742651469706058,,False,False
+minilm@3,5ab6be2f55429954757d335c,"[2, 6, 9]",True,525,guitarist,"singer, songwriter, and multi-instrumentalist",comparison,0.0,0.0,0.0,0.6850629874025195,,False,False
 minilm@3,5a87411b55429960ec39b773,"[1, 3, 4]",True,427,no,no,comparison,1.0,1.0,1.0,0.6890021849963583,1.0,False,False
 minilm@3,5a8d717f554299068b959cfc,"[2, 4, 6]",True,425,China,China,bridge,1.0,1.0,1.0,0.7843734145104009,1.0,False,False
 minilm@3,5aba6273554299232ef4a2bd,"[1, 7, 8]",True,421,miming,"through body motions, without use of speech",bridge,0.0,0.0,0.0,0.665873015873016,,False,False
@@ -5283,7 +5283,7 @@ minilm@3,5ae1f4d7554299234fd0436e,"[1, 6, 7]",True,608,Henrik,Crown Prince Frede
 minilm@3,5ae76a425542997b22f6a741,"[4, 5, 9]",True,609,13,thirteen tracks,bridge,0.0,0.0,0.0,0.7437946992006731,,False,False
 minilm@3,5a8486f65542992a431d1a43,"[0, 3, 7]",True,389,The Marshall Tucker Band,The Marshall Tucker Band,bridge,1.0,1.0,1.0,0.7850828729281768,1.0,False,False
 minilm@3,5abec7ad5542993fe9a41d46,"[4, 8, 9]",True,483,1973,1951,bridge,0.0,0.0,0.0,0.6267387944358578,,False,False
-minilm@3,5ae615c95542995703ce8aea,"[3, 8, 9]",True,505,Football,football,bridge,1.0,1.0,1.0,0.6264792899408285,1.0,False,False
+minilm@3,5ae615c95542995703ce8aea,"[3, 4, 9]",True,524,football,football,bridge,1.0,1.0,1.0,0.6124260355029586,1.0,False,False
 minilm@3,5adf44795542992d7e9f9315,"[5, 7, 9]",True,471,IMF,The International Monetary Fund,bridge,0.0,0.0,1.0,0.6735966735966736,0.0,False,True
 minilm@3,5abf137a5542997719eab66b,"[1, 5, 6]",True,485,Carlos Hugo,"Carlos Hugo, Duke of Parma",bridge,0.0,0.5714285714285715,1.0,0.6725185685347739,0.0,False,True
 minilm@3,5a79e0425542994bb9457115,"[0, 1, 9]",True,719,Pop,pop,bridge,1.0,1.0,0.0,0.6100867678958786,,True,False
@@ -5344,7 +5344,7 @@ minilm@3,5a7713f355429966f1a36c22,"[1, 4, 9]",True,374,Tenerife,"on the Spanish 
 minilm@3,5adce0f455429947343537bd,"[2, 8, 9]",True,420,CBS Corporation,CBS Corporation,bridge,1.0,1.0,1.0,0.5522388059701493,1.0,False,False
 minilm@3,5ae1312e55429920d52342ff,"[2, 3, 5]",True,510,Yes,no,comparison,0.0,0.0,0.0,0.6421052631578947,,False,False
 minilm@3,5a8b001855429971feec45e6,"[0, 2, 3]",True,419,Tuskegee syphilis experiment,U.S. Public Health Service,bridge,0.0,0.0,0.0,0.6573998364677024,,False,False
-minilm@3,5abfc5735542993fe9a41e4b,"[1, 2, 7]",True,443,Asimov's Science Fiction is published more frequently,The Living Church,comparison,0.0,0.0,0.0,0.7601515971846238,,False,False
+minilm@3,5abfc5735542993fe9a41e4b,"[1, 4, 7]",True,598,Asimov's Science Fiction,The Living Church,comparison,0.0,0.0,0.0,0.6762317271250677,,False,False
 minilm@3,5ae61e575542992663a4f263,"[2, 3, 9]",True,311,Ulster Rugby's Pro14 and European Rugby Champions Cup,Pro14 and the European Rugby Champions Cup,bridge,0.0,0.8571428571428571,0.0,0.7233096085409252,,False,False
 minilm@3,5ac28a21554299677310256e,"[6, 8, 9]",True,292,Cybersecurity,cybersecurity,bridge,1.0,1.0,1.0,0.7841832963784183,1.0,False,False
 minilm@3,5a89c0505542992e4fca83b9,"[3, 6, 8]",True,444,Dan Fogelman,Dan Fogelman,bridge,1.0,1.0,1.0,0.6390243902439025,1.0,False,False
@@ -5431,13 +5431,13 @@ minilm@3,5a73a831554299623ed4ac0c,"[2, 5, 9]",True,442,Arthurdale,Arthurdale,bri
 minilm@3,5a7cef5d55429909bec768ac,"[2, 7, 8]",True,533,Ready to Die,"September 13, 1994",bridge,0.0,0.0,0.0,0.7363996043521266,,False,False
 minilm@3,5ae28c3b554299495565daac,"[2, 7, 9]",True,473,Harvey,David Jonathan Gross,bridge,0.0,0.0,0.0,0.6141924959216966,,False,False
 minilm@3,5a8bb8d2554299240d9c208a,"[0, 2, 8]",True,388,No,yes,comparison,0.0,0.0,1.0,0.7174071376547706,0.0,False,True
-minilm@3,5a7d15e655429909bec76948,"[0, 4, 8]",True,372,Stabbing Westward,Stabbing Westward,comparison,1.0,1.0,1.0,0.7151607963246555,1.0,False,False
+minilm@3,5a7d15e655429909bec76948,"[0, 6, 8]",True,607,Stabbing Westward,Stabbing Westward,comparison,1.0,1.0,1.0,0.5352220520673814,1.0,False,False
 minilm@3,5ade418b554299728e26c694,"[4, 5, 9]",True,384,League Two,Third Division,bridge,0.0,0.0,0.0,0.7942122186495177,,False,False
 minilm@3,5a8b44d05542995d1e6f1332,"[1, 2, 8]",True,343,Netflix,Netflix,bridge,1.0,1.0,1.0,0.6841620626151013,1.0,False,False
 minilm@3,5ab2ec3c55429929539468c1,"[0, 3, 7]",True,504,1952,1952,bridge,1.0,1.0,1.0,0.7074869413813116,1.0,False,False
 minilm@3,5a7cd57c55429909bec7682f,"[2, 5, 8]",True,474,Miles Park Romney,Miles Park Romney,bridge,1.0,1.0,1.0,0.6762295081967213,1.0,False,False
 minilm@3,5a7f84e455429969796c1a88,"[0, 8, 9]",True,414,Dodgson,Charles Lutwidge Dodgson,bridge,0.0,0.5,0.0,0.6470588235294117,,False,False
-minilm@3,5ab86f2355429934fafe6db5,"[6, 8, 9]",True,283,Yes,yes,comparison,1.0,1.0,1.0,0.7377201112140871,1.0,False,False
+minilm@3,5ab86f2355429934fafe6db5,"[7, 8, 9]",True,360,Yes,yes,comparison,1.0,1.0,1.0,0.6663577386468953,1.0,False,False
 minilm@3,5a7f8c7055429969796c1aa7,"[0, 2, 6]",True,308,no,American,comparison,0.0,0.0,0.0,0.658157602663707,,False,False
 minilm@3,5ab850b255429916710eb036,"[2, 5, 9]",True,388,bat,bat and ball,bridge,0.0,0.5,0.0,0.7992757371960683,,False,False
 minilm@3,5a7365b155429901807db02a,"[4, 5, 7]",True,493,World War I,World War I,bridge,1.0,1.0,1.0,0.7088009450679267,1.0,False,False
@@ -6518,7 +6518,7 @@ minilm@4,5adfb89555429942ec259b11,"[1, 5, 6, 8]",True,386,1981,"July 15, 1981",b
 minilm@4,5ab3f1205542992ade7c6eed,"[0, 1, 4, 5]",True,556,Valentin Glushko,Valentin Petrovich Glushko,bridge,0.0,0.8,0.0,0.6550868486352357,,False,False
 minilm@4,5a7a96355542995eb53be873,"[2, 3, 7, 9]",True,767,1889,1889,bridge,1.0,1.0,1.0,0.6134072580645161,1.0,False,False
 minilm@4,5abd909e5542992ac4f382c8,"[1, 3, 5, 6]",True,561,Only Fools and Horses,Only Fools and Horses,bridge,1.0,1.0,1.0,0.6141678129298487,1.0,False,False
-minilm@4,5a7a2ad45542990198eaf0a5,"[0, 1, 6, 7]",True,427,Dave Evans,Dave Evans,comparison,1.0,1.0,0.0,0.6782215523737755,,True,False
+minilm@4,5a7a2ad45542990198eaf0a5,"[0, 6, 7, 8]",True,351,Dave Evans,Dave Evans,comparison,1.0,1.0,0.0,0.7354935945742276,,True,False
 minilm@4,5abeb7875542997719eab586,"[1, 3, 5, 7]",True,598,Greg Sestero,Tommy Wiseau,bridge,0.0,0.0,1.0,0.4447539461467038,0.0,False,True
 minilm@4,5a7cc2ee554299452d57ba21,"[0, 1, 4, 8]",True,490,1978,1978,bridge,1.0,1.0,1.0,0.5346628679962013,1.0,False,False
 minilm@4,5a7c65055542996dd594b914,"[2, 6, 8, 9]",True,570,no,15.925 million,bridge,0.0,0.0,1.0,0.5324036095159967,0.0,False,True
@@ -6792,11 +6792,11 @@ minilm@4,5ae6273f5542995703ce8b2d,"[1, 2, 7, 9]",True,512,1973,1969,bridge,0.0,0
 minilm@4,5a7cde68554299683c1c63ac,"[0, 1, 3, 7]",True,849,censorship issues,censorship,bridge,0.0,0.6666666666666666,0.0,0.5447721179624665,,False,False
 minilm@4,5abe8b0255429976d4830b61,"[2, 3, 5, 9]",True,550,Comedy,comedy,bridge,1.0,1.0,1.0,0.6514575411913814,1.0,False,False
 minilm@4,5a8493ec5542997b5ce3fece,"[2, 3, 5, 8]",True,541,"""Buy and sell anything printed or recorded except yesterday's newspaper""",We buy and sell anything printed or recorded except yesterday's newspaper,bridge,0.0,0.9523809523809523,0.0,0.6113505747126438,,False,False
-minilm@4,5a7b35695542992d025e679a,"[1, 7, 8, 9]",True,456,1504,1504,bridge,1.0,1.0,1.0,0.6586826347305389,1.0,False,False
+minilm@4,5a7b35695542992d025e679a,"[1, 4, 7, 9]",True,570,1504,1504,bridge,1.0,1.0,1.0,0.5733532934131736,1.0,False,False
 minilm@4,5a8ae6c555429970aeb70328,"[0, 1, 6, 9]",True,528,Ahmed Bouchiki,Ahmed Bouchiki,bridge,1.0,1.0,1.0,0.7283950617283951,1.0,False,False
 minilm@4,5a75e0ec554299109176e5b6,"[3, 4, 7, 8]",True,503,Winter X Games IX,Winter X Games IX,bridge,1.0,1.0,1.0,0.7318763326226012,1.0,False,False
 minilm@4,5a77a20c5542992a6e59df3c,"[2, 4, 6, 9]",True,533,40 Wall Street,40 Wall Street,comparison,1.0,1.0,1.0,0.6249120337790288,1.0,False,False
-minilm@4,5ade135b5542990dbb2f7f45,"[0, 4, 5, 9]",True,533,Pat's Pizza,Pat's Pizza,comparison,1.0,1.0,1.0,0.6527687296416937,1.0,False,False
+minilm@4,5ade135b5542990dbb2f7f45,"[0, 3, 5, 9]",True,558,Pat's Pizza,Pat's Pizza,comparison,1.0,1.0,1.0,0.6364820846905537,1.0,False,False
 minilm@4,5ac2ec7c554299218029db94,"[0, 1, 7, 8]",True,625,[1],James William Elliott,bridge,0.0,0.0,0.0,0.6494671901289961,,False,False
 minilm@4,5ae3356d55429928c4239683,"[4, 5, 7, 8]",True,685,Sabre Dance in Gayane,Gayane,bridge,0.0,0.4,1.0,0.5653553299492386,0.0,False,True
 minilm@4,5ae655ab5542995703ce8b54,"[2, 3, 4, 5]",True,586,Tampa Bay Storm,Tampa Bay Storm,bridge,1.0,1.0,0.0,0.6758849557522124,,True,False
@@ -6844,7 +6844,7 @@ minilm@4,5a7713f355429966f1a36c22,"[1, 3, 4, 9]",True,433,Tenerife,"on the Spani
 minilm@4,5adce0f455429947343537bd,"[2, 3, 8, 9]",True,473,CBS Corporation,CBS Corporation,bridge,1.0,1.0,1.0,0.4957356076759062,1.0,False,False
 minilm@4,5ae1312e55429920d52342ff,"[0, 2, 3, 5]",True,562,yes,no,comparison,0.0,0.0,0.0,0.6056140350877193,,False,False
 minilm@4,5a8b001855429971feec45e6,"[0, 2, 3, 6]",True,568,Tuskegee syphilis experiment,U.S. Public Health Service,bridge,0.0,0.0,0.0,0.53556827473426,,False,False
-minilm@4,5abfc5735542993fe9a41e4b,"[0, 1, 2, 7]",True,638,Asimov's Science Fiction is published more frequently,The Living Church,comparison,0.0,0.0,0.0,0.6545749864645372,,False,False
+minilm@4,5abfc5735542993fe9a41e4b,"[1, 4, 5, 7]",True,807,Asimov's Science Fiction,The Living Church,comparison,0.0,0.0,0.0,0.5630752571737954,,False,False
 minilm@4,5ae61e575542992663a4f263,"[2, 3, 7, 9]",True,454,Ulster Rugby's Pro14 and European Rugby Champions Cup,Pro14 and the European Rugby Champions Cup,bridge,0.0,0.8571428571428571,0.0,0.5960854092526691,,False,False
 minilm@4,5ac28a21554299677310256e,"[3, 6, 8, 9]",True,448,cybersecurity,cybersecurity,bridge,1.0,1.0,1.0,0.6688839615668885,1.0,False,False
 minilm@4,5a89c0505542992e4fca83b9,"[3, 5, 6, 8]",True,488,Dan Fogelman,Dan Fogelman,bridge,1.0,1.0,1.0,0.6032520325203252,1.0,False,False
@@ -6891,7 +6891,7 @@ minilm@4,5adf2ddc5542995ec70e8f87,"[1, 2, 3, 6]",True,420,Wilder,Thornton Niven 
 minilm@4,5a82b0c955429954d2e2ebab,"[4, 5, 6, 7]",True,577,Yes,yes,comparison,1.0,1.0,1.0,0.5449526813880126,1.0,False,False
 minilm@4,5a7ccb1f554299452d57ba67,"[0, 5, 6, 7]",True,518,City of Adelaide,City of Adelaide,bridge,1.0,1.0,1.0,0.6509433962264151,1.0,False,False
 minilm@4,5a8e88265542990e94052b34,"[1, 2, 3, 6]",True,1168,suppression of the Indian Rebellion of 1857,Indian Rebellion of 1857,bridge,0.0,0.8,0.0,0.5632011967090501,,False,False
-minilm@4,5adcadc25542994734353769,"[0, 4, 8, 9]",True,461,John Rylands Library,John Rylands Library,bridge,1.0,1.0,1.0,0.6632578524470416,1.0,False,False
+minilm@4,5adcadc25542994734353769,"[0, 1, 8, 9]",True,484,John Rylands Library,John Rylands Library,bridge,1.0,1.0,1.0,0.6464572680788897,1.0,False,False
 minilm@4,5a81caec5542990a1d231ec0,"[0, 2, 5, 8]",True,673,goalkeeper,goalkeeper,bridge,1.0,1.0,0.0,0.5718829516539441,,True,False
 minilm@4,5ab92642554299753720f753,"[1, 2, 3, 7]",True,668,Modest Mouse,The Ocean Blue,comparison,0.0,0.0,0.0,0.5458871515975527,,False,False
 minilm@4,5adcd95f5542992c1e3a2430,"[2, 3, 5, 9]",True,499,Tessa Thompson,Tessa Thompson,bridge,1.0,1.0,1.0,0.5716738197424893,1.0,False,False
@@ -6931,16 +6931,16 @@ minilm@4,5a73a831554299623ed4ac0c,"[2, 5, 6, 9]",True,499,Arthurdale,Arthurdale,
 minilm@4,5a7cef5d55429909bec768ac,"[1, 2, 7, 8]",True,680,Ready to Die,"September 13, 1994",bridge,0.0,0.0,0.0,0.6636993076162216,,False,False
 minilm@4,5ae28c3b554299495565daac,"[2, 4, 7, 9]",True,598,Gross,David Jonathan Gross,bridge,0.0,0.5,0.0,0.5122349102773247,,False,False
 minilm@4,5a8bb8d2554299240d9c208a,"[0, 2, 5, 8]",True,442,No,yes,comparison,0.0,0.0,1.0,0.6780772032046614,0.0,False,True
-minilm@4,5a7d15e655429909bec76948,"[0, 2, 4, 8]",True,561,Stabbing Westward,Stabbing Westward,comparison,1.0,1.0,1.0,0.5704441041347627,1.0,False,False
+minilm@4,5a7d15e655429909bec76948,"[0, 2, 6, 8]",True,796,Stabbing Westward,Stabbing Westward,comparison,1.0,1.0,1.0,0.39050535987748847,1.0,False,False
 minilm@4,5ade418b554299728e26c694,"[3, 4, 5, 9]",True,435,League Two,Third Division,bridge,0.0,0.0,0.0,0.7668810289389068,,False,False
 minilm@4,5a8b44d05542995d1e6f1332,"[0, 1, 2, 8]",True,504,Netflix,Netflix,bridge,1.0,1.0,1.0,0.5359116022099448,1.0,False,False
 minilm@4,5ab2ec3c55429929539468c1,"[0, 3, 7, 8]",True,639,1952,1952,bridge,1.0,1.0,1.0,0.6291352292513059,1.0,False,False
 minilm@4,5a7cd57c55429909bec7682f,"[2, 5, 8, 9]",True,582,Miles Park Romney,Miles Park Romney,bridge,1.0,1.0,1.0,0.6024590163934427,1.0,False,False
 minilm@4,5a7f84e455429969796c1a88,"[0, 7, 8, 9]",True,521,Dodgson,Charles Lutwidge Dodgson,bridge,0.0,0.5,0.0,0.5558397271952259,,False,False
-minilm@4,5ab86f2355429934fafe6db5,"[6, 7, 8, 9]",True,441,Yes,yes,comparison,1.0,1.0,1.0,0.5912882298424467,1.0,False,False
+minilm@4,5ab86f2355429934fafe6db5,"[0, 7, 8, 9]",True,507,Yes,yes,comparison,1.0,1.0,1.0,0.5301204819277108,1.0,False,False
 minilm@4,5a7f8c7055429969796c1aa7,"[0, 2, 3, 6]",True,413,no,American,comparison,0.0,0.0,0.0,0.5416204217536071,,False,False
 minilm@4,5ab850b255429916710eb036,"[2, 5, 7, 9]",True,559,bat,bat and ball,bridge,0.0,0.5,0.0,0.7108122090015521,,False,False
-minilm@4,5a7365b155429901807db02a,"[2, 4, 5, 7]",True,596,World War I,World War I,bridge,1.0,1.0,1.0,0.6479621972829297,1.0,False,False
+minilm@4,5a7365b155429901807db02a,"[1, 4, 5, 7]",True,654,no,World War I,bridge,0.0,0.0,1.0,0.6137034849379799,0.0,False,True
 minilm@4,5a7f5f025542992097ad2f45,"[1, 4, 7, 8]",True,665,Crumb,Crumb,comparison,1.0,1.0,0.0,0.5587259455872595,,True,False
 minilm@4,5ab51f055542991779162d83,"[0, 1, 3, 4]",True,372,224,224,bridge,1.0,1.0,1.0,0.6443594646271511,1.0,False,False
 minilm@4,5abd147a55429924427fceeb,"[1, 3, 5, 7]",True,431,Monaco,Monaco,bridge,1.0,1.0,1.0,0.6347457627118644,1.0,False,False
@@ -8018,7 +8018,7 @@ minilm@5,5adfb89555429942ec259b11,"[1, 4, 5, 6, 8]",True,506,1981,"July 15, 1981
 minilm@5,5ab3f1205542992ade7c6eed,"[0, 1, 2, 4, 5]",True,782,Valentin Glushko,Valentin Petrovich Glushko,bridge,0.0,0.8,0.0,0.5148883374689825,,False,False
 minilm@5,5a7a96355542995eb53be873,"[2, 3, 6, 7, 9]",True,1056,1889,1889,bridge,1.0,1.0,1.0,0.467741935483871,1.0,False,False
 minilm@5,5abd909e5542992ac4f382c8,"[1, 2, 3, 5, 6]",True,705,Only Fools and Horses,Only Fools and Horses,bridge,1.0,1.0,1.0,0.515130674002751,1.0,False,False
-minilm@5,5a7a2ad45542990198eaf0a5,"[0, 1, 3, 6, 7]",True,607,Dave Evans,Dave Evans,comparison,1.0,1.0,0.0,0.5425772418990203,,True,False
+minilm@5,5a7a2ad45542990198eaf0a5,"[0, 3, 6, 7, 8]",True,531,Dave Evans,Dave Evans,comparison,1.0,1.0,0.0,0.5998492840994725,,True,False
 minilm@5,5abeb7875542997719eab586,"[0, 1, 3, 5, 7]",True,705,Greg Sestero,Tommy Wiseau,bridge,0.0,0.0,1.0,0.34540389972144847,0.0,False,True
 minilm@5,5a7cc2ee554299452d57ba21,"[0, 1, 4, 8, 9]",True,575,1978,1978,bridge,1.0,1.0,1.0,0.45394112060778724,1.0,False,False
 minilm@5,5a7c65055542996dd594b914,"[0, 2, 6, 8, 9]",True,638,no,15.925 million,bridge,0.0,0.0,1.0,0.4766201804757998,0.0,False,True
@@ -8052,7 +8052,7 @@ minilm@5,5a8dab3a554299653c1aa13e,"[0, 1, 4, 5, 7]",True,477,No,yes,comparison,0
 minilm@5,5a7f341655429930675136a0,"[0, 4, 5, 6, 7]",True,944,TASCHEN,"""Linda McCartney's Life in Photography""",bridge,0.0,0.0,1.0,0.5452793834296725,0.0,False,True
 minilm@5,5a9041ad5542990a984935cf,"[1, 2, 3, 8, 9]",True,588,Yes,yes,comparison,1.0,1.0,1.0,0.6356877323420074,1.0,False,False
 minilm@5,5a8594265542992a431d1b37,"[1, 2, 3, 7, 9]",True,723,"""John Wesley Harding""",John Wesley Harding,bridge,1.0,1.0,1.0,0.47264770240700216,1.0,False,False
-minilm@5,5a8c4cc4554299585d9e3654,"[1, 3, 7, 8, 9]",True,913,East 17,East 17,bridge,1.0,1.0,1.0,0.46420187793427226,1.0,False,False
+minilm@5,5a8c4cc4554299585d9e3654,"[0, 3, 7, 8, 9]",True,852,East 17,East 17,bridge,1.0,1.0,1.0,0.5,1.0,False,False
 minilm@5,5a74841f55429979e288296e,"[1, 2, 5, 6, 8]",True,811,Monteith and Rand,Monteith and Rand,bridge,1.0,1.0,1.0,0.5232216343327454,1.0,False,False
 minilm@5,5ab5e7275542997d4ad1f234,"[0, 1, 2, 3, 7]",True,750,Columbia University,Columbia University,comparison,1.0,1.0,1.0,0.47478991596638653,1.0,False,False
 minilm@5,5ac507725542994611c8b32a,"[0, 4, 5, 6, 9]",True,864,1860,18 November,bridge,0.0,0.0,0.0,0.5684315684315684,,False,False
@@ -8062,10 +8062,10 @@ minilm@5,5a8296c555429966c78a6a62,"[3, 4, 5, 7, 8]",True,860,American,American,b
 minilm@5,5adf076f5542992d7e9f9277,"[0, 2, 4, 6, 8]",True,836,John Faso,John Faso,bridge,1.0,1.0,1.0,0.5247299602046618,1.0,False,False
 minilm@5,5ac283de55429921a00aafc5,"[1, 5, 7, 8, 9]",True,512,Newegg Inc,"in City of Industry, California",bridge,0.0,0.0,0.0,0.6055469953775039,,False,False
 minilm@5,5a8772b85542993e715abf49,"[1, 2, 3, 6, 9]",True,726,Tiki Barber,"Atiib Kiambu Hakeem-Ah ""Tiki"" Barber",bridge,0.0,0.5714285714285715,0.0,0.5163224516988674,,False,False
-minilm@5,5a8fbf9e55429933b8a20450,"[1, 2, 3, 8, 9]",True,482,Yami Gautam,Yami Gautam,bridge,1.0,1.0,1.0,0.5692582663092047,1.0,False,False
+minilm@5,5a8fbf9e55429933b8a20450,"[1, 2, 3, 6, 9]",True,427,Yami Gautam,Yami Gautam,bridge,1.0,1.0,1.0,0.6184092940125112,1.0,False,False
 minilm@5,5a7c4e655542990527d55489,"[0, 2, 5, 6, 8]",True,733,Ellie Kemper,Ellie Kemper,bridge,1.0,1.0,1.0,0.43831417624521074,1.0,False,False
 minilm@5,5ae632a85542992ae0d16279,"[2, 3, 5, 6, 8]",True,785,The Doctor Blake Mysteries,The Doctor Blake Mysteries,bridge,1.0,1.0,1.0,0.5056675062972292,1.0,False,False
-minilm@5,5ae3a9375542992f92d8232a,"[2, 3, 4, 5, 8]",True,500,1828,1787,bridge,0.0,0.0,0.0,0.5511669658886894,,False,False
+minilm@5,5ae3a9375542992f92d8232a,"[2, 4, 5, 7, 8]",True,688,1828,1787,bridge,0.0,0.0,0.0,0.38240574506283664,,False,False
 minilm@5,5ae365615542991a06ce99b6,"[1, 2, 3, 5, 8]",True,775,Craig Thompson,Craig Thompson,bridge,1.0,1.0,1.0,0.4695414099931554,1.0,False,False
 minilm@5,5ab3495755429969a97a812e,"[0, 1, 3, 8, 9]",True,839,The Beast,The Beast,bridge,1.0,1.0,0.0,0.41736111111111107,,True,False
 minilm@5,5a8f9a34554299458435d692,"[3, 4, 5, 6, 9]",True,492,No,no,comparison,1.0,1.0,1.0,0.6390315480557593,1.0,False,False
@@ -8148,7 +8148,7 @@ minilm@5,5ac23fbc55429951e9e684df,"[2, 4, 6, 8, 9]",True,852,Martin Honorio,Mart
 minilm@5,5ab6f2ad5542995eadef00f3,"[1, 2, 4, 5, 6]",True,847,Black Chicks Talking,Black Chicks Talking,comparison,1.0,1.0,1.0,0.5747991967871486,1.0,False,False
 minilm@5,5aba882a55429955dce3ee79,"[0, 1, 2, 4, 6]",True,715,Yes,Garlic Is as Good as Ten Mothers,comparison,0.0,0.0,0.0,0.33364398881640256,,False,False
 minilm@5,5ae03fa555429942ec259c5d,"[1, 2, 4, 5, 8]",True,675,Alain Resnais,Alain Resnais,bridge,1.0,1.0,1.0,0.5014771048744461,1.0,False,False
-minilm@5,5ae26d2d5542994d89d5b423,"[2, 3, 4, 7, 9]",True,598,1971,1971,bridge,1.0,1.0,1.0,0.5283911671924291,1.0,False,False
+minilm@5,5ae26d2d5542994d89d5b423,"[0, 2, 3, 4, 9]",True,626,1971,1971,bridge,1.0,1.0,1.0,0.5063091482649842,1.0,False,False
 minilm@5,5ac275f155429921a00aaf82,"[0, 5, 7, 8, 9]",True,823,Hanoi served as the Viet Minh's base of support during the First Indochina War,Viet Minh's base,bridge,0.0,0.4,0.0,0.4724358974358974,,False,False
 minilm@5,5a77c92d55429949eeb29f61,"[2, 4, 6, 8, 9]",True,662,Hestia's parents are Cronus and Rhea,Cronus and Rhea,bridge,0.0,0.6666666666666666,0.0,0.5160818713450293,,False,False
 minilm@5,5ab76fee5542993667793fdd,"[3, 4, 6, 8, 9]",True,741,no,L. Frank Baum,bridge,0.0,0.0,0.0,0.533375314861461,,False,False
@@ -8184,7 +8184,7 @@ minilm@5,5a8f52bc554299458435d5b2,"[1, 2, 5, 7, 8]",True,673,2008,2008,bridge,1.
 minilm@5,5a761fa555429976ec32bd21,"[2, 3, 4, 6, 8]",True,782,Macintosh,the Apple Macintosh,bridge,0.0,0.6666666666666666,0.0,0.5012755102040816,,False,False
 minilm@5,5a8cc5b4554299653c1aa119,"[0, 1, 5, 7, 9]",True,787,Bolliger & Mabillard,Bolliger & Mabillard,bridge,1.0,1.0,1.0,0.4739304812834224,1.0,False,False
 minilm@5,5a8ed2bf5542995085b374a5,"[0, 2, 3, 7, 9]",True,935,"Operation Grapple helped fix something with the United States, which was used by Winston Churchill in a speech",Winston Churchill,bridge,0.0,0.2222222222222222,0.0,0.5065963060686016,,False,False
-minilm@5,5ab8b02d5542991b5579efdb,"[0, 1, 2, 3, 4]",True,676,No,no,comparison,1.0,1.0,0.0,0.5870494807574832,,True,False
+minilm@5,5ab8b02d5542991b5579efdb,"[0, 1, 2, 4, 9]",True,725,Yes,no,comparison,0.0,0.0,0.0,0.5571166768478926,,False,False
 minilm@5,5a8e455b5542990e94052aa7,"[1, 5, 7, 8, 9]",True,558,Claire Skinner,Claire Skinner,bridge,1.0,1.0,1.0,0.5866666666666667,1.0,False,False
 minilm@5,5a7d1cc555429909bec7695d,"[0, 2, 3, 5, 6]",True,913,Carcano,Carcano,bridge,1.0,1.0,1.0,0.43607164916615193,1.0,False,False
 minilm@5,5ab69ced55429953192ad32b,"[0, 1, 2, 3, 6]",True,609,UNLV Rebels,UNLV Rebels football,bridge,0.0,0.8,1.0,0.5797101449275363,0.0,False,True
@@ -8192,7 +8192,7 @@ minilm@5,5ab4325355429942dd415ed7,"[2, 3, 5, 7, 9]",True,826,rave movement,"""ac
 minilm@5,5a76fdd655429966f1a36c08,"[1, 3, 5, 7, 9]",True,633,hillclimbing,Hillclimbing,bridge,1.0,1.0,1.0,0.5488239486813971,1.0,False,False
 minilm@5,5ae0cf8355429945ae959464,"[0, 2, 3, 7, 8]",True,786,solo artists,musician,comparison,0.0,0.0,0.0,0.4138702460850112,,False,False
 minilm@5,5ab9b5c0554299743d22ebbb,"[0, 2, 3, 4, 8]",True,767,Yes,yes,comparison,1.0,1.0,1.0,0.5218204488778055,1.0,False,False
-minilm@5,5a7e94015542993067513587,"[1, 4, 5, 6, 9]",True,838,UT,University of Texas System,bridge,0.0,0.0,1.0,0.4769038701622972,0.0,False,True
+minilm@5,5a7e94015542993067513587,"[1, 4, 5, 6, 7]",True,815,UT,University of Texas System,bridge,0.0,0.0,1.0,0.4912609238451935,0.0,False,True
 minilm@5,5ac3d0b2554299204fd21e85,"[0, 1, 4, 8, 9]",True,711,Kenneth Branagh,Kenneth Branagh,bridge,1.0,1.0,1.0,0.4791208791208791,1.0,False,False
 minilm@5,5a79fdb45542990198eaf033,"[2, 5, 6, 8, 9]",True,818,In Rainbows,In Rainbows,bridge,1.0,1.0,1.0,0.4219081272084806,1.0,False,False
 minilm@5,5abdc7c95542993062266cee,"[3, 5, 6, 8, 9]",True,904,3 times,three,bridge,0.0,0.0,0.0,0.37134909596662036,,False,False
@@ -8203,7 +8203,7 @@ minilm@5,5ac4e593554299076e296e37,"[1, 3, 4, 5, 9]",True,1407,Sammy Hagar played
 minilm@5,5abd721c55429933744ab7de,"[1, 2, 5, 7, 9]",True,845,Richard Donner,Richard Donner,bridge,1.0,1.0,1.0,0.4520103761348897,1.0,False,False
 minilm@5,5ae533c25542993aec5ec174,"[2, 3, 7, 8, 9]",True,653,Lloyd Webber,Jonathan Larson,bridge,0.0,0.0,0.0,0.537862703467799,,False,False
 minilm@5,5a7788c455429949eeb29ed8,"[1, 2, 4, 6, 9]",True,733,Towards the Sun,Towards the Sun,bridge,1.0,1.0,1.0,0.5538648813146683,1.0,False,False
-minilm@5,5a87234d5542991e771816e2,"[3, 4, 5, 7, 8]",True,1162,Romanian,Romanian,bridge,1.0,1.0,1.0,0.31445427728613573,1.0,False,False
+minilm@5,5a87234d5542991e771816e2,"[3, 4, 5, 8, 9]",True,1189,Romanian,Romanian,bridge,1.0,1.0,1.0,0.29852507374631265,1.0,False,False
 minilm@5,5ade6fcd55429975fa854ecf,"[0, 3, 7, 8, 9]",True,542,sportscaster,American television broadcaster,bridge,0.0,0.0,0.0,0.6300341296928328,,False,False
 minilm@5,5a7f23e255429934daa2fceb,"[0, 2, 6, 7, 8]",True,645,1993,1951,bridge,0.0,0.0,0.0,0.476461038961039,,False,False
 minilm@5,5ae535815542990ba0bbb223,"[1, 3, 7, 8, 9]",True,629,Yes,yes,comparison,1.0,1.0,1.0,0.574424898511502,1.0,False,False
@@ -8239,11 +8239,11 @@ minilm@5,5a906e8b55429916514e74bd,"[1, 2, 3, 6, 9]",True,796,Ray Cooper,"Raymond
 minilm@5,5adf34925542993344016c2c,"[0, 2, 3, 6, 8]",True,1063,Austrian,Austrian,bridge,1.0,1.0,1.0,0.3526187576126675,1.0,False,False
 minilm@5,5a82fa0b55429954d2e2ebe0,"[0, 3, 7, 8, 9]",True,749,private email server,her family's private email server,bridge,0.0,0.7499999999999999,0.0,0.5647879140034864,,False,False
 minilm@5,5ab7ee0255429928e1fe393e,"[0, 1, 2, 4, 8]",True,634,Tribeca Film Festival,Tribeca Film Festival,bridge,1.0,1.0,1.0,0.49960536700868197,1.0,False,False
-minilm@5,5ab3fb865542992ade7c6f16,"[1, 3, 4, 7, 9]",True,615,Los Angeles,Los Angeles,bridge,1.0,1.0,1.0,0.4398907103825137,1.0,False,False
+minilm@5,5ab3fb865542992ade7c6f16,"[1, 2, 3, 4, 9]",True,583,Los Angeles,Los Angeles,bridge,1.0,1.0,1.0,0.4690346083788707,1.0,False,False
 minilm@5,5abed0715542997ec76fd371,"[2, 3, 5, 7, 8]",True,594,Dornier Do 228,Dornier Do 228,bridge,1.0,1.0,1.0,0.5194174757281553,1.0,False,False
 minilm@5,5ab648675542995eadeeff9b,"[0, 1, 2, 7, 8]",True,507,"Comeng, Granville","Comeng, Granville",bridge,1.0,1.0,1.0,0.4391592920353983,1.0,False,False
 minilm@5,5abf98885542994516f454cc,"[1, 2, 5, 7, 9]",True,486,"26,586","26,586",bridge,1.0,1.0,0.0,0.6301369863013699,,True,False
-minilm@5,5a77c5e855429967ab105284,"[0, 5, 6, 7, 8]",True,588,Mary Travers,Mary Allin Travers,bridge,0.0,0.8,0.0,0.4580645161290322,,False,False
+minilm@5,5a77c5e855429967ab105284,"[1, 5, 6, 7, 8]",True,630,Mary Travers,Mary Allin Travers,bridge,0.0,0.8,0.0,0.4193548387096774,,False,False
 minilm@5,5a8dbf3255429941ae14e047,"[3, 4, 5, 7, 9]",True,564,300,300,bridge,1.0,1.0,1.0,0.6391554702495201,1.0,False,False
 minilm@5,5ac23b5655429951e9e684b3,"[1, 2, 5, 7, 9]",True,765,Robert Wise,Robert Wise,bridge,1.0,1.0,1.0,0.3064369900271986,1.0,False,False
 minilm@5,5a7a29cc5542990783324ea5,"[3, 4, 6, 7, 9]",True,711,Musical Theatre,musical,bridge,0.0,0.6666666666666666,0.0,0.37356828193832603,,False,False
@@ -8282,7 +8282,7 @@ minilm@5,5adddab65542992200553b5c,"[0, 1, 3, 6, 7]",True,629,no,Wendy Toye,compa
 minilm@5,5ae1f4d7554299234fd0436e,"[0, 1, 4, 6, 7]",True,871,Frederik,Crown Prince Frederik,bridge,0.0,0.5,1.0,0.4724409448818898,0.0,False,True
 minilm@5,5ae76a425542997b22f6a741,"[1, 4, 5, 7, 9]",True,799,13,thirteen tracks,bridge,0.0,0.0,0.0,0.6638620109381573,,False,False
 minilm@5,5a8486f65542992a431d1a43,"[0, 1, 3, 7, 9]",True,816,The Marshall Tucker Band,The Marshall Tucker Band,bridge,1.0,1.0,1.0,0.549171270718232,1.0,False,False
-minilm@5,5abec7ad5542993fe9a41d46,"[1, 4, 7, 8, 9]",True,600,2003,1951,bridge,0.0,0.0,0.0,0.536321483771252,,False,False
+minilm@5,5abec7ad5542993fe9a41d46,"[1, 4, 5, 8, 9]",True,594,2001,1951,bridge,0.0,0.0,0.0,0.5409582689335395,,False,False
 minilm@5,5ae615c95542995703ce8aea,"[3, 4, 6, 8, 9]",True,801,football,football,bridge,1.0,1.0,1.0,0.4075443786982249,1.0,False,False
 minilm@5,5adf44795542992d7e9f9315,"[1, 4, 5, 7, 9]",True,769,IMF,The International Monetary Fund,bridge,0.0,0.0,1.0,0.46708246708246703,0.0,False,True
 minilm@5,5abf137a5542997719eab66b,"[1, 5, 6, 7, 8]",True,839,"Carlos Hugo, Duke of Parma","Carlos Hugo, Duke of Parma",bridge,1.0,1.0,1.0,0.43349088453747464,1.0,False,False
@@ -8296,7 +8296,7 @@ minilm@5,5a7b35695542992d025e679a,"[1, 4, 7, 8, 9]",True,621,1504,1504,bridge,1.
 minilm@5,5a8ae6c555429970aeb70328,"[0, 1, 3, 6, 9]",True,1164,Ahmed Bouchiki,Ahmed Bouchiki,bridge,1.0,1.0,1.0,0.4012345679012346,1.0,False,False
 minilm@5,5a75e0ec554299109176e5b6,"[3, 4, 5, 7, 8]",True,783,Winter X Games IX,Winter X Games IX,bridge,1.0,1.0,1.0,0.5826226012793176,1.0,False,False
 minilm@5,5a77a20c5542992a6e59df3c,"[0, 2, 4, 6, 9]",True,702,40 Wall Street,40 Wall Street,comparison,1.0,1.0,1.0,0.5059817030260381,1.0,False,False
-minilm@5,5ade135b5542990dbb2f7f45,"[0, 1, 4, 5, 9]",True,605,Pat's Pizza,Pat's Pizza,comparison,1.0,1.0,1.0,0.6058631921824105,1.0,False,False
+minilm@5,5ade135b5542990dbb2f7f45,"[0, 3, 4, 5, 9]",True,667,Pat's Pizza,Pat's Pizza,comparison,1.0,1.0,1.0,0.565472312703583,1.0,False,False
 minilm@5,5ac2ec7c554299218029db94,"[0, 1, 6, 7, 8]",True,865,[1],James William Elliott,bridge,0.0,0.0,0.0,0.5148625911385305,,False,False
 minilm@5,5ae3356d55429928c4239683,"[1, 4, 5, 7, 8]",True,854,Gayane,Gayane,bridge,1.0,1.0,1.0,0.45812182741116747,1.0,False,False
 minilm@5,5ae655ab5542995703ce8b54,"[0, 2, 3, 4, 5]",True,705,Tampa Bay Storm,Tampa Bay Storm,bridge,1.0,1.0,0.0,0.6100663716814159,,True,False
@@ -8309,7 +8309,7 @@ minilm@5,5a85c8fc5542991dd0999e96,"[1, 4, 6, 7, 8]",True,836,"Annoying Orange, I
 minilm@5,5a8849d25542996e4f308933,"[0, 1, 2, 3, 8]",True,1085,Slim,Paul Wall,bridge,0.0,0.0,0.0,0.29864253393665163,,False,False
 minilm@5,5a7a2fa95542990198eaf0c3,"[0, 1, 2, 3, 6]",True,704,Don Black,Don Black,bridge,1.0,1.0,1.0,0.515818431911967,1.0,False,False
 minilm@5,5abd2df65542992ac4f3820c,"[0, 2, 4, 7, 8]",True,690,McKesson Corporation,McKesson Corporation,bridge,1.0,1.0,1.0,0.5178197064989518,1.0,False,False
-minilm@5,5ae25f665542996483e64991,"[1, 5, 6, 7, 8]",True,810,Yes,no,comparison,0.0,0.0,0.0,0.32274247491638797,,False,False
+minilm@5,5ae25f665542996483e64991,"[3, 5, 6, 7, 8]",True,808,Yes,no,comparison,0.0,0.0,0.0,0.32441471571906355,,False,False
 minilm@5,5ab54c795542992aa134a29b,"[1, 2, 3, 4, 9]",True,566,No,no,comparison,1.0,1.0,1.0,0.4547206165703276,1.0,False,False
 minilm@5,5addd4965542997dc7907045,"[0, 1, 3, 5, 6]",True,796,Pleurothallis,flower,comparison,0.0,0.0,0.0,0.37957911145752143,,False,False
 minilm@5,5ac00ce65542997d642959b4,"[0, 2, 5, 6, 8]",True,598,Yes,yes,comparison,1.0,1.0,1.0,0.5967633175994606,1.0,False,False
@@ -8344,7 +8344,7 @@ minilm@5,5a7713f355429966f1a36c22,"[1, 3, 4, 5, 9]",True,625,Tenerife,"on the Sp
 minilm@5,5adce0f455429947343537bd,"[1, 2, 3, 8, 9]",True,578,CBS Corporation,CBS Corporation,bridge,1.0,1.0,1.0,0.3837953091684435,1.0,False,False
 minilm@5,5ae1312e55429920d52342ff,"[0, 2, 3, 5, 7]",True,725,yes,no,comparison,0.0,0.0,0.0,0.49122807017543857,,False,False
 minilm@5,5a8b001855429971feec45e6,"[0, 2, 3, 4, 6]",True,721,Tuskegee syphilis experiment,U.S. Public Health Service,bridge,0.0,0.0,0.0,0.41046606704824207,,False,False
-minilm@5,5abfc5735542993fe9a41e4b,"[0, 1, 2, 3, 7]",True,855,Asimov's Science Fiction is published more frequently,The Living Church,comparison,0.0,0.0,0.0,0.5370871683811587,,False,False
+minilm@5,5abfc5735542993fe9a41e4b,"[1, 3, 4, 5, 7]",True,1024,Asimov's Science Fiction,The Living Church,comparison,0.0,0.0,0.0,0.44558743909041687,,False,False
 minilm@5,5ae61e575542992663a4f263,"[0, 2, 3, 7, 9]",True,506,Ulster Rugby,Pro14 and the European Rugby Champions Cup,bridge,0.0,0.25,0.0,0.5498220640569396,,False,False
 minilm@5,5ac28a21554299677310256e,"[3, 5, 6, 8, 9]",True,586,cybersecurity,cybersecurity,bridge,1.0,1.0,1.0,0.5668883961566888,1.0,False,False
 minilm@5,5a89c0505542992e4fca83b9,"[3, 4, 5, 6, 8]",True,608,Dan Fogelman,Dan Fogelman,bridge,1.0,1.0,1.0,0.505691056910569,1.0,False,False
@@ -8362,8 +8362,8 @@ minilm@5,5ab5f694554299488d4d9a66,"[0, 1, 3, 6, 7]",True,326,Arenaria,Aucuba,com
 minilm@5,5ac3bf1e5542995ef918c20d,"[2, 3, 5, 8, 9]",True,1189,honky-tonk,honky-tonk,bridge,1.0,1.0,1.0,0.43862134088762983,1.0,False,False
 minilm@5,5ab5b49b554299494045f034,"[2, 3, 4, 5, 6]",True,1112,Roman von Ungern-Sternberg,Roman von Ungern-Sternberg,bridge,1.0,1.0,1.0,0.4661545847335574,1.0,False,False
 minilm@5,5a8f565255429918e830d1fb,"[0, 3, 4, 6, 9]",True,579,United States,United States,comparison,1.0,1.0,1.0,0.5559815950920246,1.0,False,False
-minilm@5,5a7575595542992d0ec05f9e,"[2, 3, 5, 6, 7]",True,747,Ilie Năstase,"Ilie ""Nasty"" Năstase",comparison,0.0,0.8,0.0,0.3851851851851852,,False,False
-minilm@5,5ae1225755429901ffe4adba,"[0, 1, 3, 4, 5]",True,580,1952,1952,bridge,1.0,1.0,1.0,0.4170854271356784,1.0,False,False
+minilm@5,5a7575595542992d0ec05f9e,"[2, 3, 4, 5, 7]",True,725,Ilie Năstase,"Ilie ""Nasty"" Năstase",comparison,0.0,0.8,0.0,0.4032921810699589,,False,False
+minilm@5,5ae1225755429901ffe4adba,"[0, 1, 3, 5, 9]",True,612,1952,1952,bridge,1.0,1.0,1.0,0.38492462311557785,1.0,False,False
 minilm@5,5a8ee88255429917b4a5be1a,"[0, 1, 2, 3, 5]",True,762,55 Hudson Yards,Manhattan West,comparison,0.0,0.0,1.0,0.6948338005606728,0.0,False,True
 minilm@5,5a8fa2955542992414482b11,"[0, 4, 7, 8, 9]",True,536,Bougainville – Our Island Our Fight,Bougainville,comparison,0.0,0.2857142857142857,0.0,0.528169014084507,,False,False
 minilm@5,5a8bb1525542996e8ac889db,"[0, 1, 5, 6, 7]",True,643,1954,1939,bridge,0.0,0.0,0.0,0.47208538587848936,,False,False
@@ -8377,7 +8377,7 @@ minilm@5,5ac450af554299204fd21f1f,"[3, 4, 5, 7, 8]",True,501,late 1980s and earl
 minilm@5,5ae5f35d55429929b0807a38,"[2, 4, 5, 7, 9]",True,639,2003,2003,bridge,1.0,1.0,1.0,0.39200761179828736,1.0,False,False
 minilm@5,5ab8829d55429934fafe6e08,"[0, 1, 3, 7, 8]",True,734,"""Walk with Me""",My Own Worst Enemy,bridge,0.0,0.0,0.0,0.5641330166270784,,False,False
 minilm@5,5a73c9185542992d56e7e398,"[0, 1, 2, 3, 6]",True,680,The Guardian (2006 film),The Guardian,bridge,0.0,0.5,0.0,0.4295302013422819,,False,False
-minilm@5,5a74782855429974ef308c06,"[0, 4, 5, 8, 9]",True,496,Gargoyles,Rascal,comparison,0.0,0.0,0.0,0.5977291159772912,,False,False
+minilm@5,5a74782855429974ef308c06,"[0, 5, 7, 8, 9]",True,675,Gargoyles,Rascal,comparison,0.0,0.0,0.0,0.45255474452554745,,False,False
 minilm@5,5a8efc9055429918e830d177,"[0, 2, 3, 6, 8]",True,648,Yes,yes,comparison,1.0,1.0,1.0,0.45038167938931295,1.0,False,False
 minilm@5,5abef1615542993fe9a41daf,"[1, 3, 7, 8, 9]",True,697,Parliament of the United Kingdom,Parliament of the United Kingdom,bridge,1.0,1.0,1.0,0.494927536231884,1.0,False,False
 minilm@5,5abf20325542990832d3a128,"[0, 2, 3, 4, 9]",True,727,1954,"April 29, 1954",bridge,0.0,0.5,0.0,0.5461922596754057,,False,False
@@ -8391,7 +8391,7 @@ minilm@5,5adf2ddc5542995ec70e8f87,"[1, 2, 3, 4, 6]",True,559,Wilder,Thornton Niv
 minilm@5,5a82b0c955429954d2e2ebab,"[3, 4, 5, 6, 7]",True,654,Yes,yes,comparison,1.0,1.0,1.0,0.4842271293375394,1.0,False,False
 minilm@5,5a7ccb1f554299452d57ba67,"[0, 3, 5, 6, 7]",True,922,City of Adelaide,City of Adelaide,bridge,1.0,1.0,1.0,0.37870619946091644,1.0,False,False
 minilm@5,5a8e88265542990e94052b34,"[1, 2, 3, 6, 8]",True,1605,Indian Rebellion of 1857,Indian Rebellion of 1857,bridge,1.0,1.0,0.0,0.39977561705310394,,True,False
-minilm@5,5adcadc25542994734353769,"[0, 4, 6, 8, 9]",True,622,John Rylands Library,John Rylands Library,bridge,1.0,1.0,1.0,0.5456537618699782,1.0,False,False
+minilm@5,5adcadc25542994734353769,"[0, 1, 6, 8, 9]",True,645,John Rylands Library,John Rylands Library,bridge,1.0,1.0,1.0,0.5288531775018261,1.0,False,False
 minilm@5,5a81caec5542990a1d231ec0,"[0, 1, 2, 5, 8]",True,793,David Seaman,goalkeeper,bridge,0.0,0.0,0.0,0.49554707379134855,,False,False
 minilm@5,5ab92642554299753720f753,"[1, 2, 3, 7, 9]",True,813,Modest Mouse,The Ocean Blue,comparison,0.0,0.0,0.0,0.44731475186947656,,False,False
 minilm@5,5adcd95f5542992c1e3a2430,"[2, 3, 5, 7, 9]",True,621,Tessa Thompson,Tessa Thompson,bridge,1.0,1.0,1.0,0.46695278969957077,1.0,False,False
@@ -8403,12 +8403,12 @@ minilm@5,5ab419e65542996a3a969f37,"[0, 2, 3, 4, 5]",True,587,Director,"director,
 minilm@5,5a8e0d4a55429917b4a5bcf9,"[0, 1, 2, 3, 6]",True,646,Ken Loach,Ken Loach,bridge,1.0,1.0,1.0,0.4288240495137047,1.0,False,False
 minilm@5,5a88acf85542997e5c09a6a6,"[1, 3, 5, 6, 8]",True,726,University of Dayton,The University of Dayton,comparison,1.0,1.0,1.0,0.5114401076716016,1.0,False,False
 minilm@5,5abe9d1f5542994516f453dd,"[0, 2, 5, 6, 8]",True,721,"January 20, 2017","January 20, 2017",bridge,1.0,1.0,1.0,0.3971571906354515,1.0,False,False
-minilm@5,5a8863c555429938390d3f3c,"[1, 2, 4, 7, 9]",True,961,bombing of Dresden,bombing of Dresden,bridge,1.0,1.0,0.0,0.46041549691184724,,True,False
+minilm@5,5a8863c555429938390d3f3c,"[1, 2, 4, 6, 9]",True,862,bombing of Dresden,bombing of Dresden,bridge,1.0,1.0,0.0,0.5160022459292533,,True,False
 minilm@5,5a8659d555429960ec39b66e,"[0, 1, 4, 7, 9]",True,717,Drexel Mission,Lakota Pine Ridge Indian Reservation,bridge,0.0,0.0,0.0,0.5207219251336899,,False,False
 minilm@5,5a8b077355429950cd6afc4e,"[2, 3, 4, 7, 8]",True,882,Laptop,"Received the nickname ""Laptop""",bridge,0.0,0.5,0.0,0.4942660550458715,,False,False
 minilm@5,5ab9263d554299753720f752,"[0, 1, 2, 5, 6]",True,683,Dampiera,Phyllodoce,comparison,0.0,0.0,0.0,0.5832824893227577,,False,False
 minilm@5,5a84b17d5542991dd0999d8d,"[1, 2, 3, 7, 8]",True,768,2016,2 June 2008,bridge,0.0,0.0,0.0,0.4434782608695652,,False,False
-minilm@5,5ab881fa5542991b5579efbc,"[0, 1, 3, 4, 8]",True,842,Ithaca College,William Egbert,bridge,0.0,0.0,0.0,0.5035377358490566,,False,False
+minilm@5,5ab881fa5542991b5579efbc,"[0, 1, 4, 5, 8]",True,701,William Egbert,William Egbert,bridge,1.0,1.0,0.0,0.5866745283018868,,True,False
 minilm@5,5ae0de1455429924de1b71b4,"[1, 3, 6, 8, 9]",True,506,Orange Julius,orange juice,bridge,0.0,0.5,0.0,0.5470008952551477,,False,False
 minilm@5,5a76093a554299109176e623,"[0, 3, 4, 5, 8]",True,742,cashew nuts,Rice,bridge,0.0,0.0,0.0,0.4627081824764663,,False,False
 minilm@5,5a7712d255429937353601c4,"[0, 4, 6, 7, 9]",True,564,"Alameda, California","Alameda, California",bridge,1.0,1.0,1.0,0.571753986332574,1.0,False,False
@@ -8417,7 +8417,7 @@ minilm@5,5a77bb155542995d83181286,"[1, 2, 3, 7, 8]",True,595,3310,Nokia 3310,bri
 minilm@5,5a74b24955429929fddd84b3,"[0, 1, 2, 6, 8]",True,623,Madeleine Sherwood starred as Mae in Sweet Bird of Youth,Sweet Bird of Youth,bridge,0.0,0.5714285714285715,0.0,0.5163043478260869,,False,False
 minilm@5,5abb21ad5542996cc5e49fb9,"[0, 2, 3, 8, 9]",True,657,Andy Zax,music reissues,bridge,0.0,0.0,0.0,0.5575757575757576,,False,False
 minilm@5,5abea85f5542990832d3a070,"[0, 2, 3, 5, 6]",True,712,October 2016,June 2007,bridge,0.0,0.0,0.0,0.5479365079365079,,False,False
-minilm@5,5ac3a928554299391541389f,"[0, 3, 5, 6, 7]",True,864,Rymill Park,"Adelaide Botanic Garden, Hutt Street, and Victoria Park",bridge,0.0,0.2,0.0,0.5369774919614148,,False,False
+minilm@5,5ac3a928554299391541389f,"[0, 5, 6, 7, 9]",True,957,Rymill Park,"Adelaide Botanic Garden, Hutt Street, and Victoria Park",bridge,0.0,0.2,0.0,0.4871382636655949,,False,False
 minilm@5,5a84c1125542991dd0999ddc,"[0, 1, 3, 7, 9]",True,881,"The first movie the son of the actress who starred in ""True Colors,"" ""A Different World,"" and ""The Nutty Professor,"" was ""The Pursuit",The Pursuit of Happyness,bridge,0.0,0.2,0.0,0.4043272481406356,,False,False
 minilm@5,5a8cecd4554299441c6b9f7f,"[2, 4, 5, 6, 7]",True,740,"Diana, Princess of Wales","Diana, Princess of Wales",bridge,1.0,1.0,1.0,0.4832402234636871,1.0,False,False
 minilm@5,5ab7c6d655429928e1fe38d3,"[0, 1, 2, 3, 6]",True,718,1940-1941,1940–1941,bridge,0.0,0.0,0.0,0.554590570719603,,False,False
@@ -8437,7 +8437,7 @@ minilm@5,5a8b44d05542995d1e6f1332,"[0, 1, 2, 4, 8]",True,546,Netflix,Netflix,bri
 minilm@5,5ab2ec3c55429929539468c1,"[0, 2, 3, 7, 8]",True,966,1952,1952,bridge,1.0,1.0,1.0,0.4393499709808474,1.0,False,False
 minilm@5,5a7cd57c55429909bec7682f,"[0, 2, 5, 8, 9]",True,689,Miles Park Romney,Miles Park Romney,bridge,1.0,1.0,1.0,0.5293715846994536,1.0,False,False
 minilm@5,5a7f84e455429969796c1a88,"[0, 5, 7, 8, 9]",True,616,Dodgson,Charles Lutwidge Dodgson,bridge,0.0,0.5,0.0,0.47485080988917305,,False,False
-minilm@5,5ab86f2355429934fafe6db5,"[4, 6, 7, 8, 9]",True,542,Yes,yes,comparison,1.0,1.0,1.0,0.4976830398517146,1.0,False,False
+minilm@5,5ab86f2355429934fafe6db5,"[0, 6, 7, 8, 9]",True,588,Yes,yes,comparison,1.0,1.0,1.0,0.45505097312326226,1.0,False,False
 minilm@5,5a7f8c7055429969796c1aa7,"[0, 2, 3, 5, 6]",True,663,no,American,comparison,0.0,0.0,0.0,0.26415094339622647,,False,False
 minilm@5,5ab850b255429916710eb036,"[2, 5, 7, 8, 9]",True,647,bat,bat and ball,bridge,0.0,0.5,0.0,0.6652871184687015,,False,False
 minilm@5,5a7365b155429901807db02a,"[1, 2, 4, 5, 7]",True,757,no,World War I,bridge,0.0,0.0,1.0,0.5528647371529829,0.0,False,True
@@ -8457,7 +8457,7 @@ minilm@5,5a8ebe835542995a26add4fe,"[0, 1, 5, 8, 9]",True,756,Futurama,Cartoon Ne
 minilm@5,5abc19065542993a06baf86b,"[2, 3, 5, 8, 9]",True,710,Soil series,genus,comparison,0.0,0.0,0.0,0.5662797800855224,,False,False
 minilm@5,5add4d8f5542997545bbbd25,"[1, 3, 4, 8, 9]",True,1154,Snowplow operator cleared a spot for John Smith,cleared a spot on the snowy field specifically for New England kicker John Smith,bridge,0.0,0.5263157894736842,0.0,0.4400776322173702,,False,False
 minilm@5,5ab7831a55429928e1fe3865,"[3, 5, 7, 8, 9]",True,699,Arnold Isaacs designed a dress for Ivana Trump,Ivana Trump,bridge,0.0,0.4444444444444445,0.0,0.5395256916996047,,False,False
-minilm@5,5ac27ef65542992f1f2b38e1,"[2, 3, 6, 7, 9]",True,481,No,yes,comparison,0.0,0.0,0.0,0.6044407894736843,,False,False
+minilm@5,5ac27ef65542992f1f2b38e1,"[0, 2, 3, 7, 9]",True,494,No,yes,comparison,0.0,0.0,0.0,0.59375,,False,False
 minilm@5,5a835bad5542996488c2e428,"[0, 3, 5, 8, 9]",True,651,1993,2001,bridge,0.0,0.0,1.0,0.5829596412556054,0.0,False,True
 minilm@5,5ade4d655542997c77adede0,"[0, 1, 3, 5, 8]",True,701,1992,1992,bridge,1.0,1.0,1.0,0.5031892274982281,1.0,False,False
 minilm@5,5a8b851255429949d91db5c6,"[0, 2, 3, 5, 9]",True,759,Ohio River,Ohio River,comparison,1.0,1.0,1.0,0.5647935779816513,1.0,False,False
@@ -8488,7 +8488,7 @@ minilm@5,5ae55d1e55429960a22e02cb,"[1, 2, 3, 4, 5]",True,513,4,4 April 1963,brid
 minilm@5,5ae82d215542997ec2727746,"[1, 2, 6, 7, 8]",True,821,Gaddafi Stadium,Gaddafi Stadium,bridge,1.0,1.0,1.0,0.5009118541033435,1.0,False,False
 minilm@5,5ae217455542994d89d5b340,"[2, 3, 4, 6, 7]",True,804,Madou Monogatari,Russian,bridge,0.0,0.0,0.0,0.40223048327137545,,False,False
 minilm@5,5addb1ed5542997545bbbdaf,"[0, 2, 3, 5, 8]",True,698,Canadian,Canadian,bridge,1.0,1.0,1.0,0.4094754653130288,1.0,False,False
-minilm@5,5a7b1eea55429931da12c9d1,"[3, 5, 6, 7, 8]",True,673,Battle Royale,Battle Royale,bridge,1.0,1.0,1.0,0.47748447204968947,1.0,False,False
+minilm@5,5a7b1eea55429931da12c9d1,"[2, 5, 6, 7, 8]",True,669,Battle Royale,Battle Royale,bridge,1.0,1.0,1.0,0.4805900621118012,1.0,False,False
 minilm@5,5a714def5542994082a3e7aa,"[0, 4, 5, 6, 8]",True,449,Sturgeon Bay Ship Canal,Alexandria Canal,comparison,0.0,0.3333333333333333,0.0,0.6358475263584753,,False,False
 minilm@5,5a907d0c5542995651fb5168,"[0, 2, 3, 6, 9]",True,406,Reginald Denny,Reginald Denny,bridge,1.0,1.0,1.0,0.4506089309878214,1.0,False,False
 minilm@5,5a851daf5542994c784ddb00,"[0, 4, 5, 6, 8]",True,662,Roarke,Roarke,bridge,1.0,1.0,1.0,0.4795597484276729,1.0,False,False

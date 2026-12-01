@@ -7,7 +7,7 @@ The evaluator runs separately from `relevance_classifier.ipynb` and `run_experim
 Use the same CUDA-capable Python environment for the entire run. With a CUDA build of PyTorch installed, install the project requirements and add Sentence Transformers.
 
 ```bash
-py -3.12 -m pip install -r requirements.txt "transformers>=4.57,<6" "sentence-transformers>=5,<6"
+py -3.12 -m pip install -r requirements.txt   # includes sentence-transformers; tested with transformers 5.17.0 and sentence-transformers 6.1.0
 py -3.12 -c "import torch; print(torch.cuda.is_available()); print(torch.version.cuda)"
 ```
 

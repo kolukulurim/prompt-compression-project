@@ -67,11 +67,12 @@ def main():
     parser.add_argument('--train-pairs', required=True)
     parser.add_argument('--output', required=True)
     parser.add_argument('--checkpoint', help='Local baseline checkpoint trained on TRAIN only')
-    parser.add_argument('--questions', type=int, default=200)
+    parser.add_argument('--questions', type=int, default=20000)
     parser.add_argument('--per-question', type=int, default=1)
     parser.add_argument('--seed', type=int, default=42)
     parser.add_argument('--strategy', choices=['hard', 'random'], default='hard')
-    parser.add_argument('--device', choices=['cpu', 'cuda', 'mps'], default='cpu')
+    parser.add_argument('--device', choices=['cpu', 'cuda', 'mps'], default=None,
+                        help='default: cuda when available, else cpu')
     args = parser.parse_args()
     output = Path(args.output)
     if output.exists():
@@ -85,6 +86,9 @@ def main():
     if args.checkpoint:
         if not Path(args.checkpoint).is_dir():
             parser.error('--checkpoint must be an existing local checkpoint directory')
+        if args.device is None:  # default: the GPU when there is one
+            import torch
+            args.device = 'cuda' if torch.cuda.is_available() else 'cpu'
         classifier = RelevanceClassifier.from_pretrained(args.checkpoint, device=args.device)
     rows = mine_candidates(train, args.questions, args.per_question, args.seed, classifier, args.strategy)
     output.parent.mkdir(parents=True, exist_ok=True)
