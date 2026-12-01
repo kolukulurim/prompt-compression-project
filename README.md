@@ -143,11 +143,20 @@ Each `@k` runs at k = 1–5: 17 conditions × 500 questions = 8,500 answers per 
 | `r7_bs64_lr3e-5_4ep` | 64 | 3e-5 | 4 | 256 (warm-up 15%) | done |
 | `r6_qwen3_4b` | best run's MiniLM, reader `Qwen3-4B-Instruct-2507` | | | | done |
 | `r8_hard_negatives` | Madhumita's hard-negative MiniLM (`MINILM_DIR`), reader SmolLM3-3B | | | | done (see *Hard-negative mining*) |
+| `r9_gemma4_e4b` | best run's MiniLM, reader `google/gemma-4-E4B-it` | | | | set up, not run yet |
+| `r10_nemotron3_nano_4b` | best run's MiniLM, reader `nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16` | | | | set up, not run yet |
 | `r5_4epochs` (reference) | 32 | 2e-5 | 4 | 256 | done earlier with 1,300 questions |
 
 `r5_4epochs` has the same settings as `r1_baseline` and ran earlier with 1,300 questions. `r1_baseline` repeats it with 500 questions, so this sweep has no separate r5 run. The sweep first ran on 2026-11-28, then again with every model retrained in the final run on 2026-11-30. Each time it started with `--fresh` (see *Setup*), which moves the old rows and best model to backups: `results/experiments.backup_20261128_1131.csv` holds `r5_4epochs`, and `results/experiments.backup_20261130_1241.csv` the Nov 28 sweep. So every run in `results/experiments.csv` uses 500 questions, and the best model was picked among the new runs.
 
 All runs share the same split, 500 evaluation questions per set, k = 1–5 and SmolLM3-3B as the reader, except `r6_qwen3_4b`. That run does not train: it reuses the best MiniLM (`TRAIN_MINILM = False`) and only swaps the reader, under a 14 GB VRAM limit. `r8_hard_negatives` does not train either: it reuses the saved model in `MINILM_DIR`, Madhumita's checkpoint, and keeps SmolLM3 as the reader.
+
+`r9_gemma4_e4b` and `r10_nemotron3_nano_4b` are set up like `r6_qwen3_4b`: the best MiniLM, the same prompts, thinking off, and only the reader changes. Two memory fixes in [`reader_memory_fixes.py`](reader_memory_fixes.py) apply only to them, so the earlier runs keep the code they ran with:
+
+- **Attention:** this Windows build of PyTorch has no flash-attention kernel. For an unpadded prompt, SDPA's grouped-query mode then falls back to building the full attention matrix (5.5 GB for a 3,900-token prompt). The fix repeats the key/value heads first, so SDPA uses its memory-efficient kernel.
+- **Mamba layers (Nemotron):** without the `mamba_ssm` kernels, transformers' PyTorch fallback needs 18 GB for one 1,500-token prompt. The fix does the same maths with `einsum` (equal up to float rounding).
+
+Gemma 4 E4B also keeps its 2.8B-parameter per-layer embedding table in CPU RAM (Section 9), so 9.6 GB of its 16 GB of weights go to the GPU. Nemotron uses 3,072-token batches, because its Mamba layers pad every prompt in a batch to a multiple of 256 tokens.
 
 Each run writes `experiments/<run>.ipynb`, one row in `results/experiments.csv`, and `results/runs/<run>_answers.csv`, `<run>_dev_answers.csv` and `<run>_accuracy_vs_tokens.png`.
 
@@ -499,6 +508,7 @@ train_relevance_classifier.py         trains MiniLM with extra weight on those d
 evaluate_relevance_classifier.py      relevance metrics for a saved checkpoint
 budget_compressor.py                  keeps the best paragraphs that fit a token budget
 link_hard_negative_model.py           writes best_run.json for a checkpoint of that pipeline (notebook link)
+reader_memory_fixes.py                memory fixes for the Gemma 4 and Nemotron readers (r9, r10)
 models/minilm-hard-negatives/         her trained model; best/ holds the chosen epoch + best_run.json (git-ignored)
 results/r8_hard_negatives_*/          its dev and test relevance metrics (the per-pair scores are git-ignored)
 data/model_pairs/                     the exported pairs (git-ignored)
@@ -509,6 +519,7 @@ test_*.py                             the pipeline's offline tests (pytest)
 
 The final run is done (2026-11-30), and the current results above come from it. Next steps we see:
 
+- **Two more readers:** `r9_gemma4_e4b` and `r10_nemotron3_nano_4b` are set up; run them with `py -3.12 run_experiments.py r9_gemma4_e4b r10_nemotron3_nano_4b`.
 - **GSM8K:** reuse Sections 9–9b with few-shot worked examples as the chunks (see *Hyper-parameter sweep*).
 - **Other negatives:** Madhumita's pipeline makes it easy to try more than one mined distractor per question, a higher weight, or distractors from other questions.
 - **More evaluation questions:** with 500 per set the 95% CI is about ±4.4 points, which is why the dev gain at k = 2 is not significant here. The 1,300-question run showed it on both sets.

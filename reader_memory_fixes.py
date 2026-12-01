@@ -1,0 +1,120 @@
+"""Two memory fixes for the readers added after the final run: Gemma 4 E4B (r9) and Nemotron 3 Nano 4B (r10).
+
+Section 9 applies them only to these model types, so r1-r8 keep exactly the code they ran with.
+
+1. Attention (both models). For a prompt without padding, transformers lets PyTorch's SDPA handle grouped-query
+   attention itself (enable_gqa=True). This Windows build of PyTorch has no flash-attention kernel, so SDPA falls
+   back to its plain "math" kernel and builds the whole attention matrix: 5.5 GB for one 3,900-token prompt with
+   Nemotron. Without enable_gqa, transformers first repeats the shared key/value heads and SDPA uses its
+   memory-efficient kernel instead (about 40 MB extra).
+2. Mamba layers (Nemotron only). Without the mamba_ssm kernels (hard to install on Windows), transformers runs a
+   reference PyTorch version of the Mamba2 chunk scan that multiplies and then sums tensors with 6 dimensions: 18 GB
+   for one 1,500-token prompt. mamba2_chunk_scan_lowmem does the same maths with einsum and never builds them.
+
+Both give the same results up to float rounding (check() compares the scans).
+"""
+import importlib.util
+
+import torch
+import torch.nn.functional as F
+from transformers.integrations import sdpa_attention
+
+MODEL_TYPES = {"gemma4", "nemotron_h"}  # the readers these fixes are for
+
+
+def mamba2_chunk_scan_lowmem(hidden_states, dt, A, B, C, chunk_size, D=None, dt_bias=None, initial_states=None,
+                             dt_softplus=False, dt_limit=(0.0, float("inf")), return_final_states=False, **kwargs):
+    # Same steps and names as transformers' mamba2_chunk_scan (models/nemotron_h); only the contractions use einsum
+    from transformers.models.nemotron_h import modeling_nemotron_h as nh
+    batch_size, sequence_length, num_heads, head_dim = hidden_states.shape
+    num_groups = B.shape[2]
+
+    if dt_bias is not None:
+        dt = dt + dt_bias.to(dt.dtype)
+    if dt_softplus:
+        dt = F.softplus(dt)
+    dt = torch.clamp(dt, min=dt_limit[0], max=dt_limit[1])
+
+    hidden_states = hidden_states.float()
+    B = B.float().repeat_interleave(num_heads // num_groups, dim=2, output_size=num_heads)
+    C = C.float().repeat_interleave(num_heads // num_groups, dim=2, output_size=num_heads)
+
+    pad_size = (chunk_size - sequence_length % chunk_size) % chunk_size
+    D_residual = None
+    if D is not None:
+        D_residual = D[..., None] * nh.pad_tensor_by_size(hidden_states, pad_size)
+
+    hidden_states = hidden_states * dt[..., None].float()
+    A = A.to(hidden_states.dtype) * dt.float()
+    hidden_states, A, B, C = [nh.reshape_into_chunks(t, pad_size, chunk_size) for t in (hidden_states, A, B, C)]
+    # shapes: hidden_states (b, c, l, h, p), B and C (b, c, l, h, n), A (b, c, l, h)
+
+    A = A.permute(0, 3, 1, 2)  # (b, h, c, l)
+    A_cumsum = torch.cumsum(A, dim=-1)
+
+    # 1. Output within each chunk (diagonal blocks)
+    L = torch.exp(nh.segment_sum(A))                          # (b, h, c, l, s)
+    G = torch.einsum("bclhn,bcshn->bclsh", C, B)              # (b, c, l, s, h)
+    M = G * L.permute(0, 2, 3, 4, 1)                          # (b, c, l, s, h)
+    Y_diag = torch.einsum("bclsh,bcshp->bclhp", M, hidden_states)
+
+    # 2. State at the end of each chunk
+    decay_states = torch.exp(A_cumsum[:, :, :, -1:] - A_cumsum)  # (b, h, c, l)
+    B_decay = B * decay_states.permute(0, 2, 3, 1)[..., None]     # (b, c, l, h, n)
+    states = torch.einsum("bclhn,bclhp->bchpn", B_decay, hidden_states)
+
+    # 3. Recurrence between chunks
+    previous_states = (initial_states[:, None].to(dtype=states.dtype, device=states.device)
+                       if initial_states is not None else torch.zeros_like(states[:, :1]))
+    states = torch.cat([previous_states, states], dim=1)       # (b, c+1, h, p, n)
+    decay_chunk = torch.exp(nh.segment_sum(F.pad(A_cumsum[:, :, :, -1], (1, 0)))).transpose(1, 3)  # (b, i, j, h)
+    new_states = torch.einsum("bijh,bihpn->bjhpn", decay_chunk, states)
+    states, final_state = new_states[:, :-1], new_states[:, -1]
+
+    # 4. State to output within each chunk (off-diagonal blocks)
+    state_decay_out = torch.exp(A_cumsum)                      # (b, h, c, l)
+    Y_off = torch.einsum("bclhn,bchpn->bclhp", C, states) * state_decay_out.permute(0, 2, 3, 1)[..., None]
+
+    output = (Y_diag + Y_off).reshape(batch_size, -1, num_heads, head_dim)
+    if D_residual is not None:
+        output = output + D_residual
+    if pad_size > 0:
+        output = output[:, :sequence_length]
+    return (output, final_state) if return_final_states else output
+
+
+def apply(model_type):
+    """Apply the fixes this model type needs; returns a short description of what was changed."""
+    applied = []
+    if model_type not in MODEL_TYPES:
+        return applied
+    if not torch.backends.cuda.is_flash_attention_available():
+        sdpa_attention.use_gqa_in_sdpa = lambda *args, **kwargs: False
+        applied.append("attention repeats the key/value heads (no flash kernel here)")
+    if model_type == "nemotron_h" and importlib.util.find_spec("mamba_ssm") is None:
+        from transformers.models.nemotron_h import modeling_nemotron_h as nh
+        nh.mamba2_chunk_scan = mamba2_chunk_scan_lowmem
+        applied.append("Mamba layers use the low-memory scan (no mamba_ssm kernels here)")
+    return applied
+
+
+@torch.no_grad()
+def check(seed=0):
+    """Largest difference between transformers' Mamba2 fallback and the low-memory scan on small random inputs."""
+    from transformers.models.nemotron_h import modeling_nemotron_h as nh
+    original = nh.mamba2_chunk_scan if nh.mamba2_chunk_scan is not mamba2_chunk_scan_lowmem else None
+    assert original is not None, "run check() before apply()"
+    g = torch.Generator().manual_seed(seed)
+    b, s, h, p, groups, n, chunk = 2, 70, 4, 8, 2, 16, 32
+    args = dict(hidden_states=torch.randn(b, s, h, p, generator=g), dt=torch.rand(b, s, h, generator=g),
+                A=-torch.rand(h, generator=g), B=torch.randn(b, s, groups, n, generator=g),
+                C=torch.randn(b, s, groups, n, generator=g), chunk_size=chunk, D=torch.randn(h, generator=g),
+                dt_bias=torch.randn(h, generator=g), initial_states=torch.randn(b, h, p, n, generator=g),
+                dt_softplus=True, return_final_states=True)
+    out_a, state_a = original(**args)
+    out_b, state_b = mamba2_chunk_scan_lowmem(**args)
+    return max((out_a - out_b).abs().max().item(), (state_a - state_b).abs().max().item())
+
+
+if __name__ == "__main__":
+    print("largest difference from transformers' Mamba2 fallback:", [f"{check(seed):.1e}" for seed in range(5)])

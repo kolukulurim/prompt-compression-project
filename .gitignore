@@ -67,6 +67,7 @@ desktop.ini
 
 # ---- Local only (not shared yet) ----
 project_overview.pdf
+findings_summary.pdf
 
 # ---- Madhumita's hard-negative pipeline: the large pair exports and mined files ----
 # (rebuild them with prepare_relevance_data.py and mine_hard_negatives.py; its checkpoints go to models/)
