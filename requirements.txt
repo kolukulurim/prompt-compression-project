@@ -27,3 +27,7 @@ sentence-transformers>=5  # tested 6.1.0
 
 # Tests of the hard-negative pipeline (py -3.12 -m pytest -q test_*.py)
 pytest>=8.0           # tested 9.0.2
+
+# Optional, Nemotron (r10) only: fast Mamba kernels on Windows without a CUDA build, see reader_memory_fixes.py
+#   py -3.12 -m pip install "triton-windows<3.8" einops      (tested 3.7.1.post27 and 0.8.2)
+#   MAMBA_SKIP_CUDA_BUILD=TRUE MAMBA_FORCE_BUILD=TRUE py -3.12 -m pip install --no-deps --no-build-isolation mamba-ssm==2.3.2.post1

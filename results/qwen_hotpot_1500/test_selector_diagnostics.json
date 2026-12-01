@@ -1,0 +1,18 @@
+{
+  "dense": {
+    "questions": 1500,
+    "candidate_count": 15000,
+    "truncated_paragraph_count": 43,
+    "truncated_question_count": 0,
+    "mean_uncached_seconds": 0.011396711666796667,
+    "cached_dense_rankings_changed": 0
+  },
+  "cross": {
+    "questions": 1500,
+    "candidate_count": 15000,
+    "truncated_paragraph_count": 174,
+    "truncated_question_count": 0,
+    "mean_uncached_seconds": 0.0072519016664882655,
+    "cached_dense_rankings_changed": 0
+  }
+}

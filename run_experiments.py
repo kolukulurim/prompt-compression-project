@@ -41,8 +41,9 @@ RUNS = {
     # Two more readers, set up like r6: the best MiniLM, only the answering LLM changes. Both run with thinking off
     # (enable_thinking=False in the chat template), with the memory fixes of reader_memory_fixes.py (Section 9).
     # Gemma 4 E4B keeps its per-layer embedding table in CPU RAM, so 9.6 GB of its 16 GB of weights go to the GPU.
-    # Nemotron's Mamba layers pad every prompt in a batch to a multiple of 256 tokens, so batches of many short
-    # prompts need more memory than their size suggests: 3,072-token batches keep it near 12 GB.
+    # Without the mamba_ssm kernels, Nemotron's Mamba layers pad every prompt in a batch to a multiple of 256 tokens,
+    # so batches of many short prompts need more memory than their size suggests: 3,072-token batches keep it near
+    # 12 GB (about 9 GB with the kernels).
     "r9_gemma4_e4b":      dict(TRAIN_MINILM=False, LLM_NAME="google/gemma-4-E4B-it", GPU_MAX_GB=14.0,
                                GEN_MAX_BATCH_TOKENS=4096),
     "r10_nemotron3_nano_4b": dict(TRAIN_MINILM=False, LLM_NAME="nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16",
