@@ -31,8 +31,8 @@ RUNS = {
     "r7_bs64_lr3e-5_4ep": dict(TRAIN_BATCH_SIZE=64, LEARNING_RATE=3e-5, EPOCHS=4, MAX_LENGTH=256, WARMUP_FRAC=0.15),
     # Second answering LLM, run last: it reuses the best MiniLM of the runs above (not retrained) and its
     # settings, so only the reader changes. Qwen3-4B needs more VRAM per token than SmolLM3, so it runs
-    # under a hard 14 GB limit with smaller generation batches. The longest dev prompt (3,735 tokens) alone
-    # needs 12.2 GB, so a 12 GB limit is not enough.
+    # under a hard 14 GB limit with smaller generation batches. Its longest dev prompt is 3,885 tokens and
+    # the 1,500-question run peaked at 12.6 GB, so a 12 GB limit is not enough.
     "r6_qwen3_4b":        dict(TRAIN_MINILM=False, LLM_NAME="Qwen/Qwen3-4B-Instruct-2507", GPU_MAX_GB=14.0,
                                GEN_MAX_BATCH_TOKENS=4096),
     # Madhumita's hard-negative MiniLM (train_relevance_classifier.py, linked with link_hard_negative_model.py),
@@ -43,7 +43,7 @@ RUNS = {
     # Gemma 4 E4B keeps its per-layer embedding table in CPU RAM, so 9.6 GB of its 16 GB of weights go to the GPU.
     # Without the mamba_ssm kernels, Nemotron's Mamba layers pad every prompt in a batch to a multiple of 256 tokens,
     # so batches of many short prompts need more memory than their size suggests: 3,072-token batches keep it near
-    # 12 GB (about 9 GB with the kernels).
+    # 12 GB (about 10 GB with the kernels: 9.8 GB in the 1,500-question run).
     "r9_gemma4_e4b":      dict(TRAIN_MINILM=False, LLM_NAME="google/gemma-4-E4B-it", GPU_MAX_GB=14.0,
                                GEN_MAX_BATCH_TOKENS=4096),
     "r10_nemotron3_nano_4b": dict(TRAIN_MINILM=False, LLM_NAME="nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16",

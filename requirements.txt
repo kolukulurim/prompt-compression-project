@@ -1,4 +1,4 @@
-# Tested with Python 3.12.10 and the versions noted on the right (the setup of the Nov 28 sweep).
+# Tested with Python 3.12.10 and the versions noted on the right (the setup of the Dec 1 run with 1,500 questions).
 # NVIDIA GPU (needed for Section 9): install a CUDA build of torch FIRST, e.g. for an RTX 50-series card
 #   py -3.12 -m pip install torch --index-url https://download.pytorch.org/whl/cu128
 # then `py -3.12 -m pip install -r requirements.txt` (plain `pip install torch` on Windows is CPU-only).
