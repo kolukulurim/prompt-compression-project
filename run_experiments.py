@@ -1,8 +1,10 @@
-"""Run relevance_classifier.ipynb once per run setting with papermill.
+"""Run the whole notebook once per experiment ("run"), each time with that run's settings.
 
-Each run writes its executed notebook to experiments/<run>.ipynb (saved after every cell, so it can be
-opened while the run is going) and adds one row to results/experiments.csv (Section 10 of the notebook).
-Runs already in results/experiments.csv are skipped, so the script can be restarted after an interruption.
+relevance_classifier.ipynb keeps every setting in one cell (Section 0). This script uses papermill to run the
+notebook from top to bottom once for every run in RUNS below, with that run's settings swapped in. Each run
+saves its executed notebook to experiments/<run>.ipynb (updated after every cell, so you can open it while
+it's running) and adds one row to results/experiments.csv (Section 10 of the notebook). Runs that already have
+a row are skipped, so after an interruption you just start the script again.
 
     py -3.12 run_experiments.py              # every run below, in order
     py -3.12 run_experiments.py r2_bs16      # selected runs only
@@ -20,47 +22,47 @@ from pathlib import Path
 import pandas as pd
 import papermill as pm
 
-# Everything not listed keeps the default of the notebook's Section 0 configuration cell
+# The runs, in order. Each one lists only the settings it changes; everything else keeps the default of the
+# notebook's Section 0 configuration cell.
 RUNS = {
-    # Every MiniLM run trains for 4 epochs. r1_baseline has the same settings as r5_4epochs (which ran earlier
-    # with 1,300 questions), so this sweep has no separate r5 run.
+    # 1. Five MiniLM training runs, all 4 epochs, with different batch sizes, learning rates and input lengths.
+    #    (r5_4epochs ran earlier with the same settings as r1_baseline, so there's no separate r5 here.)
     "r1_baseline":        dict(TRAIN_BATCH_SIZE=32, LEARNING_RATE=2e-5, EPOCHS=4, MAX_LENGTH=256),
     "r2_bs16":            dict(TRAIN_BATCH_SIZE=16, LEARNING_RATE=2e-5, EPOCHS=4, MAX_LENGTH=256),
     "r3_bs64_lr4e-5":     dict(TRAIN_BATCH_SIZE=64, LEARNING_RATE=4e-5, EPOCHS=4, MAX_LENGTH=256),
     "r4_len384":          dict(TRAIN_BATCH_SIZE=32, LEARNING_RATE=2e-5, EPOCHS=4, MAX_LENGTH=384),
     "r7_bs64_lr3e-5_4ep": dict(TRAIN_BATCH_SIZE=64, LEARNING_RATE=3e-5, EPOCHS=4, MAX_LENGTH=256, WARMUP_FRAC=0.15),
-    # Second answering LLM, run last: it reuses the best MiniLM of the runs above (not retrained) and its
-    # settings, so only the reader changes. Qwen3-4B needs more VRAM per token than SmolLM3, so it runs
-    # under a hard 14 GB limit with smaller generation batches. Its longest dev prompt is 3,885 tokens and
-    # the 1,500-question run peaked at 12.6 GB, so a 12 GB limit is not enough.
+    # 2. A second answering LLM (reader). It reuses the best MiniLM from above without training, so only the
+    #    reader changes. Qwen3-4B needs more GPU memory than SmolLM3 (12.6 GB at its peak), so it gets a hard
+    #    14 GB limit and smaller generation batches.
     "r6_qwen3_4b":        dict(TRAIN_MINILM=False, LLM_NAME="Qwen/Qwen3-4B-Instruct-2507", GPU_MAX_GB=14.0,
                                GEN_MAX_BATCH_TOKENS=4096),
-    # Madhumita's hard-negative MiniLM (train_relevance_classifier.py, linked with link_hard_negative_model.py),
-    # through the same end-to-end test with SmolLM3. Not trained here, so it never replaces the best model.
+    # 3. Madhumita's hard-negative MiniLM (train_relevance_classifier.py, linked with link_hard_negative_model.py),
+    #    through the same end-to-end test with SmolLM3. It isn't trained here, so it never replaces the best model.
     "r8_hard_negatives":  dict(TRAIN_MINILM=False, MINILM_DIR="models/minilm-hard-negatives/best"),
-    # Two more readers, set up like r6: the best MiniLM, only the answering LLM changes. Both run with thinking off
-    # (enable_thinking=False in the chat template), with the memory fixes of reader_memory_fixes.py (Section 9).
-    # Gemma 4 E4B keeps its per-layer embedding table in CPU RAM, so 9.6 GB of its 16 GB of weights go to the GPU.
-    # Without the mamba_ssm kernels, Nemotron's Mamba layers pad every prompt in a batch to a multiple of 256 tokens,
-    # so batches of many short prompts need more memory than their size suggests: 3,072-token batches keep it near
-    # 12 GB (about 10 GB with the kernels: 9.8 GB in the 1,500-question run).
+    # 4. Two more readers, set up like r6, with thinking off and the memory fixes of reader_memory_fixes.py.
+    #    Gemma 4 keeps a big lookup table in CPU RAM so it fits on the GPU. Nemotron gets smaller batches (3,072
+    #    tokens): without the mamba_ssm kernels its Mamba layers pad every prompt to a multiple of 256 tokens,
+    #    so short prompts take more memory than their length suggests.
     "r9_gemma4_e4b":      dict(TRAIN_MINILM=False, LLM_NAME="google/gemma-4-E4B-it", GPU_MAX_GB=14.0,
                                GEN_MAX_BATCH_TOKENS=4096),
     "r10_nemotron3_nano_4b": dict(TRAIN_MINILM=False, LLM_NAME="nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16",
                                   GPU_MAX_GB=14.0, GEN_MAX_BATCH_TOKENS=3072),
 }
 
-ROOT = Path(__file__).resolve().parent
-NOTEBOOK = ROOT / "relevance_classifier.ipynb"
-KERNEL = os.environ.get("NB_KERNEL", "prompt-optimizer-nlp")
-EXPERIMENTS_CSV = ROOT / "results" / "experiments.csv"
-BEST_DIR = ROOT / "models" / "minilm-hotpotqa-best"
+ROOT = Path(__file__).resolve().parent  # the repository folder
+NOTEBOOK = ROOT / "relevance_classifier.ipynb"  # the notebook every run executes
+KERNEL = os.environ.get("NB_KERNEL", "prompt-optimizer-nlp")  # the Jupyter kernel it runs on
+EXPERIMENTS_CSV = ROOT / "results" / "experiments.csv"  # one row per finished run
+BEST_DIR = ROOT / "models" / "minilm-hotpotqa-best"  # the best MiniLM so far
 
 
+# Runs that already have a row in results/experiments.csv (these are skipped)
 def finished_runs():
     return set(pd.read_csv(EXPERIMENTS_CSV)["run"]) if EXPERIMENTS_CSV.exists() else set()
 
 
+# --fresh: move the old results and best model aside, so a new sweep starts clean
 def start_fresh():
     # Keep the old report and best model as backups instead of deleting them (both are git-ignored)
     stamp = datetime.now().strftime("%Y%m%d_%H%M")
@@ -71,6 +73,7 @@ def start_fresh():
             print(f"moved {path.relative_to(ROOT)} to {backup.relative_to(ROOT)}")
 
 
+# 125 seconds -> "2.1 min"
 def minutes(seconds):
     return f"{seconds / 60:.1f} min"
 
@@ -82,7 +85,7 @@ if __name__ == "__main__":
         args.remove("--fresh")
         start_fresh()
     (ROOT / "experiments").mkdir(exist_ok=True)
-    names = args or list(RUNS)
+    names = args or list(RUNS)  # the runs named on the command line, or all of them
     sweep_t0 = time.time()
     for i, name in enumerate(names, 1):
         if name in finished_runs():

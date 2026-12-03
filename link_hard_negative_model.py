@@ -1,7 +1,9 @@
-"""Write best_run.json next to a checkpoint from train_relevance_classifier.py.
+"""Make Madhumita's hard-negative MiniLM usable by the notebook and Anupama's evaluator.
 
-The notebook (with TRAIN_MINILM = False and MINILM_DIR set to the checkpoint) and Anupama's evaluator read
-the run settings from this file, the same way they read models/minilm-hotpotqa-best/best_run.json.
+train_relevance_classifier.py saves its model together with its own report files. The notebook (with
+TRAIN_MINILM = False and MINILM_DIR set to that model) and Anupama's evaluator expect a best_run.json next to
+the model instead, like the one in models/minilm-hotpotqa-best. This script writes that file from the training
+reports, with the setting names the notebook uses. It never overwrites an existing best_run.json.
 
     py -3.12 link_hard_negative_model.py --training-dir models/minilm-hard-negatives --run-name r8_hard_negatives
 """
@@ -10,6 +12,7 @@ import json
 from pathlib import Path
 
 
+# Read the training reports and write best_run.json next to the best model
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--training-dir", required=True, help="--output-dir of train_relevance_classifier.py")
@@ -19,6 +22,7 @@ def main():
     parser.add_argument("--eval-batch-size", type=int, default=512, help="notebook scoring batch size")
     args = parser.parse_args()
 
+    # The training reports and split settings this file is built from
     training_dir = Path(args.training_dir)
     best_dir = training_dir / "best"
     report = json.loads((training_dir / "training_report.json").read_text(encoding="utf-8"))
@@ -54,6 +58,7 @@ def main():
         "hard_negatives": {key: provenance.get(key) for key in
                            ("method", "mined_count", "hard_negative_weight", "mined_hard_negatives")},
     }
+    # Save it next to the model, never over an existing one
     path = best_dir / "best_run.json"
     if path.exists():
         parser.error(f"{path} already exists; it is not overwritten")

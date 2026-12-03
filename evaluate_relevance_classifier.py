@@ -1,4 +1,12 @@
-"""Evaluate a saved relevance checkpoint, without training or an answering LLM."""
+"""Score a saved MiniLM on the dev or test pairs and report how well it ranks the paragraphs.
+
+No training and no answering LLM: this only measures the relevance model (accuracy, precision, recall and "all
+gold in top-k" for each k, overall and per question type). If the checkpoint recorded its split, it refuses
+questions the model was trained on. It writes metrics.json and one logit per pair (scores.jsonl) to a new folder.
+"""
+# Example (as in the README):
+#   py -3.12 evaluate_relevance_classifier.py --checkpoint models/minilm-hard-negatives/best \
+#       --pairs data/model_pairs/test.jsonl --split test --output-dir results/r8_hard_negatives_test --device cuda
 import argparse
 import json
 from collections import defaultdict
@@ -9,6 +17,8 @@ from relevance_model import RelevanceClassifier, load_pairs, relevance_metrics, 
 from train_relevance_classifier import file_sha256
 
 
+# Refuse questions the checkpoint trained on, or (for test) used to pick its best epoch.
+# Returns False when the checkpoint has no record of its split, so nothing could be checked.
 def check_evaluation_split(pairs, checkpoint, split):
     path = Path(checkpoint).parent / 'split_ids.json'
     if not path.is_file():
@@ -23,7 +33,7 @@ def check_evaluation_split(pairs, checkpoint, split):
 
 
 def question_type_metrics(pairs, scores, pair_path, ks):
-    """Optional type field from the original export; never a model input."""
+    """The same metrics per question type (bridge / comparison), read from the pair file (never a model input)."""
     types = {}
     for line in Path(pair_path).read_text(encoding='utf-8').splitlines():
         if line.strip():
@@ -44,6 +54,7 @@ def question_type_metrics(pairs, scores, pair_path, ks):
     return results
 
 
+# Score every pair, then save the metrics and the per-pair logits
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--checkpoint', required=True)
@@ -71,6 +82,7 @@ def main():
     import torch
     if args.device == 'cuda':
         torch.cuda.synchronize()
+    # Time only the scoring (the synchronize calls make sure the GPU work has really finished)
     start = perf_counter()
     scores, loss = score_pairs(classifier, pairs, args.batch_size)
     if args.device == 'cuda':
@@ -89,6 +101,7 @@ def main():
     }
     output.mkdir(parents=True, exist_ok=False)
     (output / 'metrics.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
+    # One line per pair: question id, the paragraph's number within its question, label and logit
     indices = defaultdict(int)
     with (output / 'scores.jsonl').open('x', encoding='utf-8') as stream:
         for pair, score in zip(pairs, scores):

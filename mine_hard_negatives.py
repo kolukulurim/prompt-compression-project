@@ -1,4 +1,14 @@
-"""Select difficult existing training distractors; never fabricate annotations."""
+"""Find the most convincing distractor of training questions (a "hard negative") for Madhumita's training.
+
+A hard negative is a paragraph that isn't gold but that the model finds very relevant: the mistakes most worth
+practising on. For each of N random training questions, this picks the distractor the given MiniLM scores
+highest. Without a checkpoint it falls back to the one sharing the most words with the question, and --strategy
+random picks a random distractor instead, as a control. It only picks from the dataset's own distractors and
+never changes a label. train_relevance_classifier.py --mined-hard-negatives reads the output file.
+"""
+# Example (as in the README):
+#   py -3.12 mine_hard_negatives.py --train-pairs data/model_pairs/train.jsonl --output data/hard_negatives_20k.jsonl \
+#       --checkpoint models/minilm-hotpotqa-best --questions 20000 --device cuda
 import argparse
 import json
 import random
@@ -10,18 +20,20 @@ from relevance_model import RelevanceClassifier, load_pairs
 
 
 def word_overlap(question, paragraph):
-    """Simple candidate fallback, not a learned relevance score or BM25."""
+    """Share of the question's words that also appear in the paragraph (the fallback without a checkpoint)."""
     question_words = set(re.findall(r'\w+', question.lower()))
     paragraph_words = set(re.findall(r'\w+', paragraph.lower()))
     return len(question_words & paragraph_words) / max(1, len(question_words))
 
 
+# For each of question_limit random training questions: its per_question hardest distractors, as review rows
 def mine_candidates(pairs, question_limit=200, per_question=1, seed=42, classifier=None,
                     strategy='hard'):
     if question_limit < 1 or per_question < 1:
         raise ValueError('question_limit and per_question must be positive')
     if strategy not in ('hard', 'random'):
         raise ValueError('strategy must be hard or random')
+    # Group the pairs by question, then shuffle the questions with a fixed seed
     groups = defaultdict(list)
     for pair in pairs:
         groups[pair.qid].append(pair)
@@ -33,6 +45,7 @@ def mine_candidates(pairs, question_limit=200, per_question=1, seed=42, classifi
         group = groups[qid]
         paragraphs = [pair.paragraph for pair in group]
         question = group[0].question
+        # Score every paragraph of the question (labels are never used for scoring)
         if strategy == 'random':
             scores = [None] * len(group)
         elif classifier is None:
@@ -44,10 +57,11 @@ def mine_candidates(pairs, question_limit=200, per_question=1, seed=42, classifi
         if strategy == 'random':
             rng.shuffle(negatives)
         else:
-            negatives.sort(key=lambda i: (-scores[i], i))
+            negatives.sort(key=lambda i: (-scores[i], i))  # hardest first; on a tie, the earlier paragraph
         supporting = [pair.paragraph for pair in group if pair.label == 1]
         if not supporting:
             raise ValueError('Every training question needs annotated supporting evidence')
+        # Save each pick with its question and gold paragraphs, so a person can review it later
         for i in negatives[:per_question]:
             candidates.append({
                 'qid': qid, 'question': question, 'paragraph': paragraphs[i], 'label': 0,
@@ -62,6 +76,7 @@ def mine_candidates(pairs, question_limit=200, per_question=1, seed=42, classifi
     return candidates
 
 
+# Load the training pairs (and the checkpoint, if given), mine, and write the candidates
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--train-pairs', required=True)

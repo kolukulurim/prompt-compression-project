@@ -1,4 +1,12 @@
-"""Resumable evaluation of independent paragraph selectors and two Qwen readers."""
+"""Anupama's evaluator: our MiniLM against a dense retriever, with two Qwen readers.
+
+Each test question is answered from its full prompt, from its gold paragraphs (oracle), and from the top k = 1-5
+paragraphs picked by either our fine-tuned MiniLM ("cross") or a dense retriever that never saw HotpotQA
+("dense"). Two readers answer everything: Qwen2.5-3B-Instruct and Qwen3-4B with thinking off. The instruction
+is picked on dev questions only. Every ranking and answer is saved to an SQLite file as soon as it's made, so
+an interrupted stage simply continues when you run it again. The stages, in order: prepare; rank and pilot;
+rank and dev; freeze; rank and test; report. QWEN_HOTPOT_EVALUATION.md has the exact commands.
+"""
 
 import argparse
 import hashlib
@@ -17,11 +25,14 @@ from qwen_hotpot_data import (
     prepare, select_indices, selector_text, write_csv, write_json,
 )
 
-DEFAULT_CHECKPOINT = Path(__file__).parent / "models" / "minilm-hotpotqa-best"
-WARMUPS = 1
-PILOT_START_CAP = 64
+DEFAULT_CHECKPOINT = Path(__file__).parent / "models" / "minilm-hotpotqa-best"  # our best MiniLM
+WARMUPS = 1  # untimed warm-up questions before the timing starts
+PILOT_START_CAP = 64  # the default answer cap in tokens, and the smallest allowed
 
 
+# ---- The results store (SQLite) and the run records ----
+
+# Open (or create) the store: settings, rankings, cached embeddings and answers
 def open_store(out):
     db = sqlite3.connect(out / "evaluation.sqlite3", timeout=60)
     db.execute("PRAGMA journal_mode=WAL")
@@ -39,7 +50,7 @@ def open_store(out):
 
 
 def pin_config(db, key, value):
-    # Check and record provenance atomically so resumed data cannot mix configurations.
+    # Record a stage's settings the first time; later runs must match them exactly, so resumed data never mixes setups
     encoded = json.dumps(value, sort_keys=True, allow_nan=False)
     with db:
         db.execute("INSERT OR IGNORE INTO metadata VALUES (?, ?)", (key, encoded))
@@ -48,6 +59,7 @@ def pin_config(db, key, value):
             raise ValueError(f"Configuration changed for {key}. Use the original configuration or a new output directory.")
 
 
+# Versions of the main libraries, saved with every stage
 def software():
     result = {"python": platform.python_version()}
     for name in ("torch", "transformers", "sentence-transformers", "huggingface-hub", "tokenizers",
@@ -59,6 +71,7 @@ def software():
     return result
 
 
+# Fingerprints of the two evaluator files: a stage that adds data refuses to run if they changed
 def code_hash():
     root = Path(__file__).parent
     return {name: file_hash(root / name) for name in ("evaluate_qwen_hotpot.py", "qwen_hotpot_data.py")}
@@ -80,6 +93,7 @@ def check_prepared(db, prepared_path, read_only):
               "The report is recomputed from the saved answers.", flush=True)
 
 
+# CPU and GPU details, saved with every stage
 def hardware(torch, device):
     cpu = os.environ.get("PROCESSOR_IDENTIFIER") or platform.processor() or platform.machine()
     cpuinfo = Path("/proc/cpuinfo")
@@ -94,11 +108,15 @@ def hardware(torch, device):
     return details
 
 
+# Wait until the GPU has finished, so the timings are real
 def synchronize(torch, device):
     if device == "cuda":
         torch.cuda.synchronize()
 
 
+# ---- Stage rank: score the 10 paragraphs of every question with one selector ----
+
+# Ranks each question that isn't ranked yet, times it, and saves the ranking right away
 def run_ranking(args, db, rows, selector, cross):
     from math import isfinite
 
@@ -113,6 +131,7 @@ def run_ranking(args, db, rows, selector, cross):
     if args.device == "cuda" and not torch.cuda.is_available():
         raise RuntimeError("CUDA is unavailable. Use --device cpu for selector ranking, or move to the GPU host.")
 
+    # Dense retriever: embeds the question and each paragraph separately; score = cosine similarity
     if selector == "dense":
         from sentence_transformers import SentenceTransformer
 
@@ -147,6 +166,7 @@ def run_ranking(args, db, rows, selector, cross):
         def input_lengths(question, passages):
             return tokenizer([question, *passages], truncation=False, verbose=False, return_length=True)["length"]
 
+    # Our MiniLM cross-encoder: reads the question and each paragraph together; score = relevance logit
     else:
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
@@ -175,6 +195,7 @@ def run_ranking(args, db, rows, selector, cross):
                   "forward pass, transfer and sorting all ten scores. Excludes model loading and diagnostics.",
     }
     pin_config(db, f"selector/{selector}", config)
+    # One question at a time (with one untimed warm-up before the first): time the scoring of its 10 paragraphs
     for index, ex in enumerate(pending, 1):
         # Ranking gets only the question and ten title/body pairs. References stay outside this interface.
         question = ex["input"]["question"]
@@ -220,6 +241,7 @@ def run_ranking(args, db, rows, selector, cross):
             print(f"{selector}: {index}/{len(pending)} rankings", flush=True)
 
 
+# Every saved ranking; both selectors must be done for these questions
 def get_rankings(db, examples):
     all_rows = {(qid, selector): json.loads(payload) for selector, qid, payload in db.execute("SELECT * FROM rankings")}
     if any((ex["qid"], selector) not in all_rows for ex in examples for selector in SELECTORS):
@@ -227,6 +249,10 @@ def get_rankings(db, examples):
     return all_rows
 
 
+# ---- Stages pilot, dev and test: generate the answers ----
+
+# Every (question, instruction, condition) a stage answers: test uses every condition with the frozen
+# instruction; pilot and dev try all three instructions at k = 2 (the pilot adds full and oracle)
 def answer_jobs(stage, examples, ranks, frozen_template=None):
     selector_conditions = tuple(f"{selector}@2" for selector in SELECTORS)
     if stage == "test":
@@ -244,6 +270,7 @@ def answer_jobs(stage, examples, ranks, frozen_template=None):
             yield qid, template, condition, ex, indices
 
 
+# Answer every job of a stage that isn't answered yet with one reader (greedy, batch size 1), saving each right away
 def run_reader(args, db, examples, ranks, cap, frozen_template):
     stage, reader = args.stage, args.model
     jobs = list(answer_jobs(stage, examples, ranks, frozen_template))
@@ -261,6 +288,7 @@ def run_reader(args, db, examples, ranks, cap, frozen_template):
     device = "cuda"
     model_id, revision = MODELS[reader]
     dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+    # Cap GPU memory, leaving 1 GiB free
     free, total = torch.cuda.mem_get_info()
     headroom = 2**30
     if free <= headroom:
@@ -296,6 +324,7 @@ def run_reader(args, db, examples, ranks, cap, frozen_template):
     }
     pin_config(db, f"reader/{reader}/{cap}", config)
 
+    # One answer: build the chat prompt, generate, decode, and time the whole thing
     def generate(ex, indices, template):
         synchronize(torch, device)
         start = perf_counter()
@@ -322,6 +351,7 @@ def run_reader(args, db, examples, ranks, cap, frozen_template):
         generate(ex, indices, template)
     torch.cuda.reset_peak_memory_stats()
 
+    # Answer, score (EM / F1) and save every job
     for index, (qid, template, condition, ex, indices) in enumerate(todo, 1):
         n_prompt, new_ids, raw, extracted, seconds, hit_cap = generate(ex, indices, template)
         gold = set(ex["reference"]["gold_indices"])
@@ -350,12 +380,16 @@ def run_reader(args, db, examples, ranks, cap, frozen_template):
             print(f"{stage}/{reader}: {index}/{len(todo)} new answers", flush=True)
 
 
+# ---- Metrics, the instruction choice (freeze) and the final report ----
+
+# The saved answers of one stage, reader and answer cap
 def saved_answers(db, stage, model, cap):
     return [json.loads(payload) for (payload,) in db.execute(
         "SELECT payload FROM answers WHERE stage=? AND model=? AND cap=? ORDER BY template, condition, qid",
         (stage, model, cap))]
 
 
+# EM, F1, gold kept, prompt size, abstentions and cap hits for a group of answers
 def metrics(rows):
     from statistics import mean
 
@@ -371,6 +405,7 @@ def metrics(rows):
     }
 
 
+# The groups every metric is reported for: all questions, then by how many gold paragraphs appear in training
 def strata(rows):
     yield "all", rows
     for kind in ("text", "title"):
@@ -378,6 +413,7 @@ def strata(rows):
             yield f"gold_{kind}_matches_{matches}", [r for r in rows if r[f"gold_{kind}_matches"] == matches]
 
 
+# Every answer of a stage, from both readers; refuses if any are missing
 def require_complete(db, stage, examples, cap, frozen_template=None):
     ranks = get_rankings(db, examples)
     expected = {item[:3] for item in answer_jobs(stage, examples, ranks, frozen_template)}
@@ -391,6 +427,7 @@ def require_complete(db, stage, examples, cap, frozen_template=None):
     return combined
 
 
+# Stage freeze: pick the instruction with the best mean dev EM (then F1) and lock it in for the test stage
 def freeze(out, db, examples, cap):
     dev = require_complete(db, "dev", examples, cap)
     cap_hits = sum(row["hit_output_cap_without_eos"] for row in dev)
@@ -418,6 +455,8 @@ def freeze(out, db, examples, cap):
     print(f"Frozen: {best['template']} at {cap} generated tokens. Dev EM {best['em']:.3%}; {cap_hits} cap hits.")
 
 
+# The four main comparisons (each reader, MiniLM or dense at k = 2, against full): EM change,
+# bootstrap 95% CI, exact McNemar p-value and Holm correction
 def primary_statistics(groups):
     import numpy as np
     from scipy.stats import binomtest
@@ -445,6 +484,7 @@ def primary_statistics(groups):
     return comparisons
 
 
+# One summary row: metrics, tokens saved, answers fixed / broken compared with full, and timings
 def summarize_condition(model, condition, subset, rows, full):
     from statistics import mean
 
@@ -467,6 +507,7 @@ def summarize_condition(model, condition, subset, rows, full):
     return result
 
 
+# The accuracy vs token-reduction chart, one panel per reader
 def plot_test(out, summaries, n_questions):
     import matplotlib
     matplotlib.use("Agg")
@@ -496,6 +537,7 @@ def plot_test(out, summaries, n_questions):
     plt.close(fig)
 
 
+# Stage report: write the test answers, summaries, statistics, chart and interpretation.md
 def report(out, db, examples, ranks, frozen, audit_summary):
     test = require_complete(db, "test", examples, frozen["max_new_tokens"], frozen["template"])
     groups = {(m, c): [r for r in test if r["model"] == m and r["condition"] == c] for m in MODELS for c in CONDITIONS}
@@ -576,6 +618,7 @@ def report(out, db, examples, ranks, frozen, audit_summary):
     print(f"Wrote {len(test)} test answers, aggregates, statistics and plot to {out}.")
 
 
+# Every saved ranking for these questions, with the kept positions for each k
 def export_rankings(out, db, examples):
     rows_by_qid = {ex["qid"]: ex for ex in examples}
     rows = []
@@ -588,6 +631,7 @@ def export_rankings(out, db, examples):
     return rows
 
 
+# How often each selector keeps the gold paragraphs at each k, overall and by overlap group
 def report_selection(out, split, examples, rank_rows):
     from statistics import mean
 
@@ -620,6 +664,8 @@ def report_selection(out, split, examples, rank_rows):
     write_json(out / f"{split}_selector_diagnostics.json", diagnostics)
 
 
+# ---- Command line ----
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     # The folder name includes the test sample size, so a new size never reuses an older folder's fixed samples
@@ -641,7 +687,7 @@ def main():
     commands.add_parser("report", help="Write aggregate metrics, paired statistics and the accuracy plot.")
     args = parser.parse_args()
 
-    os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
+    os.environ.setdefault("HF_HUB_DISABLE_XET", "1")  # plain HTTP downloads (Xet transfers hung on this machine)
     out = args.out
     prepared_path = out / "prepared.json"
     if args.stage == "prepare":

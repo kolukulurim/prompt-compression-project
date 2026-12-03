@@ -1,29 +1,29 @@
-"""Two memory fixes for the readers added after the final run: Gemma 4 E4B (r9) and Nemotron 3 Nano 4B (r10).
+"""Memory fixes that let two bigger readers, Gemma 4 E4B (r9) and Nemotron 3 Nano 4B (r10), run on our 16 GB GPU.
 
-Section 9 applies them only to these model types, so r1-r8 keep exactly the code they ran with.
+Without them, long prompts need far more GPU memory than they should. The notebook (Section 9) applies the fixes
+only to these two model types, so runs r1-r8 keep exactly the code they ran with. None of them change the maths:
+the answers are the same up to float rounding (check() compares the two Mamba versions).
 
-1. Attention (both models). For a prompt without padding, transformers lets PyTorch's SDPA handle grouped-query
-   attention itself (enable_gqa=True). This Windows build of PyTorch has no flash-attention kernel, so SDPA falls
-   back to its plain "math" kernel and builds the whole attention matrix: 5.5 GB for one 3,900-token prompt with
-   Nemotron. Without enable_gqa, transformers first repeats the shared key/value heads and SDPA uses its
-   memory-efficient kernel instead (about 40 MB extra).
-2. Mamba layers (Nemotron only). With the Triton kernels of mamba_ssm installed (see below), they run the two
-   Mamba2 steps on fast kernels. Otherwise transformers runs a reference PyTorch version of the Mamba2 chunk scan that
-   multiplies and then sums tensors with 6 dimensions: 18 GB for one 1,500-token prompt. mamba2_chunk_scan_lowmem
-   does the same maths with einsum and never builds them.
+1. Attention (both models). This Windows build of PyTorch has no flash-attention kernel. For a prompt without
+   padding, transformers lets PyTorch handle the shared key/value heads itself (enable_gqa=True), and PyTorch
+   then falls back to a plain kernel that builds the whole attention matrix: 5.5 GB for one 3,900-token prompt
+   with Nemotron. With the fix, transformers repeats those heads itself (about 40 MB extra) and PyTorch uses its
+   memory-efficient kernel.
+2. Mamba layers (Nemotron only). Nemotron mixes attention with Mamba layers. If the fast Triton kernels of
+   mamba_ssm are installed (see below), they are used. Otherwise transformers' reference version builds huge
+   6-dimensional tensors (18 GB for one 1,500-token prompt), so mamba2_chunk_scan_lowmem does the same maths
+   with einsum and never builds them.
 
-All of them give the same results up to float rounding (check() compares the scans).
-
-The Mamba kernels on Windows. mamba_ssm's own __init__ imports its CUDA extension, which needs the CUDA toolkit to
-build. Nemotron needs only two of its kernels, the chunk scan (reading the prompt) and the state update (each new
-token), and both are written in Triton. So the package is installed without the CUDA build, and the two kernels are
-loaded without that __init__. Install (Git Bash; triton-windows 3.7 matches PyTorch 2.11):
+Installing the Mamba kernels on Windows. mamba_ssm normally needs the CUDA toolkit to build its CUDA extension,
+but Nemotron only needs two of its kernels, the chunk scan (reading the prompt) and the state update (each new
+token), and both are written in Triton. So the package is installed without the CUDA build, and only those two
+kernels are loaded (Git Bash; triton-windows 3.7 matches PyTorch 2.11):
 
     py -3.12 -m pip install "triton-windows<3.8" einops
     MAMBA_SKIP_CUDA_BUILD=TRUE MAMBA_FORCE_BUILD=TRUE py -3.12 -m pip install --no-deps --no-build-isolation mamba-ssm==2.3.2.post1
 
-On 80 prompts this was 1.5 times faster than the low-memory scan and peaked 2.5 GB lower, with the same answer
-for 79 of them (the other one changed through bf16 rounding).
+On 80 prompts the kernels were 1.5 times faster than the low-memory scan and peaked 2.5 GB lower, with the same
+answer for 79 of them (the other one changed through bf16 rounding).
 """
 import functools
 import importlib.util
@@ -38,6 +38,9 @@ from transformers.integrations import sdpa_attention
 MODEL_TYPES = {"gemma4", "nemotron_h"}  # the readers these fixes are for
 
 
+# ---- Fix 2, fallback: the low-memory Mamba2 scan ----
+
+# Used when the mamba_ssm kernels aren't installed: the same result as transformers, with far less memory
 def mamba2_chunk_scan_lowmem(hidden_states, dt, A, B, C, chunk_size, D=None, dt_bias=None, initial_states=None,
                              dt_softplus=False, dt_limit=(0.0, float("inf")), return_final_states=False, **kwargs):
     # Same steps and names as transformers' mamba2_chunk_scan (models/nemotron_h); only the contractions use einsum
@@ -45,6 +48,7 @@ def mamba2_chunk_scan_lowmem(hidden_states, dt, A, B, C, chunk_size, D=None, dt_
     batch_size, sequence_length, num_heads, head_dim = hidden_states.shape
     num_groups = B.shape[2]
 
+    # Per-token step sizes, prepared exactly as in transformers
     if dt_bias is not None:
         dt = dt + dt_bias.to(dt.dtype)
     if dt_softplus:
@@ -55,7 +59,7 @@ def mamba2_chunk_scan_lowmem(hidden_states, dt, A, B, C, chunk_size, D=None, dt_
     B = B.float().repeat_interleave(num_heads // num_groups, dim=2, output_size=num_heads)
     C = C.float().repeat_interleave(num_heads // num_groups, dim=2, output_size=num_heads)
 
-    pad_size = (chunk_size - sequence_length % chunk_size) % chunk_size
+    pad_size = (chunk_size - sequence_length % chunk_size) % chunk_size  # pad the prompt to a whole number of chunks
     D_residual = None
     if D is not None:
         D_residual = D[..., None] * nh.pad_tensor_by_size(hidden_states, pad_size)
@@ -99,6 +103,8 @@ def mamba2_chunk_scan_lowmem(hidden_states, dt, A, B, C, chunk_size, D=None, dt_
     return (output, final_state) if return_final_states else output
 
 
+# ---- Fix 2: the fast Triton kernels of mamba_ssm, when they are installed ----
+
 def mamba_triton_kernels():
     """mamba_ssm's Triton chunk scan and state update, or None if they can't be loaded here."""
     spec = importlib.util.find_spec("mamba_ssm")
@@ -121,6 +127,7 @@ def mamba_triton_kernels():
     return mamba_chunk_scan_combined, selective_state_update
 
 
+# Wrap a kernel so it ignores keyword arguments it doesn't take
 def keep_known_kwargs(kernel):
     # As transformers does for these kernels: pass on only the keyword arguments the kernel takes
     params = set(inspect.signature(kernel).parameters)
@@ -131,14 +138,18 @@ def keep_known_kwargs(kernel):
     return call
 
 
+# ---- Applying the fixes (the notebook calls this in Section 9) ----
+
 def apply(model_type):
     """Apply the fixes this model type needs; returns a short description of what was changed."""
     applied = []
     if model_type not in MODEL_TYPES:
         return applied
+    # Fix 1: without a flash-attention kernel, transformers repeats the key/value heads itself
     if not torch.backends.cuda.is_flash_attention_available():
         sdpa_attention.use_gqa_in_sdpa = lambda *args, **kwargs: False
         applied.append("attention repeats the key/value heads (no flash kernel here)")
+    # Fix 2: the Mamba layers get the fast kernels if possible, else the low-memory scan
     if model_type == "nemotron_h":
         from transformers.models.nemotron_h import modeling_nemotron_h as nh
         kernels = mamba_triton_kernels()
@@ -152,6 +163,8 @@ def apply(model_type):
             applied.append("Mamba layers use the low-memory scan (no mamba_ssm kernels here)")
     return applied
 
+
+# ---- Self-check: py -3.12 reader_memory_fixes.py ----
 
 @torch.no_grad()
 def check(seed=0):
