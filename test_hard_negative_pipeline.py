@@ -1,4 +1,9 @@
-"""Small offline handoff checks. No pretrained model or dataset downloads."""
+"""Tests for Madhumita's hard-negative pipeline: export, mining, weighting, evaluation and the training loop.
+
+Everything runs offline on one tiny made-up question; no pretrained model or dataset is downloaded.
+
+    py -3.12 -m pytest -q test_hard_negative_pipeline.py
+"""
 import importlib.util
 import json
 import tempfile
@@ -15,6 +20,7 @@ from prepare_relevance_data import export_splits, paragraph_rows
 from relevance_model import RelevancePair, TrainConfig, hard_negative_weights, load_pairs
 
 
+# A made-up question with 3 paragraphs: "Mira" is gold, "Travel" a convincing distractor, "Animals" an easy one
 def example(qid):
     return {'id': qid, 'question': 'Where was Mira born?', 'type': 'bridge',
             'supporting_facts': {'title': ['Mira'], 'sent_id': [0]},
@@ -23,21 +29,25 @@ def example(qid):
                                       ['Mira visited Rome.'], ['Penguins live in Antarctica.']]}}
 
 
+# The data steps (export, mining, weighting) and the evaluation script's split checks
 class PipelineTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         self.addCleanup(self.temp.cleanup)
 
+    # The made-up question as training pairs
     def training_pairs(self):
         return [RelevancePair(row['qid'], row['question'], row['paragraph'], row['label'])
                 for row in paragraph_rows(example('train'))]
 
+    # Write mined candidates to a temporary file, as mine_hard_negatives.py would
     def save_candidates(self, rows):
         path = self.root / 'candidates.jsonl'
         path.write_text(''.join(json.dumps(row) + '\n' for row in rows), encoding='utf-8')
         return path
 
+    # The export uses the notebook's "Title. sentences" format, and one question can't be in two splits
     def test_export_matches_original_paragraph_format_and_blocks_overlap(self):
         output = self.root / 'pairs'
         counts = export_splits({'train': [example('train')], 'dev': [example('dev')],
@@ -49,6 +59,7 @@ class PipelineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'duplicated'):
             export_splits({'train': [example('same')], 'test': [example('same')]}, self.root / 'bad')
 
+    # Without a checkpoint, mining picks the distractor sharing the most words, marked unreviewed, the same every time
     def test_mining_uses_negatives_and_never_claims_human_verification(self):
         pairs = self.training_pairs()
         rows = mine_candidates(pairs, question_limit=1, per_question=1)
@@ -58,6 +69,7 @@ class PipelineTests(unittest.TestCase):
         self.assertNotIn('verified', rows[0])
         self.assertEqual(rows, mine_candidates(pairs, question_limit=1, per_question=1))
 
+    # With a scorer, the highest-scored distractor is picked, and only it gets the extra weight
     def test_checkpoint_scores_choose_hardest_negative_in_original_training_only(self):
         class Scorer:
             def score(self, question, paragraphs):
@@ -70,6 +82,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(len(pairs), 3)
         self.assertEqual(len(selected), 1)
 
+    # The random control covers the same questions with the same number of picks
     def test_random_control_has_same_question_coverage_and_size(self):
         pairs = self.training_pairs()
         pairs += [RelevancePair('train-2', p.question, p.paragraph, p.label) for p in pairs]
@@ -79,6 +92,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(len(hard), len(random_rows))
         self.assertTrue(all(row['label'] == 0 for row in random_rows))
 
+    # Edited, leaked or badly reviewed candidates are refused, and so are duplicates and all-rejected files
     def test_mined_weights_reject_gold_leakage_and_edits(self):
         pairs = self.training_pairs()
         row = mine_candidates(pairs, question_limit=1)[0]
@@ -93,6 +107,7 @@ class PipelineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'No usable'):
             hard_negative_weights(pairs, self.save_candidates([{**row, 'review_status': 'reject'}]))
 
+    # The evaluation script refuses questions the checkpoint trained on, or that picked its best epoch
     def test_split_manifest_blocks_train_and_dev_in_test_evaluation(self):
         checkpoint = self.root / 'best'
         checkpoint.mkdir()
@@ -104,6 +119,7 @@ class PipelineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'dev split'):
             check_evaluation_split(dev, checkpoint, 'test')
 
+    # The metrics per question type come from the pair file's type field
     def test_question_type_breakdown_uses_export_metadata(self):
         pairs = self.training_pairs()
         output = self.root / 'export'
@@ -112,8 +128,10 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(metrics['bridge']['2']['all_gold_at_k'], 1)
 
 
+# The model, the loss and the training loop, with tiny random models (skipped without torch)
 @unittest.skipUnless(importlib.util.find_spec('torch'), 'torch required for objective checks')
 class ObjectiveTests(unittest.TestCase):
+    # Save and reload a tiny model, then run the evaluation script on it end to end
     @unittest.skipUnless(importlib.util.find_spec('transformers'), 'transformers required')
     def test_real_local_checkpoint_roundtrip_and_evaluation_cli(self):
         import torch
@@ -154,6 +172,7 @@ class ObjectiveTests(unittest.TestCase):
             self.assertIn('bridge', report['by_question_type'])
             self.assertEqual(len((root / 'report' / 'scores.jsonl').read_text().splitlines()), 3)
 
+    # All weights 1 give exactly the ordinary loss and gradients
     def test_all_one_weights_preserve_loss_and_gradients(self):
         import torch
         logits = torch.tensor([1., -2., .5], requires_grad=True)
@@ -168,6 +187,7 @@ class ObjectiveTests(unittest.TestCase):
         b = torch.autograd.grad(new, logits)[0]
         self.assertTrue(torch.equal(a, b))
 
+    # Weight 3 on one pair triples only that pair's gradient
     def test_hard_weight_only_increases_selected_negative_gradient(self):
         import torch
         logits = torch.tensor([1., -2., .5], requires_grad=True)
@@ -180,7 +200,7 @@ class ObjectiveTests(unittest.TestCase):
         self.assertEqual(weighted[2].item(), base[2].item())
 
     def test_training_loop_records_best_checkpoint_without_updating_a_model(self):
-        """Exercise control flow with a no-op optimizer; do not train MiniLM."""
+        """Run the training loop with an optimizer that changes nothing, to check its bookkeeping (no real training)."""
         import torch
         from relevance_model import RelevanceClassifier, fit
 

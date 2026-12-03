@@ -4,7 +4,7 @@
     "candidate_count": 5000,
     "truncated_paragraph_count": 13,
     "truncated_question_count": 0,
-    "mean_uncached_seconds": 0.013635040399931313,
+    "mean_uncached_seconds": 0.011750521399939316,
     "cached_dense_rankings_changed": 0
   },
   "cross": {
@@ -12,7 +12,7 @@
     "candidate_count": 5000,
     "truncated_paragraph_count": 59,
     "truncated_question_count": 0,
-    "mean_uncached_seconds": 0.00769374679998873,
+    "mean_uncached_seconds": 0.0072408595999731915,
     "cached_dense_rankings_changed": 0
   }
 }

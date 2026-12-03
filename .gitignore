@@ -6,7 +6,7 @@ outputs/
 results/*
 !results/experiments.csv
 !results/runs/
-# Teammate's Qwen evaluator: keep its reports and answers, ignore its SQLite store and the large files
+# Anupama's Qwen evaluator: keep its reports and answers, ignore its SQLite store and the large files
 # that its `prepare` and `rank` stages rebuild
 !results/qwen_hotpot*/
 results/qwen_hotpot*/evaluation.sqlite3*
@@ -67,3 +67,12 @@ desktop.ini
 
 # ---- Local only (not shared yet) ----
 project_overview.pdf
+findings_summary.pdf
+
+# ---- Madhumita's hard-negative pipeline: the large pair exports and mined files ----
+# (rebuild them with prepare_relevance_data.py and mine_hard_negatives.py; its checkpoints go to models/)
+data/model_pairs*/
+data/hard_negatives*.jsonl
+# Its evaluations: keep metrics.json, ignore the per-pair scores
+!results/r8_hard_negatives_*/
+results/r8_hard_negatives_*/scores.jsonl

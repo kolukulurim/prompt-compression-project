@@ -1,4 +1,10 @@
-"""Recover the project's HotpotQA splits and audit paragraph overlap."""
+"""Data, prompts and scoring for Anupama's evaluator (evaluate_qwen_hotpot.py).
+
+It rebuilds the notebook's exact train / dev / test split, checks it against the question ids the notebook
+saved, and picks the evaluator's questions: the first N_TEST test questions in the notebook's order, and N_DEV
+dev questions for choosing the instruction. It also audits how many gold paragraphs of each question already
+appear somewhere in our training data, and it holds the prompt templates and the EM / F1 scoring.
+"""
 
 import csv
 import hashlib
@@ -12,15 +18,19 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 
+# ---- Settings: dataset version, the project split, the readers, the prompts and the sample sizes ----
 DATASET = "hotpotqa/hotpot_qa"
-DATA_REVISION = "1908d6afbbead072334abe2965f91bd2709910ab"
+DATA_REVISION = "1908d6afbbead072334abe2965f91bd2709910ab"  # a fixed dataset version
+# The notebook's split settings, and the sizes they must give
 SPLIT = {"SEED": 42, "SAMPLE_FRAC": 1.0, "TEST_FRAC": 0.20, "DEV_FRAC": 0.05, "TRAIN_FRAC": 1.0}
 SPLIT_SIZES = {"train": 74366, "dev": 3915, "test": 19571}
+# The two readers and the dense retriever, each pinned to an exact model version
 MODELS = {
     "qwen25": ("Qwen/Qwen2.5-3B-Instruct", "aa8e72537993ba99e69dfaafa59ed015b17504d1"),
     "qwen3": ("Qwen/Qwen3-4B", "1cfa9a7208912126459214e8b04321603b3df60c"),
 }
 DENSE = ("sentence-transformers/multi-qa-MiniLM-L6-cos-v1", "b207367332321f8e44f96e224ef15bc607f4dbf0")
+# The three instructions tried on dev, plus the abstention line every prompt gets
 TEMPLATES = {
     "direct": "Answer the question using only the supplied passages. Return only the shortest complete answer, without explanation.",
     "evidence": "Identify the evidence relevant to the question in the supplied passages. Answer using only that evidence. Return only the shortest complete answer, without explanation.",
@@ -28,14 +38,17 @@ TEMPLATES = {
 }
 ABSTENTION = "If the passages do not provide enough information, return ‘Insufficient evidence’."
 PROMPT_FORMAT = "{instruction}\n\nPassages:\n{passages}\n\nQuestion: {question}"
-DEV_SEED = 20261119
-TEST_SEED = 42
-N_TEST = 500   # test questions, the same number as N_EVAL_QUESTIONS in relevance_classifier.ipynb
+DEV_SEED = 20261119  # picks the dev questions
+TEST_SEED = 42  # the notebook's seed for the order of the questions
+N_TEST = 1500  # test questions, the same number as N_EVAL_QUESTIONS in relevance_classifier.ipynb
 N_DEV = 100    # dev questions, used only to choose the instruction template
-K_VALUES = tuple(range(1, 6))
+K_VALUES = tuple(range(1, 6))  # paragraphs kept: 1 to 5
 SELECTORS = ("dense", "cross")
+# The prompts every question is answered from: full, oracle, and each selector's top k
 CONDITIONS = ("full", "oracle", *(f"{selector}@{k}" for selector in SELECTORS for k in K_VALUES))
 
+
+# ---- Small file helpers (writes go through a temporary file, so a crash never leaves half a file) ----
 
 def load_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
@@ -59,10 +72,13 @@ def write_csv(path, rows):
     os.replace(temp.name, path)
 
 
+# SHA-256 fingerprint of a file
 def file_hash(path):
     with path.open("rb") as source:
         return hashlib.file_digest(source, "sha256").hexdigest()
 
+
+# ---- The checkpoint: which run is the best one, and is the supplied MiniLM really that run? ----
 
 def best_run(repo):
     """The run that results/experiments.csv marks as the best model."""
@@ -76,6 +92,7 @@ def best_run(repo):
     return best[0]
 
 
+# Check the MiniLM folder: the project's split, a trained run, every file present, and it's the best run
 def checkpoint_info(folder):
     meta_path = folder / "best_run.json"
     if not meta_path.is_file():
@@ -97,6 +114,9 @@ def checkpoint_info(folder):
             "sha256": {p.name: file_hash(p) for p in sorted(folder.iterdir()) if p.is_file()}}
 
 
+# ---- Paragraph text helpers ----
+
+# A question's 10 paragraphs as (title, text) pairs
 def paragraph_pairs(row):
     context = row["context"]
     return [(title, "".join(sentences)) for title, sentences in
@@ -108,14 +128,17 @@ def selector_text(title, text):
     return f"{title}. {text}"
 
 
+# Text normalised for matching: Unicode-normalised, case-folded, single spaces
 def normalized(s):
     return " ".join(unicodedata.normalize("NFKC", s).casefold().split())
 
 
+# Fingerprint of normalised text, to spot the same paragraph in the training data
 def text_hash(s):
     return hashlib.sha256(normalized(s).encode("utf-8")).digest()
 
 
+# Positions of the gold paragraphs, and any gold titles missing from the 10 paragraphs
 def gold_positions(row, pairs):
     titles = set(row["supporting_facts"]["title"])
     found = {title for title, _ in pairs}
@@ -130,10 +153,14 @@ def historical_ids(repo, split):
         return [row["qid"] for row in csv.DictReader(f) if row["condition"] == "full"]
 
 
+# ---- Stage prepare: rebuild the split, audit the overlap, pick the questions ----
+
+# Writes prepared.json (the questions every later stage uses) and the overlap audit to out/
 def prepare(out):
     from datasets import concatenate_datasets, load_dataset
     from importlib.metadata import version
 
+    # The notebook's split (Section 3), rebuilt with the same dataset version, seed and fractions
     data = load_dataset(DATASET, "distractor", revision=DATA_REVISION)
     full = concatenate_datasets([data["train"], data["validation"]])
     sampled = full.shuffle(seed=SPLIT["SEED"]).select(range(int(len(full) * SPLIT["SAMPLE_FRAC"])))
@@ -147,20 +174,23 @@ def prepare(out):
             or len(set.union(*sets.values())) != len(full)):
         raise ValueError("Reconstructed splits have unexpected sizes, duplicates or overlapping IDs.")
 
+    # The notebook's question order; it must start with exactly the ids the notebook's best run answered
     old_order = {s: splits[s].shuffle(seed=TEST_SEED) for s in ("dev", "test")}
     repo = Path(__file__).parent
     history = {s: historical_ids(repo, s) for s in old_order}
     for s, qids in history.items():
-        # Works for any number of notebook questions (300, 500, 1,300): they must be the start of the same order
+        # Works for any number of notebook questions (300, 500, 1,300, 1,500): they must be the start of the same order
         if not qids or list(old_order[s]["id"][:len(qids)]) != qids:
             raise ValueError(f"Reconstructed {s} order disagrees with the question IDs the notebook saved.")
 
+    # Overlap audit: the title and a text fingerprint of every training paragraph...
     train_titles, train_text = set(), set()
     for row in splits["train"].select_columns(["context"]):
         for title, text in paragraph_pairs(row):
             train_titles.add(normalized(title))
             train_text.add(text_hash(text))
 
+    # ...then, for each dev and test question, how many of its gold paragraphs show up in training
     audit_rows = []
     audit_by_id = {}
     for split in ("dev", "test"):
@@ -177,10 +207,12 @@ def prepare(out):
             audit_rows.append(audit)
             audit_by_id[row["id"]] = audit
 
+    # Usable questions: exactly 10 paragraphs, and every gold paragraph present
     def eligible(qid):
         audit = audit_by_id[qid]
         return audit["candidate_count"] == 10 and audit["gold_count"] > 0 and not audit["missing_gold_titles"]
 
+    # Test: the first N_TEST usable questions in the notebook's order. Dev: N_DEV random usable questions
     test_order = list(old_order["test"]["id"])
     test_ids = [qid for qid in test_order if eligible(qid)][:N_TEST]
     dev_eligible = [qid for qid in ids["dev"] if eligible(qid)]
@@ -188,6 +220,7 @@ def prepare(out):
     if len(test_ids) != N_TEST:
         raise ValueError(f"There are fewer than {N_TEST} eligible test questions.")
 
+    # Everything a later stage needs per question: the inputs, the reference answer and the audit
     examples = {}
     for split, sample in (("dev", dev_ids), ("test", test_ids)):
         position = {qid: idx for idx, qid in enumerate(ids[split])}
@@ -202,10 +235,12 @@ def prepare(out):
                 "audit": audit_by_id[row["id"]],
             })
 
+    # Pilot: 3 dev questions plus the longest one, to check memory and the answer cap before the real runs
     pilot = examples["dev"][:3]
     longest_dev = max(examples["dev"], key=lambda ex: sum(len(t) + len(p) for t, p in ex["input"]["paragraphs"]))
     pilot_ids = list(dict.fromkeys([*(ex["qid"] for ex in pilot), longest_dev["qid"]]))
 
+    # How many questions have each value of the audit fields
     def census(rows):
         result = {"n": len(rows)}
         for field in ("candidate_count", "gold_count", "gold_title_matches", "gold_text_matches", "missing_gold_titles"):
@@ -215,6 +250,7 @@ def prepare(out):
             result[field] = dict(sorted(counts.items()))
         return result
 
+    # Save the audit summary, a record of every setting, and the question ids
     summary = {
         "normalization": "Unicode NFKC, casefold, collapse whitespace. SHA-256 of paragraph body without title.",
         "training_scope": "Every paragraph in every question of the reconstructed project training split.",
@@ -244,6 +280,9 @@ def prepare(out):
     print(f"Prepared {len(dev_ids)} dev and {len(test_ids)} test questions. Audit in {out / 'overlap_summary.json'}.")
 
 
+# ---- Prompts and scoring ----
+
+# The paragraph positions a condition keeps: all, the gold ones, or a selector's top k (in original order)
 def select_indices(condition, rankings, count, oracle_indices=None):
     if condition == "full":
         return list(range(count))
@@ -253,6 +292,7 @@ def select_indices(condition, rankings, count, oracle_indices=None):
     return sorted(rankings[selector][:int(k)])
 
 
+# The chat message: the instruction and abstention line, the kept passages, then the question
 def make_messages(inputs, indices, template):
     passages = "\n\n".join(selector_text(*inputs["paragraphs"][i]) for i in indices)
     instruction = f"{TEMPLATES[template]} {ABSTENTION}"
@@ -270,6 +310,7 @@ def is_abstention(answer):
     return normalized(answer).strip(" .!'\"‘’“”") == "insufficient evidence"
 
 
+# Official HotpotQA EM and F1, the same rules as the notebook's Section 9
 def answer_scores(prediction, gold):
     import string
 

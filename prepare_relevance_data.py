@@ -1,9 +1,18 @@
-"""Export the original notebook's HotpotQA question splits without training."""
+"""Export the notebook's train / dev / test questions as pair files for Madhumita's training scripts.
+
+It rebuilds exactly the same split as the notebook's Section 3 (same dataset, seed and fractions) and writes one
+row per (question, paragraph) pair, in the same text format as the notebook, to train.jsonl, dev.jsonl and
+test.jsonl in the output folder, plus split_config.json with the settings. No model is loaded or trained, and
+an existing output folder is never overwritten.
+"""
+# Example (as in the README):
+#   py -3.12 prepare_relevance_data.py --output-dir data/model_pairs
 import argparse
 import json
 from pathlib import Path
 
 
+# One question -> one row per paragraph, in the notebook's format ("Title. sentences"); label 1 = gold
 def paragraph_rows(example):
     gold_titles = set(example['supporting_facts']['title'])
     titles = example['context']['title']
@@ -18,6 +27,7 @@ def paragraph_rows(example):
         }
 
 
+# Write each split to <name>.jsonl, after checking that no question appears twice (within or across splits)
 def export_splits(splits, output_dir):
     seen = set()
     for name, questions in splits.items():
@@ -39,6 +49,7 @@ def export_splits(splits, output_dir):
     return counts
 
 
+# Rebuild the notebook's split and export it
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output-dir', default='data/model_pairs')
@@ -55,6 +66,7 @@ def main():
     import datasets
     dataset = (datasets.load_from_disk(args.dataset_path) if args.dataset_path else
                datasets.load_dataset('hotpotqa/hotpot_qa', 'distractor'))
+    # The notebook's split (Section 3): join train + validation, shuffle, take 20% as test, then 5% of the rest as dev
     full = datasets.concatenate_datasets([dataset['train'], dataset['validation']])
     sampled = full.shuffle(seed=args.seed).select(range(int(len(full) * args.sample_frac)))
     outer = sampled.train_test_split(test_size=args.test_frac, seed=args.seed)

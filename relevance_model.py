@@ -1,6 +1,15 @@
-"""Question/paragraph cross-encoder and validated training data.
+"""The shared code of Madhumita's hard-negative pipeline: data checks, the MiniLM model, metrics and training.
 
-Importing this module does not download a model or start training.
+mine_hard_negatives.py, train_relevance_classifier.py and evaluate_relevance_classifier.py all import from here,
+so the rules live in one place:
+
+1. Pairs: RelevancePair and the loaders read the pair files and refuse anything that could leak or mislabel data.
+2. Hard negatives: reviewed ones are added as new rows, mined ones get extra weight in the loss.
+3. Metrics: precision, recall and "all gold in top-k", the same measures as the notebook.
+4. The model: RelevanceClassifier wraps the MiniLM cross-encoder (scoring, saving, loading).
+5. Training: fit() trains and keeps the epoch with the best dev score.
+
+Importing this module doesn't download a model or start training.
 """
 from __future__ import annotations
 
@@ -11,6 +20,9 @@ from math import isfinite
 from pathlib import Path
 
 
+# ---- 1. Pairs: reading and checking the data ----
+
+# One (question, paragraph) row with its label (1 = gold); empty text and labels other than 0 / 1 are refused
 @dataclass(frozen=True)
 class RelevancePair:
     qid: str
@@ -27,7 +39,7 @@ class RelevancePair:
 
 
 def load_pairs(path):
-    """Read JSONL exported from train_df/dev_df; ignore extra DataFrame fields."""
+    """Read a pair file (one JSON row per line) and check it. Extra fields, like type, are ignored."""
     pairs = []
     with Path(path).open(encoding='utf-8') as stream:
         for line in stream:
@@ -40,6 +52,7 @@ def load_pairs(path):
     return pairs
 
 
+# Within one file: a question id always has the same question text, and no pair appears twice
 def validate_groups(pairs):
     questions, seen = {}, set()
     for pair in pairs:
@@ -52,6 +65,7 @@ def validate_groups(pairs):
         seen.add(key)
 
 
+# Train vs dev: both nonempty, no question in both, both labels present, and every question has gold evidence
 def validate_splits(train, dev):
     validate_groups(train)
     validate_groups(dev)
@@ -69,11 +83,14 @@ def validate_splits(train, dev):
             raise ValueError(f'Every {name} question needs annotated positive evidence')
 
 
-def add_verified_hard_negatives(train, path):
-    """Accept only manually verified negatives belonging to training questions.
+# ---- 2. Hard negatives ----
 
-    Never infer a negative label from the presence of 'not' or a changed date.
-    Reviewers must judge usefulness as evidence for the exact question.
+def add_verified_hard_negatives(train, path):
+    """Add hand-reviewed extra negatives to the training pairs, as new rows.
+
+    Each one must belong to a training question, be labelled 0, be marked verified, and say who reviewed it,
+    why, and what kind of negative it is. Nothing is guessed: a paragraph isn't a negative just because it
+    says "not" or has a different date; the reviewer decides whether it really fails to answer the question.
     """
     questions = {p.qid: p.question for p in train}
     seen = {(p.qid, p.paragraph) for p in train}
@@ -103,10 +120,11 @@ def add_verified_hard_negatives(train, path):
 
 
 def hard_negative_weights(train, path, weight=3.0):
-    """Emphasize mined distractors already in train, without duplicating rows.
+    """Give the mined distractors extra weight in the loss (3x by default), without adding rows.
 
-    The original dataset label must be 0. A mined row is not a human verification.
-    Rejected candidates can remain in a review file but receive no extra weight.
+    Each candidate must be an original training distractor (dataset label 0); mining doesn't make it
+    human-verified. Candidates marked 'reject' in a review stay in the file but get no extra weight.
+    Returns one weight per training pair and the candidates that got the extra weight.
     """
     if not isfinite(weight) or weight <= 1:
         raise ValueError('Hard-negative weight must be finite and greater than 1')
@@ -143,8 +161,11 @@ def hard_negative_weights(train, path, weight=3.0):
     return weights, selected
 
 
+# ---- 3. Metrics ----
+
 def relevance_metrics(pairs, scores, k=2):
-    """Paragraph metrics; all-gold@k means every annotated positive was selected."""
+    """Accuracy, precision, recall and F1 (relevant = logit >= 0), plus all_gold_at_k: the share of questions
+    whose gold paragraphs are all in the top k, like the notebook's recall_at_k."""
     if len(pairs) != len(scores) or not pairs or type(k) is not int or k < 1:
         raise ValueError('Need nonempty pairs, matching scores, and positive k')
     if not all(isfinite(float(s)) for s in scores):
@@ -152,7 +173,7 @@ def relevance_metrics(pairs, scores, k=2):
     tp = fp = fn = correct = 0
     grouped = defaultdict(list)
     for i, (p, score) in enumerate(zip(pairs, scores)):
-        pred = float(score) >= 0
+        pred = float(score) >= 0  # logit >= 0 means probability >= 0.5
         if pred and p.label == 1:
             tp += 1
         elif pred and p.label == 0:
@@ -169,7 +190,7 @@ def relevance_metrics(pairs, scores, k=2):
         gold = {i for i in indices if pairs[i].label}
         if not gold:
             raise ValueError('Ranking evaluation requires positive evidence for every question')
-        kept = set(sorted(indices, key=lambda i: (-float(scores[i]), i))[:k])
+        kept = set(sorted(indices, key=lambda i: (-float(scores[i]), i))[:k])  # the k best (ties: the earlier one)
         all_kept.append(gold <= kept)
         recalls.append(len(gold & kept) / len(gold))
     return dict(accuracy=correct / len(pairs), precision=precision, recall=recall,
@@ -178,8 +199,13 @@ def relevance_metrics(pairs, scores, k=2):
                 gold_paragraph_recall_at_k=sum(recalls) / len(recalls), k=k)
 
 
+# ---- 4. The model ----
+
 class RelevanceClassifier:
-    """Wrap a one-logit Transformer; inject model/tokenizer for offline testing."""
+    """The MiniLM cross-encoder: one relevance logit per (question, paragraph).
+
+    The model and tokenizer are passed in, so the tests can use tiny offline stand-ins.
+    """
 
     def __init__(self, model, tokenizer, max_length=256, device='cpu'):
         import torch
@@ -192,17 +218,22 @@ class RelevanceClassifier:
         self.tokenizer = tokenizer
         self.max_length = max_length
 
+    # Load a saved model. Its max length comes from relevance_config.json (our scripts) or best_run.json (the notebook)
     @classmethod
     def from_pretrained(cls, path='cross-encoder/ms-marco-MiniLM-L-6-v2',
                         max_length=None, device='cpu'):
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
         metadata = Path(path) / 'relevance_config.json'
         config = json.loads(metadata.read_text()) if metadata.is_file() else {}
+        best_run = Path(path) / 'best_run.json'  # a checkpoint saved by the notebook
+        if 'max_length' not in config and best_run.is_file():
+            config['max_length'] = int(json.loads(best_run.read_text())['MAX_LENGTH'])
         return cls(AutoModelForSequenceClassification.from_pretrained(path),
                    AutoTokenizer.from_pretrained(path),
                    max_length=max_length if max_length is not None else config.get('max_length', 256),
                    device=device)
 
+    # Tokenize (question, paragraph) pairs; only the paragraph is cut at max_length
     def encode(self, questions, paragraphs):
         if len(questions) != len(paragraphs):
             raise ValueError('Need one question per paragraph')
@@ -211,7 +242,7 @@ class RelevanceClassifier:
                               return_tensors='pt').to(self.device)
 
     def score(self, question, paragraphs, batch_size=32):
-        """Inference accepts no gold labels; returns raw logits in input order."""
+        """Score one question's paragraphs: raw logits, in the same order. No labels needed."""
         import torch
         if type(batch_size) is not int or batch_size < 1:
             raise ValueError('batch_size must be positive')
@@ -230,6 +261,7 @@ class RelevanceClassifier:
                 scores.extend(self.model(**enc).logits.reshape(-1).float().cpu().tolist())
         return scores
 
+    # Save the model, the tokenizer and the max length
     def save(self, path):
         path = Path(path)
         path.mkdir(parents=True, exist_ok=True)
@@ -238,9 +270,12 @@ class RelevanceClassifier:
         (path / 'relevance_config.json').write_text(json.dumps({'max_length': self.max_length}, indent=2))
 
 
+# ---- 5. Training ----
+
+# Training settings, with the same defaults as the notebook; bad values are refused right away
 @dataclass(frozen=True)
 class TrainConfig:
-    epochs: int = 2
+    epochs: int = 4
     batch_size: int = 32
     learning_rate: float = 2e-5
     weight_decay: float = 0.01
@@ -260,7 +295,7 @@ class TrainConfig:
 
 
 def score_pairs(classifier, pairs, batch_size=32):
-    """Batch different questions together, preserving the order of the pair file."""
+    """Score every pair of a file (any mix of questions), in file order. Also returns the mean loss."""
     import torch
     if not pairs or type(batch_size) is not int or batch_size < 1:
         raise ValueError('Evaluation needs nonempty pairs and a positive batch size')
@@ -277,16 +312,18 @@ def score_pairs(classifier, pairs, batch_size=32):
     return scores, loss_sum / len(pairs)
 
 
+# Metrics plus loss on a set of pairs (used on dev after every epoch)
 def evaluate(classifier, pairs, batch_size=32, k=2):
     scores, loss = score_pairs(classifier, pairs, batch_size)
     return {**relevance_metrics(pairs, scores, k), 'loss': loss}
 
 
 def fit(classifier, train, dev, output_dir, config=TrainConfig(), sample_weights=None):
-    """Explicit training entry point. Choose best epoch on dev, never test.
+    """Train the model and save the epoch with the best dev score to output_dir/best (dev only, never test).
 
-    Refuse an existing output directory; never delete a teammate's checkpoint.
-    Load output_dir/best after training for the chosen model, not the last epoch.
+    output_dir must be new, so a teammate's model is never overwritten. After training, load output_dir/best:
+    that's the best epoch, which isn't always the last one. sample_weights gives each training pair its weight
+    in the loss (all 1 = ordinary training).
     """
     import math
     import random
@@ -307,6 +344,7 @@ def fit(classifier, train, dev, output_dir, config=TrainConfig(), sample_weights
     torch.manual_seed(config.seed)
     if classifier.device.type == 'cuda':
         torch.cuda.manual_seed_all(config.seed)
+    # Relevant pairs count (negatives / positives) times in the loss, like pos_weight in the notebook
     positives = sum(p.label for p in train)
     positive_weight = (len(train) - positives) / positives
     loss_fn = torch.nn.BCEWithLogitsLoss(
@@ -320,6 +358,7 @@ def fit(classifier, train, dev, output_dir, config=TrainConfig(), sample_weights
     history = []
     best_key = None
     step = 0
+    # Each epoch: shuffle, train batch by batch, then score dev and save the model if it's the best so far
     for epoch in range(config.epochs):
         classifier.model.train()
         order = list(range(len(train)))
@@ -354,7 +393,7 @@ def fit(classifier, train, dev, output_dir, config=TrainConfig(), sample_weights
         metrics = evaluate(classifier, dev, config.batch_size, config.selection_k)
         record = {'epoch': epoch + 1, 'train_loss': total_loss / len(train), 'dev': metrics}
         history.append(record)
-        key = (metrics['all_gold_at_k'], -metrics['loss'])
+        key = (metrics['all_gold_at_k'], -metrics['loss'])  # best = highest dev all-gold@k, then lowest dev loss
         if best_key is None or key > best_key:
             best_key = key
             classifier.save(output_dir / 'best')

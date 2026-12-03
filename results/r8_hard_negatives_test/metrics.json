@@ -1,0 +1,128 @@
+{
+  "checkpoint": "models/minilm-hard-negatives/best",
+  "pairs": "data/model_pairs/test.jsonl",
+  "split": "test",
+  "pair_file_sha256": "1fb1cf80ec081a3f2db0491037b4cac64bf102aff00382ef892ed3bd8c5b236c",
+  "split_ids_checked": true,
+  "questions": 19571,
+  "paragraph_pairs": 194541,
+  "loss": 0.1436288221823321,
+  "scoring_seconds": 101.60133589999896,
+  "metrics": {
+    "2": {
+      "accuracy": 0.9621005340776494,
+      "precision": 0.894518540595584,
+      "recall": 0.9201369373051964,
+      "f1": 0.9071469051067312,
+      "all_gold_at_k": 0.8958152368300035,
+      "gold_paragraph_recall_at_k": 0.9465791221705585,
+      "k": 2
+    },
+    "3": {
+      "accuracy": 0.9621005340776494,
+      "precision": 0.894518540595584,
+      "recall": 0.9201369373051964,
+      "f1": 0.9071469051067312,
+      "all_gold_at_k": 0.9583567523376424,
+      "gold_paragraph_recall_at_k": 0.9785652240560012,
+      "k": 3
+    },
+    "4": {
+      "accuracy": 0.9621005340776494,
+      "precision": 0.894518540595584,
+      "recall": 0.9201369373051964,
+      "f1": 0.9071469051067312,
+      "all_gold_at_k": 0.9792550201829238,
+      "gold_paragraph_recall_at_k": 0.989295386030351,
+      "k": 4
+    },
+    "5": {
+      "accuracy": 0.9621005340776494,
+      "precision": 0.894518540595584,
+      "recall": 0.9201369373051964,
+      "f1": 0.9071469051067312,
+      "all_gold_at_k": 0.9884012058658219,
+      "gold_paragraph_recall_at_k": 0.9940728629094068,
+      "k": 5
+    }
+  },
+  "by_question_type": {
+    "bridge": {
+      "2": {
+        "accuracy": 0.9542640531839914,
+        "precision": 0.8737378387502686,
+        "recall": 0.9021167374358324,
+        "f1": 0.8877005347593584,
+        "all_gold_at_k": 0.871791621775778,
+        "gold_paragraph_recall_at_k": 0.9342480512073008,
+        "k": 2
+      },
+      "3": {
+        "accuracy": 0.9542640531839914,
+        "precision": 0.8737378387502686,
+        "recall": 0.9021167374358324,
+        "f1": 0.8877005347593584,
+        "all_gold_at_k": 0.9484124469231257,
+        "gold_paragraph_recall_at_k": 0.9734457189935991,
+        "k": 3
+      },
+      "4": {
+        "accuracy": 0.9542640531839914,
+        "precision": 0.8737378387502686,
+        "recall": 0.9021167374358324,
+        "f1": 0.8877005347593584,
+        "all_gold_at_k": 0.9742695988338932,
+        "gold_paragraph_recall_at_k": 0.9867228594967995,
+        "k": 4
+      },
+      "5": {
+        "accuracy": 0.9542640531839914,
+        "precision": 0.8737378387502686,
+        "recall": 0.9021167374358324,
+        "f1": 0.8877005347593584,
+        "all_gold_at_k": 0.985613790481019,
+        "gold_paragraph_recall_at_k": 0.9926484568096837,
+        "k": 5
+      }
+    },
+    "comparison": {
+      "2": {
+        "accuracy": 0.9954116059379218,
+        "precision": 0.9826822916666667,
+        "recall": 0.9951213080168776,
+        "f1": 0.988862683438155,
+        "all_gold_at_k": 0.9957805907172996,
+        "gold_paragraph_recall_at_k": 0.9978902953586498,
+        "k": 2
+      },
+      "3": {
+        "accuracy": 0.9954116059379218,
+        "precision": 0.9826822916666667,
+        "recall": 0.9951213080168776,
+        "f1": 0.988862683438155,
+        "all_gold_at_k": 0.9997362869198312,
+        "gold_paragraph_recall_at_k": 0.9998681434599156,
+        "k": 3
+      },
+      "4": {
+        "accuracy": 0.9954116059379218,
+        "precision": 0.9826822916666667,
+        "recall": 0.9951213080168776,
+        "f1": 0.988862683438155,
+        "all_gold_at_k": 1.0,
+        "gold_paragraph_recall_at_k": 1.0,
+        "k": 4
+      },
+      "5": {
+        "accuracy": 0.9954116059379218,
+        "precision": 0.9826822916666667,
+        "recall": 0.9951213080168776,
+        "f1": 0.988862683438155,
+        "all_gold_at_k": 1.0,
+        "gold_paragraph_recall_at_k": 1.0,
+        "k": 5
+      }
+    }
+  },
+  "note": "Paragraph relevance metrics, NOT downstream answer accuracy."
+}

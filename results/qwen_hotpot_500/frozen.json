@@ -4,7 +4,7 @@
   "abstention": "If the passages do not provide enough information, return ‘Insufficient evidence’.",
   "max_new_tokens": 64,
   "dev_em": 0.5475,
-  "dev_f1": 0.6089431792622582,
+  "dev_f1": 0.6065820681511471,
   "dev_answers_at_cap_without_eos": 2,
   "tie_break": "Highest mean dev EM, then mean F1, then declared template order."
 }
