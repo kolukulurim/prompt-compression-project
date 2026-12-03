@@ -255,7 +255,7 @@ All numbers come from `results/experiments.csv` (best run `r4_len384`, 1,500 eva
 - **At 4 epochs the settings barely matter.** All five runs are within 0.46 points on dev top-2 and 0.29 points on test top-2. `r4_len384` beat `r1_baseline` by only 0.05 points (2 of 3,915 dev questions), so the choice of best run is effectively a tie. It was also the best run on Nov 28 and Nov 30.
 - **LLM accuracy is the same for every run** (`minilm@2`: 55.8–56.1% on test, 55.2–55.7% on dev; full prompt 49.8% and 50.5%).
 - **`r1_baseline` reproduces `r5_4epochs`.** With the same settings and seed it reaches the same dev top-2 (90.45% for both) and test top-2 (89.77% vs 89.76%).
-- **Retraining is close to repeatable.** Against the Nov 30 final run, every run's dev top-2 moved by at most 0.12 points and test top-2 by at most 0.02 (bf16 training on the GPU is not bit-exact).
+- **Retraining is close to repeatable.** Against the Nov 30 final run, every run's dev top-2 moved by at most 0.13 points and test top-2 by at most 0.02 (bf16 training on the GPU is not bit-exact).
 
 ### Previous sweep (1–2 epochs)
 
