@@ -5,13 +5,14 @@ Repository
 https://github.com/kolukulurim/prompt-compression-project
 
 Model files (fine-tuned by us; the weights are too big for git)
-1. Our best relevance model, r4_len384: the MiniLM cross-encoder fine-tuned on HotpotQA (about 88 MB).
-   Goes in: models/minilm-hotpotqa-best/ (with its best_run.json)
-   Link: PASTE_LINK_HERE
-2. Madhumita's hard-negative model, r8_hard_negatives (about 88 MB), with its training reports and the 19,943
-   mined hard negatives it was trained with.
-   Goes in: models/minilm-hard-negatives/ (the model itself is in best/)
-   Link: PASTE_LINK_HERE
+Both models are in this Google Drive folder, one zip each:
+https://drive.google.com/drive/folders/1YSzm0aJSTQi3_c2fH1oKsxqsSI_e30LQ?usp=sharing
+
+1. minilm-hotpotqa-best.zip: our best relevance model, r4_len384, the MiniLM cross-encoder fine-tuned on
+   HotpotQA (about 88 MB). Goes in: models/minilm-hotpotqa-best/ (with its best_run.json)
+2. minilm-hard-negatives.zip: Madhumita's hard-negative model, r8_hard_negatives (about 88 MB), with its training
+   reports and the 19,943 mined hard negatives it was trained with. Goes in: models/minilm-hard-negatives/ (the
+   model itself is in best/)
 Unzip them into models/ so the paths above match. The notebook (with TRAIN_MINILM = False), run_experiments.py's
 reader runs and Anupama's evaluator all read the models from there.
 
