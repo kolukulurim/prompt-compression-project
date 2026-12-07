@@ -57,9 +57,9 @@ A good compressor shows **high token reduction with high answer preservation and
                  ┌──────────────────────── OUR PROJECT ─────────────────────────┐
 question  ──┐    │                                                              │
             ├──► │  Relevance model scores every paragraph against the question │
-10 paragraphs┘   │  → keep the top-k (e.g. k = 3) → put them back in order      │
+10 paragraphs┘   │  → keep the top-k (e.g. k = 2) → put them back in order      │
                  └───────────────────────────────┬──────────────────────────────┘
-                                                 │  compressed prompt (~70% fewer tokens)
+                                                 │  compressed prompt (~76% fewer tokens)
                                                  ▼
                                    Answering LLM reads it → writes the answer
 ```
@@ -107,11 +107,11 @@ Ranking is evaluated by keeping the top *k* of 10 paragraphs and checking that *
 | `bm25@k` | BM25's top k | word-overlap baseline |
 | `minilm@k` | MiniLM's top k | **our model** |
 
-Each `@k` runs at k = 1–5: 17 conditions × 1,500 questions = 25,500 answers per question set. With 1,500 questions the 95% CI of an EM difference is about ±2–2.5 points (±4.4 with 500 questions, ±2.7 with the 1,300 questions of `r5_4epochs`), so gains of 2–3 points can still be uncertain.
+Each `@k` runs at k = 1–5: 17 conditions × 1,500 questions = 25,500 answers per question set. With 1,500 questions the 95% CI of an EM difference is about ±2–2.5 points, so gains of 2–3 points can still be uncertain.
 
 **Answering LLM.** `HuggingFaceTB/SmolLM3-3B`, local, bf16, greedy decoding, thinking mode off, and `/system_override` to keep the date out of the prompt. It replaced `Qwen/Qwen3-4B-Instruct-2507` (run 0), which ran out of memory on a 16 GB card. With the memory fixes below, three more readers run on the same prompts: Qwen3-4B (`r6_qwen3_4b`), Gemma 4 E4B (`r9_gemma4_e4b`) and Nemotron 3 Nano 4B (`r10_nemotron3_nano_4b`), all with thinking off.
 
-**Prompt wording.** SmolLM3 took our first instruction too literally and answered "yes" / "no" to 168 of 300 questions that weren't yes/no questions. We A/B tested three versions:
+**Prompt wording.** In an early check on the first 300 test questions, SmolLM3 took our first instruction too literally and answered "yes" / "no" to 168 questions that weren't yes/no questions. We A/B tested three versions:
 
 | Instruction | Oracle EM | Oracle F1 | Full EM | Full F1 | Wrong yes/no (oracle) |
 |---|---|---|---|---|---|
@@ -147,22 +147,20 @@ Each `@k` runs at k = 1–5: 17 conditions × 1,500 questions = 25,500 answers p
 | **`r10_nemotron3_nano_4b`** | best run's MiniLM, reader `nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16` | | | | **done, best reader** |
 | `r5_4epochs` (reference) | 32 | 2e-5 | 4 | 256 | done earlier with 1,300 questions |
 
-`r5_4epochs` has the same settings as `r1_baseline` and ran earlier with 1,300 questions. `r1_baseline` repeats it, so this sweep has no separate r5 run. The sweep first ran on 2026-11-28 and again in the final run on 2026-11-30, both with 500 questions per set, then a third time on 2026-12-01 with 1,500 questions and every sweep MiniLM retrained. Each time it started with `--fresh` (see *Setup*), which moves the old rows and best model to backups: `results/experiments.backup_20261128_1131.csv` holds `r5_4epochs`, `results/experiments.backup_20261130_1241.csv` the Nov 28 sweep and `results/experiments.backup_20261201_0110.csv` the Nov 30 final run. So every run in `results/experiments.csv` uses 1,500 questions, and the best model was picked among the new runs.
+`r5_4epochs` has the same settings as `r1_baseline` and ran earlier with 1,300 questions. `r1_baseline` repeats it, so this sweep has no separate r5 run. The sweep first ran on 2026-11-28 and again on 2026-11-30, both with 500 questions per set, then a third time on 2026-12-01 with 1,500 questions and every sweep MiniLM retrained. Each time it started with `--fresh` (see *Setup*), which moves the old rows and best model to backups (`results/experiments.backup_<date>.csv`). So every run in `results/experiments.csv` uses 1,500 questions, and the best model was picked among the new runs.
 
 All runs share the same split, 1,500 evaluation questions per set, k = 1–5 and SmolLM3-3B as the reader, except `r6_qwen3_4b`, `r9_gemma4_e4b` and `r10_nemotron3_nano_4b`. These three do not train: they reuse the best MiniLM (`TRAIN_MINILM = False`) and only swap the reader, under a 14 GB VRAM limit, with the same prompts and thinking off. `r8_hard_negatives` does not train either: it reuses the saved model in `MINILM_DIR`, Madhumita's checkpoint, and keeps SmolLM3 as the reader.
 
 Two memory fixes in [`reader_memory_fixes.py`](reader_memory_fixes.py) apply only to Gemma 4 and Nemotron, so the other readers run exactly as before:
 
 - **Attention:** this Windows build of PyTorch has no flash-attention kernel. For an unpadded prompt, SDPA's grouped-query mode then falls back to building the full attention matrix (5.5 GB for a 3,900-token prompt). The fix repeats the key/value heads first, so SDPA uses its memory-efficient kernel.
-- **Mamba layers (Nemotron):** transformers' PyTorch fallback needs 18 GB for one 1,500-token prompt. With `mamba_ssm` installed, its two Triton kernels (the chunk scan and the state update) are used instead. `mamba_ssm` normally needs a CUDA build, but these two kernels don't, so it is installed without one (optional lines in `requirements.txt`). Without it, the fix does the same maths with `einsum`. All three give the same results up to bf16 rounding: on 80 test prompts the kernels and the `einsum` scan gave the same answer for 79. The kernels are faster and need less memory (see *Compute and run times*); `r10_nemotron3_nano_4b` ran with them.
+- **Mamba layers (Nemotron):** transformers' PyTorch fallback needs 18 GB for one 1,500-token prompt. With `mamba_ssm` installed, its two Triton kernels (the chunk scan and the state update) are used instead. `mamba_ssm` normally needs a CUDA build, but these two kernels don't, so it is installed without one (optional lines in `requirements.txt`). Without it, the fix does the same maths with `einsum`. All three versions (the fallback, the `einsum` scan and the kernels) give the same results up to bf16 rounding: on 80 test prompts the kernels and the `einsum` scan gave the same answer for 79. The kernels are faster and need less memory (see *Compute and run times*); `r10_nemotron3_nano_4b` ran with them.
 
-Gemma 4 E4B also keeps its 2.8B-parameter per-layer embedding table in CPU RAM (Section 9), so 9.6 GB of its 16 GB of weights go to the GPU. Nemotron uses 3,072-token batches, because without the kernels its Mamba layers pad every prompt in a batch to a multiple of 256 tokens.
+Gemma 4 E4B also keeps its 2.8B-parameter per-layer embedding table in CPU RAM (Section 9), so only about 5.1B of its 7.9B parameters go to the GPU (9.6 GB of VRAM). Nemotron uses 3,072-token batches, because without the kernels its Mamba layers pad every prompt in a batch to a multiple of 256 tokens.
 
 Each run writes `experiments/<run>.ipynb`, one row in `results/experiments.csv`, and `results/runs/<run>_answers.csv`, `<run>_dev_answers.csv` and `<run>_accuracy_vs_tokens.png`.
 
 **Model selection:** each run's MiniLM is compared with the best so far on **dev** top-2 (`models/minilm-hotpotqa-best/best_run.json`). The winner is kept and the rest deleted. Test never influences the choice.
-
-**Next step: GSM8K.** Everything after the evaluation-set cell only needs questions, chunks, gold positions and scores, so we plan to reuse it with few-shot worked examples as the chunks.
 
 ### Hard-negative mining (Madhumita)
 
@@ -171,7 +169,7 @@ Most of the paragraphs MiniLM still misses belong to bridge questions, where a d
 | Step | Script | What it does |
 |---|---|---|
 | 1 | [`prepare_relevance_data.py`](prepare_relevance_data.py) | Writes the notebook's exact train / dev / test split (same seed and steps) as JSONL pairs, without training anything |
-| 2 | [`mine_hard_negatives.py`](mine_hard_negatives.py) | For each training question, picks the distractor that scores highest, by word overlap or by a trained MiniLM (`--checkpoint`). `--strategy random` picks random distractors as a control |
+| 2 | [`mine_hard_negatives.py`](mine_hard_negatives.py) | For each of N random training questions (`--questions`), picks the distractor that scores highest, by word overlap or by a trained MiniLM (`--checkpoint`). `--strategy random` picks random distractors as a control |
 | 3 | [`train_relevance_classifier.py`](train_relevance_classifier.py) | Fine-tunes MiniLM with 3× loss weight on the mined distractors (`--hard-negative-weight`), and keeps the epoch with the best dev top-2, never test |
 | 4 | [`evaluate_relevance_classifier.py`](evaluate_relevance_classifier.py) | Scores a saved checkpoint on dev or test: all gold in top-k, precision, recall, F1 and a split by question type. It refuses to run if the questions overlap the checkpoint's training split |
 | – | [`budget_compressor.py`](budget_compressor.py) | Keeps the best-scoring paragraphs that fit a token budget, instead of a fixed k |
@@ -193,7 +191,7 @@ py -3.12 -m pytest -q test_relevance_model.py test_hard_negative_pipeline.py tes
 - Everything for this model uses one name, `r8_hard_negatives`: the run in `run_experiments.py`, the `run` in its `best_run.json` and the `results/r8_hard_negatives_*` evaluation folders. The model itself goes to `models/minilm-hard-negatives/best`.
 - Every script refuses to overwrite an earlier output, so each run needs a new output path. The pair exports and mined files are large (`train.jsonl` is several hundred MB) and are git-ignored.
 
-**Result** (trained for the final run on 2026-11-30, end-to-end test from the 1,500-question run on 2026-12-01). Dev top-2 rose every epoch (87.9%, 89.2%, 89.9%, 90.3%), so epoch 4 was kept.
+**Result** (trained for the Nov 30 run, end-to-end test from the 1,500-question run on 2026-12-01). Dev top-2 rose every epoch (87.9%, 89.2%, 89.9%, 90.3%), so epoch 4 was kept.
 
 | Model | Dev top-2 | Test top-2 | Test top-3 | Test top-2, bridge / comparison | Top-2 misses, bridge / comparison | EM `minilm@2` test / dev |
 |---|---|---|---|---|---|---|
@@ -211,7 +209,7 @@ py -3.12 -m pytest -q test_relevance_model.py test_hard_negative_pipeline.py tes
 
 ## Results
 
-All numbers come from `results/experiments.csv` (best run `r4_len384`, 1,500 evaluation questions per set) unless a note says otherwise. They come from the 1,500-question run on 2026-12-01 (Python 3.12.10, transformers 5.17.0), which ran every sweep run, `r6_qwen3_4b`, `r8_hard_negatives`, `r9_gemma4_e4b`, Anupama's evaluator and `r10_nemotron3_nano_4b` in one go. It repeats the Nov 30 final run (500 questions) with three times as many questions and every sweep MiniLM retrained (`r8_hard_negatives` keeps Madhumita's model, so it just answered again). The MiniLMs barely moved: each run's dev top-2 changed by at most 0.13 points and test top-2 by at most 0.02, and the same run came out best. Each run's executed notebook is in `experiments/<run>.ipynb`; the saved outputs of [`relevance_classifier.ipynb`](relevance_classifier.ipynb) are from `r4_len384`. The results of `r5_4epochs` (1,300 questions) and of the previous sweep are kept further down.
+All numbers come from `results/experiments.csv` (best run `r4_len384`, 1,500 evaluation questions per set) unless a note says otherwise. They come from the 1,500-question run on 2026-12-01 (Python 3.12.10, transformers 5.17.0), which ran every sweep run, `r6_qwen3_4b`, `r8_hard_negatives`, `r9_gemma4_e4b`, Anupama's evaluator and `r10_nemotron3_nano_4b` in one go. Each run's executed notebook is in `experiments/<run>.ipynb`; the saved outputs of [`relevance_classifier.ipynb`](relevance_classifier.ipynb) are from `r4_len384`. The results of `r5_4epochs` (1,300 questions) and of the previous sweep are kept further down.
 
 ### Relevance models (19,571 test questions)
 
@@ -251,11 +249,11 @@ All numbers come from `results/experiments.csv` (best run `r4_len384`, 1,500 eva
 
 *Every run has ROC-AUC 0.991. Run times and memory use are in the "Compute and run times" section. Madhumita's `r8_hard_negatives` is compared with these runs under "Hard-negative mining".*
 
-- **Four epochs help every setting:** +1.4 to +3.0 points dev top-2 over the same setting at 1 epoch.
+- **Four epochs help every setting:** +1.5 to +3.0 points dev top-2 over the same setting at 1 epoch.
 - **At 4 epochs the settings barely matter.** All five runs are within 0.46 points on dev top-2 and 0.29 points on test top-2. `r4_len384` beat `r1_baseline` by only 0.05 points (2 of 3,915 dev questions), so the choice of best run is effectively a tie. It was also the best run on Nov 28 and Nov 30.
 - **LLM accuracy is the same for every run** (`minilm@2`: 55.8–56.1% on test, 55.2–55.7% on dev; full prompt 49.8% and 50.5%).
 - **`r1_baseline` reproduces `r5_4epochs`.** With the same settings and seed it reaches the same dev top-2 (90.45% for both) and test top-2 (89.77% vs 89.76%).
-- **Retraining is close to repeatable.** Against the Nov 30 final run, every run's dev top-2 moved by at most 0.13 points and test top-2 by at most 0.02 (bf16 training on the GPU is not bit-exact).
+- **Retraining is close to repeatable.** Against the Nov 30 run, every run's dev top-2 moved by at most 0.13 points and test top-2 by at most 0.02 (bf16 training on the GPU is not bit-exact).
 
 ### Previous sweep (1–2 epochs)
 
@@ -302,7 +300,7 @@ All numbers come from `results/experiments.csv` (best run `r4_len384`, 1,500 eva
 - **Not every lost answer is compression's fault.** Even the oracle preserves only 85%. Of the 122 answers `minilm@3` lost, 106 (87%) still had all gold paragraphs, so the errors came from the reader or from strict EM scoring (e.g. "Old Orchard Shopping Center" for "Westfield Old Orchard").
 - **k = 2 is the sweet spot:** the best EM at close to the lowest cost per correct answer. From k = 2 to k = 5, EM slides back towards the full prompt as more distractors come in. k = 1 is 12 points below the full prompt.
 - **BM25 loses accuracy** because it drops a gold paragraph in 74% of questions at k = 2. Random is far worse.
-- **The 1,500 questions agree with the 1,300 of `r5_4epochs`:** full prompt 49.8% vs 49.7%, `minilm@2` 55.8% vs 55.6%. The first 500 of them, used until Nov 30, are harder for the full prompt (47.0%, and 57.0% with `minilm@2`) than the other 1,000 (51.2% and 55.2%). That is why the 500-question runs showed a larger gain (+10 points).
+- **The 1,500 questions agree with the 1,300 of `r5_4epochs`:** full prompt 49.8% vs 49.7%, `minilm@2` 55.8% vs 55.6%.
 
 ### Dev questions (Section 9b, 1,500 dev questions)
 
@@ -321,7 +319,7 @@ All numbers come from `results/experiments.csv` (best run `r4_len384`, 1,500 eva
 *Token reduction is for the dev prompts. All 17 conditions are in `experiments/r4_len384.ipynb` and in `results/runs/r4_len384_dev_answers.csv`.*
 
 - **Same order on dev:** MiniLM at k = 2–3 scores above the full prompt and k = 4–5 slightly above, while BM25 and random at k = 2 lose 15 and 29 points.
-- **Test and dev now agree:** the full prompt scores 49.8% on test and 50.5% on dev, and `minilm@2` 55.8% and 55.3%. With 500 questions the full prompt looked 5 points easier on dev (52.0% vs 47.0%); that was sampling noise.
+- **Test and dev agree:** the full prompt scores 49.8% on test and 50.5% on dev, and `minilm@2` 55.8% and 55.3%.
 
 ### Is the difference real? McNemar's test
 
@@ -343,10 +341,10 @@ Section 9 runs McNemar's exact test on the same questions; every value is also s
 - **MiniLM clearly beats BM25** at every k on test and dev (p < 0.001 after Holm).
 - **Compression to 2–3 paragraphs improves accuracy on both sets.** After the Holm correction `minilm@2` beats the full prompt by +6.0 points on test (95% CI +3.6 to +8.4) and +4.7 on dev (CI +2.3 to +7.1); `minilm@3` by +3.8 (CI +1.5 to +6.1) and +3.3 (CI +1.1 to +5.5).
 - **k = 4 just misses** after Holm (+2.2 on both sets, p = 0.076 and 0.068), k = 5 ties with the full prompt, and k = 1 is clearly worse.
-- **How to read this.** With 1,500 questions the 95% CI of an EM difference is about ±2.4 points, narrow enough to settle a gain of 4–6 points. With 500 questions it was ±4.4, and the dev gain then (+3.4) was not significant. The 1,500-question numbers match the 1,300-question run (`r5_4epochs`, below: +5.9 on test, +5.2 on dev), so a real gain of about 5–6 points at k = 2 for SmolLM3 is the reading we stand behind.
+- **How to read this.** With 1,500 questions the 95% CI of an EM difference is about ±2.4 points, narrow enough to settle a gain of 4–6 points. The 1,500-question numbers match the 1,300-question run (`r5_4epochs`, below: +5.9 on test, +5.2 on dev), so a real gain of about 5–6 points at k = 2 for SmolLM3 is the reading we stand behind.
 - **Why can less context help?** The 8 distractors were picked to look like the question. Removing them most likely leaves a small reader like SmolLM3 less to be misled by. The oracle (58.1%) shows the most this can gain.
 
-**Run-to-run noise.** Batched bf16 generation is not *batch-invariant*: a prompt's answer can depend on the other prompts in its batch, which change whenever MiniLM is retrained or the cache is cleared. Three runs of the same 300 full prompts gave EM 48.0%, 49.3% and 49.0%, so read a single EM number as ±1–1.5 points. Most of this run's answers were already in the cache: the first 1,300 questions are the ones `r5_4epochs` answered, and their `full`, `oracle`, `random` and `bm25` answers match it exactly. So `r1_baseline` only generated 3,036 test and 3,043 dev prompts (the 200 new questions, plus the `minilm@k` prompts its retrained model changed), and `r4_len384` only the 573 test and 615 dev prompts whose kept paragraphs changed. Its answers to the first 500 test questions give exactly the Nov 30 numbers (47.0% full, 57.0% `minilm@2`).
+**Run-to-run noise.** Batched bf16 generation is not *batch-invariant*: a prompt's answer can depend on the other prompts in its batch, which change whenever MiniLM is retrained or the cache is cleared. In the early check on the first 300 test questions, three runs of their full prompts gave EM 48.0%, 49.3% and 49.0%, so read a single EM number as ±1–1.5 points. Most of this run's answers came from the cache (see *Compute and run times*).
 
 ### Earlier run with 1,300 questions (`r5_4epochs`)
 
@@ -362,7 +360,7 @@ Same settings as `r1_baseline`, run on 2026-11-19 with 1,300 questions per set; 
 | `minilm@4` | 51.2% | 53.8% | +1.5 pts, 0.35 | +3.0 pts, 0.023 |
 | `minilm@5` | 50.9% | 53.5% | +1.2 pts, 0.35 | +2.6 pts, 0.023 |
 
-- With 1,300 questions the 95% CI is about ±2.7 points, narrow enough to show the k = 2–3 gain on both sets. With 300 questions none of these gains were significant.
+- With 1,300 questions the 95% CI is about ±2.7 points, narrow enough to show the k = 2–3 gain on both sets.
 - Fine-tuned MiniLM: dev top-2 90.45%, test top-2 89.76%, the same as `r1_baseline` above (90.45% and 89.77%).
 - The 1,500-question run lands on almost the same gains (+6.0 on test, +4.7 on dev), now with a CI of about ±2.4.
 
@@ -396,10 +394,9 @@ Same 1,500 test and 1,500 dev questions and prompts, with `r4_len384`'s MiniLM; 
 - **Nemotron 3 Nano 4B is the best reader.** On test it has the highest EM with every kind of prompt: 77.1% with the full prompt, 74.7% with `minilm@2` and 77.9% with `minilm@4`, the best test EM of any setup. With MiniLM's top 2 it is still ahead of every other reader's best MiniLM result on test, and it is the cheapest per correct answer (447 tokens).
 - **Long context barely distracts it.** Its full prompt is only 1.1 points below its oracle on test (0.2 on dev); for the other readers the gap is 7.7–12.3 points. Removing distractors has little to win for it, while the 10% of questions where MiniLM's top 2 misses a gold paragraph still cost answers: `minilm@2` loses 2.4 points on test (just short of significant after Holm) and 3.1 on dev (significant). From k = 3 on it ties with the full prompt (−1.1 to +0.8 points on test and dev, Holm p ≥ 0.6), so **`minilm@4` keeps its full accuracy with 59% fewer tokens**.
 - **Gemma 4 E4B gains the most:** +8.7 on test and +8.3 on dev at k = 2. Its full prompt is 12.3 points below its oracle, the largest gap, so distractors hurt it most. Every k from 2 to 5 beats the full prompt on both sets.
-- **Qwen3-4B gains at every k ≥ 2** on both sets (+3.2 to +4.6, all p < 0.001), with k = 3 a little ahead of k = 2. With 500 questions its dev gain at k = 2 (+2.2) was not significant; with 1,500 it is.
+- **Qwen3-4B gains at every k ≥ 2** on both sets (+3.2 to +4.6, all p < 0.001), with k = 3 a little ahead of k = 2.
 - **k = 1 is clearly worse for every reader** (−12 to −30 points), and MiniLM beats BM25 at k = 2 by 20–32 points.
 - **The stronger the reader, the smaller the gain from k = 2:** +8.7 for Gemma (61.1% full), +6.0 for SmolLM3 (49.8%), +3.7 for Qwen3-4B (69.5%) and −2.4 for Nemotron (77.1%). SmolLM3 breaks this order, probably because it often misses the answer even with only the gold paragraphs (oracle 58.1%). A strong reader is better served by a slightly larger k.
-- **At 500 questions** (Nov 30 and Dec 1 runs): Qwen3-4B +5.6 test and +2.2 dev at k = 2, Gemma +11.6 and +10.2, Nemotron −2.4 and −2.4. The 1,500-question numbers are within the 500-question CIs.
 
 *Gemma and Nemotron need the memory fixes in `reader_memory_fixes.py` (see *Hyper-parameter sweep*). No generation batch ran out of memory in any run.*
 
@@ -428,8 +425,7 @@ It needs a finished notebook run: it checks its question order against the best 
 - **With the cross-encoder, k = 2 beats the full prompt for both readers**, significant after Holm. The dense selector loses 15–18 points.
 - **k = 2 is the best k for both readers.** From k = 3 to 5 the cross-encoder's EM slides back towards the full prompt (Qwen3-4B: 63.2%, 61.7%, 60.7%), as in the notebook.
 - **Not memorised text:** on the 172 questions whose gold paragraphs never appeared in our training data, cross-encoder@2 EM is 64.5% (Qwen2.5) and 61.0% (Qwen3), against 48.3% and 51.7% with the full prompt on the same questions. The gain holds on unseen text.
-- **The 500-question run** (Nov 30, `results/qwen_hotpot_500/`) gave +10.4 (Qwen2.5) and +12.6 (Qwen3) points at k = 2. Qwen2.5's is inside its CI above; Qwen3's sits just over it (+7.8 to +12.2), so those first 500 questions were a bit kinder to it. The 1,500 questions start with those 500.
-- **Earlier 300-question run** (`results/qwen_hotpot/`, `r5_4epochs` model): +4.7 points (−1.0 to +10.3, p 0.13) for Qwen2.5 and +9.3 (+4.3 to +14.3, p 0.001) for Qwen3. With 500 questions the Qwen2.5 gain is significant too. That run counted 0 "Insufficient evidence." answers for Qwen3-4B; the real number is 605 of 3,600. This is fixed now, and EM and F1 were not affected. `py -3.12 evaluate_qwen_hotpot.py --out results/qwen_hotpot report` recomputes the counts.
+- **Older runs:** `results/qwen_hotpot/` (300 questions, `r5_4epochs` model) and `results/qwen_hotpot_500/` (500). The 300-question report counted 0 "Insufficient evidence." answers for Qwen3-4B; the real number is 605 of 3,600. EM and F1 were not affected, and `py -3.12 evaluate_qwen_hotpot.py --out results/qwen_hotpot report` recomputes the counts.
 
 ### Run 0: first configuration with Qwen3-4B
 
@@ -492,7 +488,7 @@ Hardware: one RTX 5070 Ti (16 GB VRAM), Intel Core Ultra 7 265KF, 32 GB RAM. Sof
 | Its dev and test evaluation | 2.5 min | – |
 | `r8_hard_negatives` (no training) | 7 min | 8.2 GB |
 | The whole 1,500-question run (Dec 1) | 12.3 h | – |
-| The final run with 500 questions (Nov 30) | 7.0 h | – |
+| The Nov 30 run with 500 questions | 7.0 h | – |
 | One run of the previous sweep (1 epoch) | 17–24 min | – |
 
 - `MAX_LENGTH = 384` adds about 30% to fine-tuning time.
@@ -540,5 +536,5 @@ test_*.py                             the pipeline's offline tests (pytest)
 The 1,500-question run is done (2026-12-01), and the current results above come from it. Next steps we see:
 
 - **A k per reader, or a token budget:** k = 2 suits SmolLM3, Qwen3-4B and Gemma, but Nemotron needs k = 4 to keep its accuracy. `budget_compressor.py` (keep the best paragraphs that fit a token budget) or a k chosen on dev per reader are the natural next tests.
-- **GSM8K:** reuse Sections 9–9b with few-shot worked examples as the chunks (see *Hyper-parameter sweep*).
+- **GSM8K:** reuse Sections 9–9b with few-shot worked examples as the chunks. Everything after the evaluation-set cell only needs questions, chunks, gold positions and scores, so it carries over as is.
 - **Other negatives:** Madhumita's pipeline makes it easy to try more than one mined distractor per question, a higher weight, or distractors from other questions. Fewer top-2 misses matter most for a strong reader like Nemotron.
