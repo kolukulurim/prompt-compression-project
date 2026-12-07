@@ -66,6 +66,7 @@ desktop.ini
 ~$*.xlsx
 
 # ---- Local only (not shared yet) ----
+/paper/
 project_overview.pdf
 findings_summary.pdf
 
