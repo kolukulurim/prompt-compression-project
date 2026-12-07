@@ -1,0 +1,30 @@
+Links
+Madhumita, Swapnanil and Anupama, CS6120 prompt compression project
+
+Repository
+https://github.com/kolukulurim/prompt-compression-project
+
+Model files (fine-tuned by us; the weights are too big for git)
+1. Our best relevance model, r4_len384: the MiniLM cross-encoder fine-tuned on HotpotQA (about 88 MB).
+   Goes in: models/minilm-hotpotqa-best/ (with its best_run.json)
+   Link: PASTE_LINK_HERE
+2. Madhumita's hard-negative model, r8_hard_negatives (about 88 MB), with its training reports and the 19,943
+   mined hard negatives it was trained with.
+   Goes in: models/minilm-hard-negatives/ (the model itself is in best/)
+   Link: PASTE_LINK_HERE
+Unzip them into models/ so the paths above match. The notebook (with TRAIN_MINILM = False), run_experiments.py's
+reader runs and Anupama's evaluator all read the models from there.
+
+Data
+- HotpotQA, distractor setting, from Hugging Face. The notebook and the scripts download it on their own:
+  https://huggingface.co/datasets/hotpotqa/hotpot_qa
+- Everything else we made from it is rebuilt by the code, so we don't host it: the pair files in data/model_pairs/
+  (about 720 MB, prepare_relevance_data.py) and the answer caches results/e2e_cache_*.jsonl (rebuilt by the runs).
+  All saved answers and results are already in the repo (results/ and experiments/).
+
+Base models we downloaded and did not train further (for reference)
+- cross-encoder/ms-marco-MiniLM-L-6-v2 (the starting point for our fine-tuning)
+- Readers: HuggingFaceTB/SmolLM3-3B, Qwen/Qwen3-4B-Instruct-2507, google/gemma-4-E4B-it,
+  nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16
+- Anupama's evaluator: Qwen/Qwen2.5-3B-Instruct, Qwen/Qwen3-4B and the dense retriever
+  sentence-transformers/multi-qa-MiniLM-L6-cos-v1

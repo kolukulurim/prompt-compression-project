@@ -1,0 +1,1744 @@
+Console output of the 1,500-question run on 2026-12-01 (results/run_1500.log, not in the repo).
+It ran run_experiments.py for the 5 MiniLM sweep runs, then r6 (Qwen3-4B), r8 (hard negatives), r9 (Gemma 4),
+Anupama's evaluator (evaluate_qwen_hotpot.py, all stages) and r10 (Nemotron). The numbers it produced are in
+results/experiments.csv, results/runs/, results/qwen_hotpot_1500/ and experiments/<run>.ipynb.
+Cleaned up for reading: progress bars, repeated library warnings and local paths removed, nothing else changed.
+==============================================================================================================
+
+[2026-12-01 01:10:38] ---- 1,500-QUESTION RUN: fresh sweep, r6, r8, r9, Anupama's evaluator, r10 ----
+[2026-12-01 01:10:38] START py -3.12 -c import run_experiments; run_experiments.start_fresh()
+moved results\experiments.csv to results\experiments.backup_20261201_0110.csv
+moved models\minilm-hotpotqa-best to models\minilm-hotpotqa-best.backup_20261201_0110
+[2026-12-01 01:10:40] DONE  py -3.12 -c import run_experiments; run_experiments.start_fresh()
+[2026-12-01 01:10:40] START py -3.12 run_experiments.py r1_baseline r2_bs16 r3_bs64_lr4e-5 r4_len384 r7_bs64_lr3e-5_4ep
+[1/5] r1_baseline started at 01:10 | {'TRAIN_BATCH_SIZE': 32, 'LEARNING_RATE': 2e-05, 'EPOCHS': 4, 'MAX_LENGTH': 256}
+
+[1/5] r1_baseline done in 55.3 min | sweep so far 55.3 min
+[2/5] r2_bs16 started at 02:06 | {'TRAIN_BATCH_SIZE': 16, 'LEARNING_RATE': 2e-05, 'EPOCHS': 4, 'MAX_LENGTH': 256}
+
+[2/5] r2_bs16 done in 71.9 min | sweep so far 127.2 min
+[3/5] r3_bs64_lr4e-5 started at 03:17 | {'TRAIN_BATCH_SIZE': 64, 'LEARNING_RATE': 4e-05, 'EPOCHS': 4, 'MAX_LENGTH': 256}
+
+[3/5] r3_bs64_lr4e-5 done in 45.7 min | sweep so far 172.9 min
+[4/5] r4_len384 started at 04:03 | {'TRAIN_BATCH_SIZE': 32, 'LEARNING_RATE': 2e-05, 'EPOCHS': 4, 'MAX_LENGTH': 384}
+
+[4/5] r4_len384 done in 63.7 min | sweep so far 236.6 min
+[5/5] r7_bs64_lr3e-5_4ep started at 05:07 | {'TRAIN_BATCH_SIZE': 64, 'LEARNING_RATE': 3e-05, 'EPOCHS': 4, 'MAX_LENGTH': 256, 'WARMUP_FRAC': 0.15}
+
+[5/5] r7_bs64_lr3e-5_4ep done in 44.4 min | sweep so far 281.0 min
+All runs done in 281.0 min
+[2026-12-01 05:51:43] DONE  py -3.12 run_experiments.py r1_baseline r2_bs16 r3_bs64_lr4e-5 r4_len384 r7_bs64_lr3e-5_4ep
+[2026-12-01 05:51:43] START py -3.12 run_experiments.py r6_qwen3_4b
+[1/1] r6_qwen3_4b started at 05:51 | {'TRAIN_MINILM': False, 'LLM_NAME': 'Qwen/Qwen3-4B-Instruct-2507', 'GPU_MAX_GB': 14.0, 'GEN_MAX_BATCH_TOKENS': 4096}
+
+[1/1] r6_qwen3_4b done in 75.7 min | sweep so far 75.7 min
+All runs done in 75.7 min
+[2026-12-01 07:07:25] DONE  py -3.12 run_experiments.py r6_qwen3_4b
+[2026-12-01 07:07:25] START py -3.12 run_experiments.py r8_hard_negatives
+[1/1] r8_hard_negatives started at 07:07 | {'TRAIN_MINILM': False, 'MINILM_DIR': 'models/minilm-hard-negatives/best'}
+
+[1/1] r8_hard_negatives done in 7.3 min | sweep so far 7.3 min
+All runs done in 7.3 min
+[2026-12-01 07:14:42] DONE  py -3.12 run_experiments.py r8_hard_negatives
+[2026-12-01 07:14:42] START py -3.12 run_experiments.py r9_gemma4_e4b
+[1/1] r9_gemma4_e4b started at 07:14 | {'TRAIN_MINILM': False, 'LLM_NAME': 'google/gemma-4-E4B-it', 'GPU_MAX_GB': 14.0, 'GEN_MAX_BATCH_TOKENS': 4096}
+
+[1/1] r9_gemma4_e4b done in 72.6 min | sweep so far 72.6 min
+All runs done in 72.6 min
+[2026-12-01 08:27:21] DONE  py -3.12 run_experiments.py r9_gemma4_e4b
+[2026-12-01 08:27:21] START py -3.12 evaluate_qwen_hotpot.py prepare
+Prepared 100 dev and 1500 test questions. Audit in results\qwen_hotpot_1500\overlap_summary.json.
+[2026-12-01 08:27:38] DONE  py -3.12 evaluate_qwen_hotpot.py prepare
+[2026-12-01 08:27:38] START py -3.12 evaluate_qwen_hotpot.py rank --split pilot
+
+dense: 4/4 rankings
+
+cross: 4/4 rankings
+[2026-12-01 08:27:51] DONE  py -3.12 evaluate_qwen_hotpot.py rank --split pilot
+[2026-12-01 08:27:51] START py -3.12 evaluate_qwen_hotpot.py pilot --model qwen25
+
+pilot/qwen25: 25/32 new answers
+pilot/qwen25: 32/32 new answers
+{
+  "n": 32,
+  "em": 0.5625,
+  "f1": 0.7291666666666666,
+  "gold_recall": 0.859375,
+  "all_gold_rate": 0.8125,
+  "mean_prompt_tokens": 560.40625,
+  "abstentions": 6,
+  "output_cap_hits": 0,
+  "max_prompt_tokens": 2633,
+  "peak_allocated_gib": 7.042508125305176,
+  "peak_reserved_gib": 7.78125,
+  "cap_hit_conditions": []
+}
+[2026-12-01 08:28:12] DONE  py -3.12 evaluate_qwen_hotpot.py pilot --model qwen25
+[2026-12-01 08:28:12] START py -3.12 evaluate_qwen_hotpot.py pilot --model qwen3
+
+pilot/qwen3: 25/32 new answers
+pilot/qwen3: 32/32 new answers
+{
+  "n": 32,
+  "em": 0.5,
+  "f1": 0.5416666666666666,
+  "gold_recall": 0.859375,
+  "all_gold_rate": 0.8125,
+  "mean_prompt_tokens": 543.40625,
+  "abstentions": 6,
+  "output_cap_hits": 0,
+  "max_prompt_tokens": 2616,
+  "peak_allocated_gib": 10.015570640563965,
+  "peak_reserved_gib": 11.1328125,
+  "cap_hit_conditions": []
+}
+[2026-12-01 08:28:39] DONE  py -3.12 evaluate_qwen_hotpot.py pilot --model qwen3
+[2026-12-01 08:28:39] START py -3.12 evaluate_qwen_hotpot.py rank --split dev
+
+dense: 25/96 rankings
+dense: 50/96 rankings
+dense: 75/96 rankings
+dense: 96/96 rankings
+
+cross: 25/96 rankings
+cross: 50/96 rankings
+cross: 75/96 rankings
+cross: 96/96 rankings
+[2026-12-01 08:28:52] DONE  py -3.12 evaluate_qwen_hotpot.py rank --split dev
+[2026-12-01 08:28:52] START py -3.12 evaluate_qwen_hotpot.py dev --model qwen25
+
+dev/qwen25: 25/600 new answers
+dev/qwen25: 50/600 new answers
+dev/qwen25: 75/600 new answers
+dev/qwen25: 100/600 new answers
+dev/qwen25: 125/600 new answers
+dev/qwen25: 150/600 new answers
+dev/qwen25: 175/600 new answers
+dev/qwen25: 200/600 new answers
+dev/qwen25: 225/600 new answers
+dev/qwen25: 250/600 new answers
+dev/qwen25: 275/600 new answers
+dev/qwen25: 300/600 new answers
+dev/qwen25: 325/600 new answers
+dev/qwen25: 350/600 new answers
+dev/qwen25: 375/600 new answers
+dev/qwen25: 400/600 new answers
+dev/qwen25: 425/600 new answers
+dev/qwen25: 450/600 new answers
+dev/qwen25: 475/600 new answers
+dev/qwen25: 500/600 new answers
+dev/qwen25: 525/600 new answers
+dev/qwen25: 550/600 new answers
+dev/qwen25: 575/600 new answers
+dev/qwen25: 600/600 new answers
+[2026-12-01 08:30:32] DONE  py -3.12 evaluate_qwen_hotpot.py dev --model qwen25
+[2026-12-01 08:30:32] START py -3.12 evaluate_qwen_hotpot.py dev --model qwen3
+
+dev/qwen3: 25/600 new answers
+dev/qwen3: 50/600 new answers
+dev/qwen3: 75/600 new answers
+dev/qwen3: 100/600 new answers
+dev/qwen3: 125/600 new answers
+dev/qwen3: 150/600 new answers
+dev/qwen3: 175/600 new answers
+dev/qwen3: 200/600 new answers
+dev/qwen3: 225/600 new answers
+dev/qwen3: 250/600 new answers
+dev/qwen3: 275/600 new answers
+dev/qwen3: 300/600 new answers
+dev/qwen3: 325/600 new answers
+dev/qwen3: 350/600 new answers
+dev/qwen3: 375/600 new answers
+dev/qwen3: 400/600 new answers
+dev/qwen3: 425/600 new answers
+dev/qwen3: 450/600 new answers
+dev/qwen3: 475/600 new answers
+dev/qwen3: 500/600 new answers
+dev/qwen3: 525/600 new answers
+dev/qwen3: 550/600 new answers
+dev/qwen3: 575/600 new answers
+dev/qwen3: 600/600 new answers
+[2026-12-01 08:33:23] DONE  py -3.12 evaluate_qwen_hotpot.py dev --model qwen3
+[2026-12-01 08:33:23] START py -3.12 evaluate_qwen_hotpot.py freeze
+Frozen: direct at 64 generated tokens. Dev EM 54.750%; 2 cap hits.
+[2026-12-01 08:33:23] DONE  py -3.12 evaluate_qwen_hotpot.py freeze
+[2026-12-01 08:33:23] START py -3.12 evaluate_qwen_hotpot.py rank --split test
+
+dense: 25/1500 rankings
+dense: 50/1500 rankings
+dense: 75/1500 rankings
+dense: 100/1500 rankings
+dense: 125/1500 rankings
+dense: 150/1500 rankings
+dense: 175/1500 rankings
+dense: 200/1500 rankings
+dense: 225/1500 rankings
+dense: 250/1500 rankings
+dense: 275/1500 rankings
+dense: 300/1500 rankings
+dense: 325/1500 rankings
+dense: 350/1500 rankings
+dense: 375/1500 rankings
+dense: 400/1500 rankings
+dense: 425/1500 rankings
+dense: 450/1500 rankings
+dense: 475/1500 rankings
+dense: 500/1500 rankings
+dense: 525/1500 rankings
+dense: 550/1500 rankings
+dense: 575/1500 rankings
+dense: 600/1500 rankings
+dense: 625/1500 rankings
+dense: 650/1500 rankings
+dense: 675/1500 rankings
+dense: 700/1500 rankings
+dense: 725/1500 rankings
+dense: 750/1500 rankings
+dense: 775/1500 rankings
+dense: 800/1500 rankings
+dense: 825/1500 rankings
+dense: 850/1500 rankings
+dense: 875/1500 rankings
+dense: 900/1500 rankings
+dense: 925/1500 rankings
+dense: 950/1500 rankings
+dense: 975/1500 rankings
+dense: 1000/1500 rankings
+dense: 1025/1500 rankings
+dense: 1050/1500 rankings
+dense: 1075/1500 rankings
+dense: 1100/1500 rankings
+dense: 1125/1500 rankings
+dense: 1150/1500 rankings
+dense: 1175/1500 rankings
+dense: 1200/1500 rankings
+dense: 1225/1500 rankings
+dense: 1250/1500 rankings
+dense: 1275/1500 rankings
+dense: 1300/1500 rankings
+dense: 1325/1500 rankings
+dense: 1350/1500 rankings
+dense: 1375/1500 rankings
+dense: 1400/1500 rankings
+dense: 1425/1500 rankings
+dense: 1450/1500 rankings
+dense: 1475/1500 rankings
+dense: 1500/1500 rankings
+
+cross: 25/1500 rankings
+cross: 50/1500 rankings
+cross: 75/1500 rankings
+cross: 100/1500 rankings
+cross: 125/1500 rankings
+cross: 150/1500 rankings
+cross: 175/1500 rankings
+cross: 200/1500 rankings
+cross: 225/1500 rankings
+cross: 250/1500 rankings
+cross: 275/1500 rankings
+cross: 300/1500 rankings
+cross: 325/1500 rankings
+cross: 350/1500 rankings
+cross: 375/1500 rankings
+cross: 400/1500 rankings
+cross: 425/1500 rankings
+cross: 450/1500 rankings
+cross: 475/1500 rankings
+cross: 500/1500 rankings
+cross: 525/1500 rankings
+cross: 550/1500 rankings
+cross: 575/1500 rankings
+cross: 600/1500 rankings
+cross: 625/1500 rankings
+cross: 650/1500 rankings
+cross: 675/1500 rankings
+cross: 700/1500 rankings
+cross: 725/1500 rankings
+cross: 750/1500 rankings
+cross: 775/1500 rankings
+cross: 800/1500 rankings
+cross: 825/1500 rankings
+cross: 850/1500 rankings
+cross: 875/1500 rankings
+cross: 900/1500 rankings
+cross: 925/1500 rankings
+cross: 950/1500 rankings
+cross: 975/1500 rankings
+cross: 1000/1500 rankings
+cross: 1025/1500 rankings
+cross: 1050/1500 rankings
+cross: 1075/1500 rankings
+cross: 1100/1500 rankings
+cross: 1125/1500 rankings
+cross: 1150/1500 rankings
+cross: 1175/1500 rankings
+cross: 1200/1500 rankings
+cross: 1225/1500 rankings
+cross: 1250/1500 rankings
+cross: 1275/1500 rankings
+cross: 1300/1500 rankings
+cross: 1325/1500 rankings
+cross: 1350/1500 rankings
+cross: 1375/1500 rankings
+cross: 1400/1500 rankings
+cross: 1425/1500 rankings
+cross: 1450/1500 rankings
+cross: 1475/1500 rankings
+cross: 1500/1500 rankings
+[2026-12-01 08:34:24] DONE  py -3.12 evaluate_qwen_hotpot.py rank --split test
+[2026-12-01 08:34:25] START py -3.12 evaluate_qwen_hotpot.py test --model qwen25
+
+test/qwen25: 25/18000 new answers
+test/qwen25: 50/18000 new answers
+test/qwen25: 75/18000 new answers
+test/qwen25: 100/18000 new answers
+test/qwen25: 125/18000 new answers
+test/qwen25: 150/18000 new answers
+test/qwen25: 175/18000 new answers
+test/qwen25: 200/18000 new answers
+test/qwen25: 225/18000 new answers
+test/qwen25: 250/18000 new answers
+test/qwen25: 275/18000 new answers
+test/qwen25: 300/18000 new answers
+test/qwen25: 325/18000 new answers
+test/qwen25: 350/18000 new answers
+test/qwen25: 375/18000 new answers
+test/qwen25: 400/18000 new answers
+test/qwen25: 425/18000 new answers
+test/qwen25: 450/18000 new answers
+test/qwen25: 475/18000 new answers
+test/qwen25: 500/18000 new answers
+test/qwen25: 525/18000 new answers
+test/qwen25: 550/18000 new answers
+test/qwen25: 575/18000 new answers
+test/qwen25: 600/18000 new answers
+test/qwen25: 625/18000 new answers
+test/qwen25: 650/18000 new answers
+test/qwen25: 675/18000 new answers
+test/qwen25: 700/18000 new answers
+test/qwen25: 725/18000 new answers
+test/qwen25: 750/18000 new answers
+test/qwen25: 775/18000 new answers
+test/qwen25: 800/18000 new answers
+test/qwen25: 825/18000 new answers
+test/qwen25: 850/18000 new answers
+test/qwen25: 875/18000 new answers
+test/qwen25: 900/18000 new answers
+test/qwen25: 925/18000 new answers
+test/qwen25: 950/18000 new answers
+test/qwen25: 975/18000 new answers
+test/qwen25: 1000/18000 new answers
+test/qwen25: 1025/18000 new answers
+test/qwen25: 1050/18000 new answers
+test/qwen25: 1075/18000 new answers
+test/qwen25: 1100/18000 new answers
+test/qwen25: 1125/18000 new answers
+test/qwen25: 1150/18000 new answers
+test/qwen25: 1175/18000 new answers
+test/qwen25: 1200/18000 new answers
+test/qwen25: 1225/18000 new answers
+test/qwen25: 1250/18000 new answers
+test/qwen25: 1275/18000 new answers
+test/qwen25: 1300/18000 new answers
+test/qwen25: 1325/18000 new answers
+test/qwen25: 1350/18000 new answers
+test/qwen25: 1375/18000 new answers
+test/qwen25: 1400/18000 new answers
+test/qwen25: 1425/18000 new answers
+test/qwen25: 1450/18000 new answers
+test/qwen25: 1475/18000 new answers
+test/qwen25: 1500/18000 new answers
+test/qwen25: 1525/18000 new answers
+test/qwen25: 1550/18000 new answers
+test/qwen25: 1575/18000 new answers
+test/qwen25: 1600/18000 new answers
+test/qwen25: 1625/18000 new answers
+test/qwen25: 1650/18000 new answers
+test/qwen25: 1675/18000 new answers
+test/qwen25: 1700/18000 new answers
+test/qwen25: 1725/18000 new answers
+test/qwen25: 1750/18000 new answers
+test/qwen25: 1775/18000 new answers
+test/qwen25: 1800/18000 new answers
+test/qwen25: 1825/18000 new answers
+test/qwen25: 1850/18000 new answers
+test/qwen25: 1875/18000 new answers
+test/qwen25: 1900/18000 new answers
+test/qwen25: 1925/18000 new answers
+test/qwen25: 1950/18000 new answers
+test/qwen25: 1975/18000 new answers
+test/qwen25: 2000/18000 new answers
+test/qwen25: 2025/18000 new answers
+test/qwen25: 2050/18000 new answers
+test/qwen25: 2075/18000 new answers
+test/qwen25: 2100/18000 new answers
+test/qwen25: 2125/18000 new answers
+test/qwen25: 2150/18000 new answers
+test/qwen25: 2175/18000 new answers
+test/qwen25: 2200/18000 new answers
+test/qwen25: 2225/18000 new answers
+test/qwen25: 2250/18000 new answers
+test/qwen25: 2275/18000 new answers
+test/qwen25: 2300/18000 new answers
+test/qwen25: 2325/18000 new answers
+test/qwen25: 2350/18000 new answers
+test/qwen25: 2375/18000 new answers
+test/qwen25: 2400/18000 new answers
+test/qwen25: 2425/18000 new answers
+test/qwen25: 2450/18000 new answers
+test/qwen25: 2475/18000 new answers
+test/qwen25: 2500/18000 new answers
+test/qwen25: 2525/18000 new answers
+test/qwen25: 2550/18000 new answers
+test/qwen25: 2575/18000 new answers
+test/qwen25: 2600/18000 new answers
+test/qwen25: 2625/18000 new answers
+test/qwen25: 2650/18000 new answers
+test/qwen25: 2675/18000 new answers
+test/qwen25: 2700/18000 new answers
+test/qwen25: 2725/18000 new answers
+test/qwen25: 2750/18000 new answers
+test/qwen25: 2775/18000 new answers
+test/qwen25: 2800/18000 new answers
+test/qwen25: 2825/18000 new answers
+test/qwen25: 2850/18000 new answers
+test/qwen25: 2875/18000 new answers
+test/qwen25: 2900/18000 new answers
+test/qwen25: 2925/18000 new answers
+test/qwen25: 2950/18000 new answers
+test/qwen25: 2975/18000 new answers
+test/qwen25: 3000/18000 new answers
+test/qwen25: 3025/18000 new answers
+test/qwen25: 3050/18000 new answers
+test/qwen25: 3075/18000 new answers
+test/qwen25: 3100/18000 new answers
+test/qwen25: 3125/18000 new answers
+test/qwen25: 3150/18000 new answers
+test/qwen25: 3175/18000 new answers
+test/qwen25: 3200/18000 new answers
+test/qwen25: 3225/18000 new answers
+test/qwen25: 3250/18000 new answers
+test/qwen25: 3275/18000 new answers
+test/qwen25: 3300/18000 new answers
+test/qwen25: 3325/18000 new answers
+test/qwen25: 3350/18000 new answers
+test/qwen25: 3375/18000 new answers
+test/qwen25: 3400/18000 new answers
+test/qwen25: 3425/18000 new answers
+test/qwen25: 3450/18000 new answers
+test/qwen25: 3475/18000 new answers
+test/qwen25: 3500/18000 new answers
+test/qwen25: 3525/18000 new answers
+test/qwen25: 3550/18000 new answers
+test/qwen25: 3575/18000 new answers
+test/qwen25: 3600/18000 new answers
+test/qwen25: 3625/18000 new answers
+test/qwen25: 3650/18000 new answers
+test/qwen25: 3675/18000 new answers
+test/qwen25: 3700/18000 new answers
+test/qwen25: 3725/18000 new answers
+test/qwen25: 3750/18000 new answers
+test/qwen25: 3775/18000 new answers
+test/qwen25: 3800/18000 new answers
+test/qwen25: 3825/18000 new answers
+test/qwen25: 3850/18000 new answers
+test/qwen25: 3875/18000 new answers
+test/qwen25: 3900/18000 new answers
+test/qwen25: 3925/18000 new answers
+test/qwen25: 3950/18000 new answers
+test/qwen25: 3975/18000 new answers
+test/qwen25: 4000/18000 new answers
+test/qwen25: 4025/18000 new answers
+test/qwen25: 4050/18000 new answers
+test/qwen25: 4075/18000 new answers
+test/qwen25: 4100/18000 new answers
+test/qwen25: 4125/18000 new answers
+test/qwen25: 4150/18000 new answers
+test/qwen25: 4175/18000 new answers
+test/qwen25: 4200/18000 new answers
+test/qwen25: 4225/18000 new answers
+test/qwen25: 4250/18000 new answers
+test/qwen25: 4275/18000 new answers
+test/qwen25: 4300/18000 new answers
+test/qwen25: 4325/18000 new answers
+test/qwen25: 4350/18000 new answers
+test/qwen25: 4375/18000 new answers
+test/qwen25: 4400/18000 new answers
+test/qwen25: 4425/18000 new answers
+test/qwen25: 4450/18000 new answers
+test/qwen25: 4475/18000 new answers
+test/qwen25: 4500/18000 new answers
+test/qwen25: 4525/18000 new answers
+test/qwen25: 4550/18000 new answers
+test/qwen25: 4575/18000 new answers
+test/qwen25: 4600/18000 new answers
+test/qwen25: 4625/18000 new answers
+test/qwen25: 4650/18000 new answers
+test/qwen25: 4675/18000 new answers
+test/qwen25: 4700/18000 new answers
+test/qwen25: 4725/18000 new answers
+test/qwen25: 4750/18000 new answers
+test/qwen25: 4775/18000 new answers
+test/qwen25: 4800/18000 new answers
+test/qwen25: 4825/18000 new answers
+test/qwen25: 4850/18000 new answers
+test/qwen25: 4875/18000 new answers
+test/qwen25: 4900/18000 new answers
+test/qwen25: 4925/18000 new answers
+test/qwen25: 4950/18000 new answers
+test/qwen25: 4975/18000 new answers
+test/qwen25: 5000/18000 new answers
+test/qwen25: 5025/18000 new answers
+test/qwen25: 5050/18000 new answers
+test/qwen25: 5075/18000 new answers
+test/qwen25: 5100/18000 new answers
+test/qwen25: 5125/18000 new answers
+test/qwen25: 5150/18000 new answers
+test/qwen25: 5175/18000 new answers
+test/qwen25: 5200/18000 new answers
+test/qwen25: 5225/18000 new answers
+test/qwen25: 5250/18000 new answers
+test/qwen25: 5275/18000 new answers
+test/qwen25: 5300/18000 new answers
+test/qwen25: 5325/18000 new answers
+test/qwen25: 5350/18000 new answers
+test/qwen25: 5375/18000 new answers
+test/qwen25: 5400/18000 new answers
+test/qwen25: 5425/18000 new answers
+test/qwen25: 5450/18000 new answers
+test/qwen25: 5475/18000 new answers
+test/qwen25: 5500/18000 new answers
+test/qwen25: 5525/18000 new answers
+test/qwen25: 5550/18000 new answers
+test/qwen25: 5575/18000 new answers
+test/qwen25: 5600/18000 new answers
+test/qwen25: 5625/18000 new answers
+test/qwen25: 5650/18000 new answers
+test/qwen25: 5675/18000 new answers
+test/qwen25: 5700/18000 new answers
+test/qwen25: 5725/18000 new answers
+test/qwen25: 5750/18000 new answers
+test/qwen25: 5775/18000 new answers
+test/qwen25: 5800/18000 new answers
+test/qwen25: 5825/18000 new answers
+test/qwen25: 5850/18000 new answers
+test/qwen25: 5875/18000 new answers
+test/qwen25: 5900/18000 new answers
+test/qwen25: 5925/18000 new answers
+test/qwen25: 5950/18000 new answers
+test/qwen25: 5975/18000 new answers
+test/qwen25: 6000/18000 new answers
+test/qwen25: 6025/18000 new answers
+test/qwen25: 6050/18000 new answers
+test/qwen25: 6075/18000 new answers
+test/qwen25: 6100/18000 new answers
+test/qwen25: 6125/18000 new answers
+test/qwen25: 6150/18000 new answers
+test/qwen25: 6175/18000 new answers
+test/qwen25: 6200/18000 new answers
+test/qwen25: 6225/18000 new answers
+test/qwen25: 6250/18000 new answers
+test/qwen25: 6275/18000 new answers
+test/qwen25: 6300/18000 new answers
+test/qwen25: 6325/18000 new answers
+test/qwen25: 6350/18000 new answers
+test/qwen25: 6375/18000 new answers
+test/qwen25: 6400/18000 new answers
+test/qwen25: 6425/18000 new answers
+test/qwen25: 6450/18000 new answers
+test/qwen25: 6475/18000 new answers
+test/qwen25: 6500/18000 new answers
+test/qwen25: 6525/18000 new answers
+test/qwen25: 6550/18000 new answers
+test/qwen25: 6575/18000 new answers
+test/qwen25: 6600/18000 new answers
+test/qwen25: 6625/18000 new answers
+test/qwen25: 6650/18000 new answers
+test/qwen25: 6675/18000 new answers
+test/qwen25: 6700/18000 new answers
+test/qwen25: 6725/18000 new answers
+test/qwen25: 6750/18000 new answers
+test/qwen25: 6775/18000 new answers
+test/qwen25: 6800/18000 new answers
+test/qwen25: 6825/18000 new answers
+test/qwen25: 6850/18000 new answers
+test/qwen25: 6875/18000 new answers
+test/qwen25: 6900/18000 new answers
+test/qwen25: 6925/18000 new answers
+test/qwen25: 6950/18000 new answers
+test/qwen25: 6975/18000 new answers
+test/qwen25: 7000/18000 new answers
+test/qwen25: 7025/18000 new answers
+test/qwen25: 7050/18000 new answers
+test/qwen25: 7075/18000 new answers
+test/qwen25: 7100/18000 new answers
+test/qwen25: 7125/18000 new answers
+test/qwen25: 7150/18000 new answers
+test/qwen25: 7175/18000 new answers
+test/qwen25: 7200/18000 new answers
+test/qwen25: 7225/18000 new answers
+test/qwen25: 7250/18000 new answers
+test/qwen25: 7275/18000 new answers
+test/qwen25: 7300/18000 new answers
+test/qwen25: 7325/18000 new answers
+test/qwen25: 7350/18000 new answers
+test/qwen25: 7375/18000 new answers
+test/qwen25: 7400/18000 new answers
+test/qwen25: 7425/18000 new answers
+test/qwen25: 7450/18000 new answers
+test/qwen25: 7475/18000 new answers
+test/qwen25: 7500/18000 new answers
+test/qwen25: 7525/18000 new answers
+test/qwen25: 7550/18000 new answers
+test/qwen25: 7575/18000 new answers
+test/qwen25: 7600/18000 new answers
+test/qwen25: 7625/18000 new answers
+test/qwen25: 7650/18000 new answers
+test/qwen25: 7675/18000 new answers
+test/qwen25: 7700/18000 new answers
+test/qwen25: 7725/18000 new answers
+test/qwen25: 7750/18000 new answers
+test/qwen25: 7775/18000 new answers
+test/qwen25: 7800/18000 new answers
+test/qwen25: 7825/18000 new answers
+test/qwen25: 7850/18000 new answers
+test/qwen25: 7875/18000 new answers
+test/qwen25: 7900/18000 new answers
+test/qwen25: 7925/18000 new answers
+test/qwen25: 7950/18000 new answers
+test/qwen25: 7975/18000 new answers
+test/qwen25: 8000/18000 new answers
+test/qwen25: 8025/18000 new answers
+test/qwen25: 8050/18000 new answers
+test/qwen25: 8075/18000 new answers
+test/qwen25: 8100/18000 new answers
+test/qwen25: 8125/18000 new answers
+test/qwen25: 8150/18000 new answers
+test/qwen25: 8175/18000 new answers
+test/qwen25: 8200/18000 new answers
+test/qwen25: 8225/18000 new answers
+test/qwen25: 8250/18000 new answers
+test/qwen25: 8275/18000 new answers
+test/qwen25: 8300/18000 new answers
+test/qwen25: 8325/18000 new answers
+test/qwen25: 8350/18000 new answers
+test/qwen25: 8375/18000 new answers
+test/qwen25: 8400/18000 new answers
+test/qwen25: 8425/18000 new answers
+test/qwen25: 8450/18000 new answers
+test/qwen25: 8475/18000 new answers
+test/qwen25: 8500/18000 new answers
+test/qwen25: 8525/18000 new answers
+test/qwen25: 8550/18000 new answers
+test/qwen25: 8575/18000 new answers
+test/qwen25: 8600/18000 new answers
+test/qwen25: 8625/18000 new answers
+test/qwen25: 8650/18000 new answers
+test/qwen25: 8675/18000 new answers
+test/qwen25: 8700/18000 new answers
+test/qwen25: 8725/18000 new answers
+test/qwen25: 8750/18000 new answers
+test/qwen25: 8775/18000 new answers
+test/qwen25: 8800/18000 new answers
+test/qwen25: 8825/18000 new answers
+test/qwen25: 8850/18000 new answers
+test/qwen25: 8875/18000 new answers
+test/qwen25: 8900/18000 new answers
+test/qwen25: 8925/18000 new answers
+test/qwen25: 8950/18000 new answers
+test/qwen25: 8975/18000 new answers
+test/qwen25: 9000/18000 new answers
+test/qwen25: 9025/18000 new answers
+test/qwen25: 9050/18000 new answers
+test/qwen25: 9075/18000 new answers
+test/qwen25: 9100/18000 new answers
+test/qwen25: 9125/18000 new answers
+test/qwen25: 9150/18000 new answers
+test/qwen25: 9175/18000 new answers
+test/qwen25: 9200/18000 new answers
+test/qwen25: 9225/18000 new answers
+test/qwen25: 9250/18000 new answers
+test/qwen25: 9275/18000 new answers
+test/qwen25: 9300/18000 new answers
+test/qwen25: 9325/18000 new answers
+test/qwen25: 9350/18000 new answers
+test/qwen25: 9375/18000 new answers
+test/qwen25: 9400/18000 new answers
+test/qwen25: 9425/18000 new answers
+test/qwen25: 9450/18000 new answers
+test/qwen25: 9475/18000 new answers
+test/qwen25: 9500/18000 new answers
+test/qwen25: 9525/18000 new answers
+test/qwen25: 9550/18000 new answers
+test/qwen25: 9575/18000 new answers
+test/qwen25: 9600/18000 new answers
+test/qwen25: 9625/18000 new answers
+test/qwen25: 9650/18000 new answers
+test/qwen25: 9675/18000 new answers
+test/qwen25: 9700/18000 new answers
+test/qwen25: 9725/18000 new answers
+test/qwen25: 9750/18000 new answers
+test/qwen25: 9775/18000 new answers
+test/qwen25: 9800/18000 new answers
+test/qwen25: 9825/18000 new answers
+test/qwen25: 9850/18000 new answers
+test/qwen25: 9875/18000 new answers
+test/qwen25: 9900/18000 new answers
+test/qwen25: 9925/18000 new answers
+test/qwen25: 9950/18000 new answers
+test/qwen25: 9975/18000 new answers
+test/qwen25: 10000/18000 new answers
+test/qwen25: 10025/18000 new answers
+test/qwen25: 10050/18000 new answers
+test/qwen25: 10075/18000 new answers
+test/qwen25: 10100/18000 new answers
+test/qwen25: 10125/18000 new answers
+test/qwen25: 10150/18000 new answers
+test/qwen25: 10175/18000 new answers
+test/qwen25: 10200/18000 new answers
+test/qwen25: 10225/18000 new answers
+test/qwen25: 10250/18000 new answers
+test/qwen25: 10275/18000 new answers
+test/qwen25: 10300/18000 new answers
+test/qwen25: 10325/18000 new answers
+test/qwen25: 10350/18000 new answers
+test/qwen25: 10375/18000 new answers
+test/qwen25: 10400/18000 new answers
+test/qwen25: 10425/18000 new answers
+test/qwen25: 10450/18000 new answers
+test/qwen25: 10475/18000 new answers
+test/qwen25: 10500/18000 new answers
+test/qwen25: 10525/18000 new answers
+test/qwen25: 10550/18000 new answers
+test/qwen25: 10575/18000 new answers
+test/qwen25: 10600/18000 new answers
+test/qwen25: 10625/18000 new answers
+test/qwen25: 10650/18000 new answers
+test/qwen25: 10675/18000 new answers
+test/qwen25: 10700/18000 new answers
+test/qwen25: 10725/18000 new answers
+test/qwen25: 10750/18000 new answers
+test/qwen25: 10775/18000 new answers
+test/qwen25: 10800/18000 new answers
+test/qwen25: 10825/18000 new answers
+test/qwen25: 10850/18000 new answers
+test/qwen25: 10875/18000 new answers
+test/qwen25: 10900/18000 new answers
+test/qwen25: 10925/18000 new answers
+test/qwen25: 10950/18000 new answers
+test/qwen25: 10975/18000 new answers
+test/qwen25: 11000/18000 new answers
+test/qwen25: 11025/18000 new answers
+test/qwen25: 11050/18000 new answers
+test/qwen25: 11075/18000 new answers
+test/qwen25: 11100/18000 new answers
+test/qwen25: 11125/18000 new answers
+test/qwen25: 11150/18000 new answers
+test/qwen25: 11175/18000 new answers
+test/qwen25: 11200/18000 new answers
+test/qwen25: 11225/18000 new answers
+test/qwen25: 11250/18000 new answers
+test/qwen25: 11275/18000 new answers
+test/qwen25: 11300/18000 new answers
+test/qwen25: 11325/18000 new answers
+test/qwen25: 11350/18000 new answers
+test/qwen25: 11375/18000 new answers
+test/qwen25: 11400/18000 new answers
+test/qwen25: 11425/18000 new answers
+test/qwen25: 11450/18000 new answers
+test/qwen25: 11475/18000 new answers
+test/qwen25: 11500/18000 new answers
+test/qwen25: 11525/18000 new answers
+test/qwen25: 11550/18000 new answers
+test/qwen25: 11575/18000 new answers
+test/qwen25: 11600/18000 new answers
+test/qwen25: 11625/18000 new answers
+test/qwen25: 11650/18000 new answers
+test/qwen25: 11675/18000 new answers
+test/qwen25: 11700/18000 new answers
+test/qwen25: 11725/18000 new answers
+test/qwen25: 11750/18000 new answers
+test/qwen25: 11775/18000 new answers
+test/qwen25: 11800/18000 new answers
+test/qwen25: 11825/18000 new answers
+test/qwen25: 11850/18000 new answers
+test/qwen25: 11875/18000 new answers
+test/qwen25: 11900/18000 new answers
+test/qwen25: 11925/18000 new answers
+test/qwen25: 11950/18000 new answers
+test/qwen25: 11975/18000 new answers
+test/qwen25: 12000/18000 new answers
+test/qwen25: 12025/18000 new answers
+test/qwen25: 12050/18000 new answers
+test/qwen25: 12075/18000 new answers
+test/qwen25: 12100/18000 new answers
+test/qwen25: 12125/18000 new answers
+test/qwen25: 12150/18000 new answers
+test/qwen25: 12175/18000 new answers
+test/qwen25: 12200/18000 new answers
+test/qwen25: 12225/18000 new answers
+test/qwen25: 12250/18000 new answers
+test/qwen25: 12275/18000 new answers
+test/qwen25: 12300/18000 new answers
+test/qwen25: 12325/18000 new answers
+test/qwen25: 12350/18000 new answers
+test/qwen25: 12375/18000 new answers
+test/qwen25: 12400/18000 new answers
+test/qwen25: 12425/18000 new answers
+test/qwen25: 12450/18000 new answers
+test/qwen25: 12475/18000 new answers
+test/qwen25: 12500/18000 new answers
+test/qwen25: 12525/18000 new answers
+test/qwen25: 12550/18000 new answers
+test/qwen25: 12575/18000 new answers
+test/qwen25: 12600/18000 new answers
+test/qwen25: 12625/18000 new answers
+test/qwen25: 12650/18000 new answers
+test/qwen25: 12675/18000 new answers
+test/qwen25: 12700/18000 new answers
+test/qwen25: 12725/18000 new answers
+test/qwen25: 12750/18000 new answers
+test/qwen25: 12775/18000 new answers
+test/qwen25: 12800/18000 new answers
+test/qwen25: 12825/18000 new answers
+test/qwen25: 12850/18000 new answers
+test/qwen25: 12875/18000 new answers
+test/qwen25: 12900/18000 new answers
+test/qwen25: 12925/18000 new answers
+test/qwen25: 12950/18000 new answers
+test/qwen25: 12975/18000 new answers
+test/qwen25: 13000/18000 new answers
+test/qwen25: 13025/18000 new answers
+test/qwen25: 13050/18000 new answers
+test/qwen25: 13075/18000 new answers
+test/qwen25: 13100/18000 new answers
+test/qwen25: 13125/18000 new answers
+test/qwen25: 13150/18000 new answers
+test/qwen25: 13175/18000 new answers
+test/qwen25: 13200/18000 new answers
+test/qwen25: 13225/18000 new answers
+test/qwen25: 13250/18000 new answers
+test/qwen25: 13275/18000 new answers
+test/qwen25: 13300/18000 new answers
+test/qwen25: 13325/18000 new answers
+test/qwen25: 13350/18000 new answers
+test/qwen25: 13375/18000 new answers
+test/qwen25: 13400/18000 new answers
+test/qwen25: 13425/18000 new answers
+test/qwen25: 13450/18000 new answers
+test/qwen25: 13475/18000 new answers
+test/qwen25: 13500/18000 new answers
+test/qwen25: 13525/18000 new answers
+test/qwen25: 13550/18000 new answers
+test/qwen25: 13575/18000 new answers
+test/qwen25: 13600/18000 new answers
+test/qwen25: 13625/18000 new answers
+test/qwen25: 13650/18000 new answers
+test/qwen25: 13675/18000 new answers
+test/qwen25: 13700/18000 new answers
+test/qwen25: 13725/18000 new answers
+test/qwen25: 13750/18000 new answers
+test/qwen25: 13775/18000 new answers
+test/qwen25: 13800/18000 new answers
+test/qwen25: 13825/18000 new answers
+test/qwen25: 13850/18000 new answers
+test/qwen25: 13875/18000 new answers
+test/qwen25: 13900/18000 new answers
+test/qwen25: 13925/18000 new answers
+test/qwen25: 13950/18000 new answers
+test/qwen25: 13975/18000 new answers
+test/qwen25: 14000/18000 new answers
+test/qwen25: 14025/18000 new answers
+test/qwen25: 14050/18000 new answers
+test/qwen25: 14075/18000 new answers
+test/qwen25: 14100/18000 new answers
+test/qwen25: 14125/18000 new answers
+test/qwen25: 14150/18000 new answers
+test/qwen25: 14175/18000 new answers
+test/qwen25: 14200/18000 new answers
+test/qwen25: 14225/18000 new answers
+test/qwen25: 14250/18000 new answers
+test/qwen25: 14275/18000 new answers
+test/qwen25: 14300/18000 new answers
+test/qwen25: 14325/18000 new answers
+test/qwen25: 14350/18000 new answers
+test/qwen25: 14375/18000 new answers
+test/qwen25: 14400/18000 new answers
+test/qwen25: 14425/18000 new answers
+test/qwen25: 14450/18000 new answers
+test/qwen25: 14475/18000 new answers
+test/qwen25: 14500/18000 new answers
+test/qwen25: 14525/18000 new answers
+test/qwen25: 14550/18000 new answers
+test/qwen25: 14575/18000 new answers
+test/qwen25: 14600/18000 new answers
+test/qwen25: 14625/18000 new answers
+test/qwen25: 14650/18000 new answers
+test/qwen25: 14675/18000 new answers
+test/qwen25: 14700/18000 new answers
+test/qwen25: 14725/18000 new answers
+test/qwen25: 14750/18000 new answers
+test/qwen25: 14775/18000 new answers
+test/qwen25: 14800/18000 new answers
+test/qwen25: 14825/18000 new answers
+test/qwen25: 14850/18000 new answers
+test/qwen25: 14875/18000 new answers
+test/qwen25: 14900/18000 new answers
+test/qwen25: 14925/18000 new answers
+test/qwen25: 14950/18000 new answers
+test/qwen25: 14975/18000 new answers
+test/qwen25: 15000/18000 new answers
+test/qwen25: 15025/18000 new answers
+test/qwen25: 15050/18000 new answers
+test/qwen25: 15075/18000 new answers
+test/qwen25: 15100/18000 new answers
+test/qwen25: 15125/18000 new answers
+test/qwen25: 15150/18000 new answers
+test/qwen25: 15175/18000 new answers
+test/qwen25: 15200/18000 new answers
+test/qwen25: 15225/18000 new answers
+test/qwen25: 15250/18000 new answers
+test/qwen25: 15275/18000 new answers
+test/qwen25: 15300/18000 new answers
+test/qwen25: 15325/18000 new answers
+test/qwen25: 15350/18000 new answers
+test/qwen25: 15375/18000 new answers
+test/qwen25: 15400/18000 new answers
+test/qwen25: 15425/18000 new answers
+test/qwen25: 15450/18000 new answers
+test/qwen25: 15475/18000 new answers
+test/qwen25: 15500/18000 new answers
+test/qwen25: 15525/18000 new answers
+test/qwen25: 15550/18000 new answers
+test/qwen25: 15575/18000 new answers
+test/qwen25: 15600/18000 new answers
+test/qwen25: 15625/18000 new answers
+test/qwen25: 15650/18000 new answers
+test/qwen25: 15675/18000 new answers
+test/qwen25: 15700/18000 new answers
+test/qwen25: 15725/18000 new answers
+test/qwen25: 15750/18000 new answers
+test/qwen25: 15775/18000 new answers
+test/qwen25: 15800/18000 new answers
+test/qwen25: 15825/18000 new answers
+test/qwen25: 15850/18000 new answers
+test/qwen25: 15875/18000 new answers
+test/qwen25: 15900/18000 new answers
+test/qwen25: 15925/18000 new answers
+test/qwen25: 15950/18000 new answers
+test/qwen25: 15975/18000 new answers
+test/qwen25: 16000/18000 new answers
+test/qwen25: 16025/18000 new answers
+test/qwen25: 16050/18000 new answers
+test/qwen25: 16075/18000 new answers
+test/qwen25: 16100/18000 new answers
+test/qwen25: 16125/18000 new answers
+test/qwen25: 16150/18000 new answers
+test/qwen25: 16175/18000 new answers
+test/qwen25: 16200/18000 new answers
+test/qwen25: 16225/18000 new answers
+test/qwen25: 16250/18000 new answers
+test/qwen25: 16275/18000 new answers
+test/qwen25: 16300/18000 new answers
+test/qwen25: 16325/18000 new answers
+test/qwen25: 16350/18000 new answers
+test/qwen25: 16375/18000 new answers
+test/qwen25: 16400/18000 new answers
+test/qwen25: 16425/18000 new answers
+test/qwen25: 16450/18000 new answers
+test/qwen25: 16475/18000 new answers
+test/qwen25: 16500/18000 new answers
+test/qwen25: 16525/18000 new answers
+test/qwen25: 16550/18000 new answers
+test/qwen25: 16575/18000 new answers
+test/qwen25: 16600/18000 new answers
+test/qwen25: 16625/18000 new answers
+test/qwen25: 16650/18000 new answers
+test/qwen25: 16675/18000 new answers
+test/qwen25: 16700/18000 new answers
+test/qwen25: 16725/18000 new answers
+test/qwen25: 16750/18000 new answers
+test/qwen25: 16775/18000 new answers
+test/qwen25: 16800/18000 new answers
+test/qwen25: 16825/18000 new answers
+test/qwen25: 16850/18000 new answers
+test/qwen25: 16875/18000 new answers
+test/qwen25: 16900/18000 new answers
+test/qwen25: 16925/18000 new answers
+test/qwen25: 16950/18000 new answers
+test/qwen25: 16975/18000 new answers
+test/qwen25: 17000/18000 new answers
+test/qwen25: 17025/18000 new answers
+test/qwen25: 17050/18000 new answers
+test/qwen25: 17075/18000 new answers
+test/qwen25: 17100/18000 new answers
+test/qwen25: 17125/18000 new answers
+test/qwen25: 17150/18000 new answers
+test/qwen25: 17175/18000 new answers
+test/qwen25: 17200/18000 new answers
+test/qwen25: 17225/18000 new answers
+test/qwen25: 17250/18000 new answers
+test/qwen25: 17275/18000 new answers
+test/qwen25: 17300/18000 new answers
+test/qwen25: 17325/18000 new answers
+test/qwen25: 17350/18000 new answers
+test/qwen25: 17375/18000 new answers
+test/qwen25: 17400/18000 new answers
+test/qwen25: 17425/18000 new answers
+test/qwen25: 17450/18000 new answers
+test/qwen25: 17475/18000 new answers
+test/qwen25: 17500/18000 new answers
+test/qwen25: 17525/18000 new answers
+test/qwen25: 17550/18000 new answers
+test/qwen25: 17575/18000 new answers
+test/qwen25: 17600/18000 new answers
+test/qwen25: 17625/18000 new answers
+test/qwen25: 17650/18000 new answers
+test/qwen25: 17675/18000 new answers
+test/qwen25: 17700/18000 new answers
+test/qwen25: 17725/18000 new answers
+test/qwen25: 17750/18000 new answers
+test/qwen25: 17775/18000 new answers
+test/qwen25: 17800/18000 new answers
+test/qwen25: 17825/18000 new answers
+test/qwen25: 17850/18000 new answers
+test/qwen25: 17875/18000 new answers
+test/qwen25: 17900/18000 new answers
+test/qwen25: 17925/18000 new answers
+test/qwen25: 17950/18000 new answers
+test/qwen25: 17975/18000 new answers
+test/qwen25: 18000/18000 new answers
+[2026-12-01 09:30:47] DONE  py -3.12 evaluate_qwen_hotpot.py test --model qwen25
+[2026-12-01 09:30:47] START py -3.12 evaluate_qwen_hotpot.py test --model qwen3
+
+test/qwen3: 25/18000 new answers
+test/qwen3: 50/18000 new answers
+test/qwen3: 75/18000 new answers
+test/qwen3: 100/18000 new answers
+test/qwen3: 125/18000 new answers
+test/qwen3: 150/18000 new answers
+test/qwen3: 175/18000 new answers
+test/qwen3: 200/18000 new answers
+test/qwen3: 225/18000 new answers
+test/qwen3: 250/18000 new answers
+test/qwen3: 275/18000 new answers
+test/qwen3: 300/18000 new answers
+test/qwen3: 325/18000 new answers
+test/qwen3: 350/18000 new answers
+test/qwen3: 375/18000 new answers
+test/qwen3: 400/18000 new answers
+test/qwen3: 425/18000 new answers
+test/qwen3: 450/18000 new answers
+test/qwen3: 475/18000 new answers
+test/qwen3: 500/18000 new answers
+test/qwen3: 525/18000 new answers
+test/qwen3: 550/18000 new answers
+test/qwen3: 575/18000 new answers
+test/qwen3: 600/18000 new answers
+test/qwen3: 625/18000 new answers
+test/qwen3: 650/18000 new answers
+test/qwen3: 675/18000 new answers
+test/qwen3: 700/18000 new answers
+test/qwen3: 725/18000 new answers
+test/qwen3: 750/18000 new answers
+test/qwen3: 775/18000 new answers
+test/qwen3: 800/18000 new answers
+test/qwen3: 825/18000 new answers
+test/qwen3: 850/18000 new answers
+test/qwen3: 875/18000 new answers
+test/qwen3: 900/18000 new answers
+test/qwen3: 925/18000 new answers
+test/qwen3: 950/18000 new answers
+test/qwen3: 975/18000 new answers
+test/qwen3: 1000/18000 new answers
+test/qwen3: 1025/18000 new answers
+test/qwen3: 1050/18000 new answers
+test/qwen3: 1075/18000 new answers
+test/qwen3: 1100/18000 new answers
+test/qwen3: 1125/18000 new answers
+test/qwen3: 1150/18000 new answers
+test/qwen3: 1175/18000 new answers
+test/qwen3: 1200/18000 new answers
+test/qwen3: 1225/18000 new answers
+test/qwen3: 1250/18000 new answers
+test/qwen3: 1275/18000 new answers
+test/qwen3: 1300/18000 new answers
+test/qwen3: 1325/18000 new answers
+test/qwen3: 1350/18000 new answers
+test/qwen3: 1375/18000 new answers
+test/qwen3: 1400/18000 new answers
+test/qwen3: 1425/18000 new answers
+test/qwen3: 1450/18000 new answers
+test/qwen3: 1475/18000 new answers
+test/qwen3: 1500/18000 new answers
+test/qwen3: 1525/18000 new answers
+test/qwen3: 1550/18000 new answers
+test/qwen3: 1575/18000 new answers
+test/qwen3: 1600/18000 new answers
+test/qwen3: 1625/18000 new answers
+test/qwen3: 1650/18000 new answers
+test/qwen3: 1675/18000 new answers
+test/qwen3: 1700/18000 new answers
+test/qwen3: 1725/18000 new answers
+test/qwen3: 1750/18000 new answers
+test/qwen3: 1775/18000 new answers
+test/qwen3: 1800/18000 new answers
+test/qwen3: 1825/18000 new answers
+test/qwen3: 1850/18000 new answers
+test/qwen3: 1875/18000 new answers
+test/qwen3: 1900/18000 new answers
+test/qwen3: 1925/18000 new answers
+test/qwen3: 1950/18000 new answers
+test/qwen3: 1975/18000 new answers
+test/qwen3: 2000/18000 new answers
+test/qwen3: 2025/18000 new answers
+test/qwen3: 2050/18000 new answers
+test/qwen3: 2075/18000 new answers
+test/qwen3: 2100/18000 new answers
+test/qwen3: 2125/18000 new answers
+test/qwen3: 2150/18000 new answers
+test/qwen3: 2175/18000 new answers
+test/qwen3: 2200/18000 new answers
+test/qwen3: 2225/18000 new answers
+test/qwen3: 2250/18000 new answers
+test/qwen3: 2275/18000 new answers
+test/qwen3: 2300/18000 new answers
+test/qwen3: 2325/18000 new answers
+test/qwen3: 2350/18000 new answers
+test/qwen3: 2375/18000 new answers
+test/qwen3: 2400/18000 new answers
+test/qwen3: 2425/18000 new answers
+test/qwen3: 2450/18000 new answers
+test/qwen3: 2475/18000 new answers
+test/qwen3: 2500/18000 new answers
+test/qwen3: 2525/18000 new answers
+test/qwen3: 2550/18000 new answers
+test/qwen3: 2575/18000 new answers
+test/qwen3: 2600/18000 new answers
+test/qwen3: 2625/18000 new answers
+test/qwen3: 2650/18000 new answers
+test/qwen3: 2675/18000 new answers
+test/qwen3: 2700/18000 new answers
+test/qwen3: 2725/18000 new answers
+test/qwen3: 2750/18000 new answers
+test/qwen3: 2775/18000 new answers
+test/qwen3: 2800/18000 new answers
+test/qwen3: 2825/18000 new answers
+test/qwen3: 2850/18000 new answers
+test/qwen3: 2875/18000 new answers
+test/qwen3: 2900/18000 new answers
+test/qwen3: 2925/18000 new answers
+test/qwen3: 2950/18000 new answers
+test/qwen3: 2975/18000 new answers
+test/qwen3: 3000/18000 new answers
+test/qwen3: 3025/18000 new answers
+test/qwen3: 3050/18000 new answers
+test/qwen3: 3075/18000 new answers
+test/qwen3: 3100/18000 new answers
+test/qwen3: 3125/18000 new answers
+test/qwen3: 3150/18000 new answers
+test/qwen3: 3175/18000 new answers
+test/qwen3: 3200/18000 new answers
+test/qwen3: 3225/18000 new answers
+test/qwen3: 3250/18000 new answers
+test/qwen3: 3275/18000 new answers
+test/qwen3: 3300/18000 new answers
+test/qwen3: 3325/18000 new answers
+test/qwen3: 3350/18000 new answers
+test/qwen3: 3375/18000 new answers
+test/qwen3: 3400/18000 new answers
+test/qwen3: 3425/18000 new answers
+test/qwen3: 3450/18000 new answers
+test/qwen3: 3475/18000 new answers
+test/qwen3: 3500/18000 new answers
+test/qwen3: 3525/18000 new answers
+test/qwen3: 3550/18000 new answers
+test/qwen3: 3575/18000 new answers
+test/qwen3: 3600/18000 new answers
+test/qwen3: 3625/18000 new answers
+test/qwen3: 3650/18000 new answers
+test/qwen3: 3675/18000 new answers
+test/qwen3: 3700/18000 new answers
+test/qwen3: 3725/18000 new answers
+test/qwen3: 3750/18000 new answers
+test/qwen3: 3775/18000 new answers
+test/qwen3: 3800/18000 new answers
+test/qwen3: 3825/18000 new answers
+test/qwen3: 3850/18000 new answers
+test/qwen3: 3875/18000 new answers
+test/qwen3: 3900/18000 new answers
+test/qwen3: 3925/18000 new answers
+test/qwen3: 3950/18000 new answers
+test/qwen3: 3975/18000 new answers
+test/qwen3: 4000/18000 new answers
+test/qwen3: 4025/18000 new answers
+test/qwen3: 4050/18000 new answers
+test/qwen3: 4075/18000 new answers
+test/qwen3: 4100/18000 new answers
+test/qwen3: 4125/18000 new answers
+test/qwen3: 4150/18000 new answers
+test/qwen3: 4175/18000 new answers
+test/qwen3: 4200/18000 new answers
+test/qwen3: 4225/18000 new answers
+test/qwen3: 4250/18000 new answers
+test/qwen3: 4275/18000 new answers
+test/qwen3: 4300/18000 new answers
+test/qwen3: 4325/18000 new answers
+test/qwen3: 4350/18000 new answers
+test/qwen3: 4375/18000 new answers
+test/qwen3: 4400/18000 new answers
+test/qwen3: 4425/18000 new answers
+test/qwen3: 4450/18000 new answers
+test/qwen3: 4475/18000 new answers
+test/qwen3: 4500/18000 new answers
+test/qwen3: 4525/18000 new answers
+test/qwen3: 4550/18000 new answers
+test/qwen3: 4575/18000 new answers
+test/qwen3: 4600/18000 new answers
+test/qwen3: 4625/18000 new answers
+test/qwen3: 4650/18000 new answers
+test/qwen3: 4675/18000 new answers
+test/qwen3: 4700/18000 new answers
+test/qwen3: 4725/18000 new answers
+test/qwen3: 4750/18000 new answers
+test/qwen3: 4775/18000 new answers
+test/qwen3: 4800/18000 new answers
+test/qwen3: 4825/18000 new answers
+test/qwen3: 4850/18000 new answers
+test/qwen3: 4875/18000 new answers
+test/qwen3: 4900/18000 new answers
+test/qwen3: 4925/18000 new answers
+test/qwen3: 4950/18000 new answers
+test/qwen3: 4975/18000 new answers
+test/qwen3: 5000/18000 new answers
+test/qwen3: 5025/18000 new answers
+test/qwen3: 5050/18000 new answers
+test/qwen3: 5075/18000 new answers
+test/qwen3: 5100/18000 new answers
+test/qwen3: 5125/18000 new answers
+test/qwen3: 5150/18000 new answers
+test/qwen3: 5175/18000 new answers
+test/qwen3: 5200/18000 new answers
+test/qwen3: 5225/18000 new answers
+test/qwen3: 5250/18000 new answers
+test/qwen3: 5275/18000 new answers
+test/qwen3: 5300/18000 new answers
+test/qwen3: 5325/18000 new answers
+test/qwen3: 5350/18000 new answers
+test/qwen3: 5375/18000 new answers
+test/qwen3: 5400/18000 new answers
+test/qwen3: 5425/18000 new answers
+test/qwen3: 5450/18000 new answers
+test/qwen3: 5475/18000 new answers
+test/qwen3: 5500/18000 new answers
+test/qwen3: 5525/18000 new answers
+test/qwen3: 5550/18000 new answers
+test/qwen3: 5575/18000 new answers
+test/qwen3: 5600/18000 new answers
+test/qwen3: 5625/18000 new answers
+test/qwen3: 5650/18000 new answers
+test/qwen3: 5675/18000 new answers
+test/qwen3: 5700/18000 new answers
+test/qwen3: 5725/18000 new answers
+test/qwen3: 5750/18000 new answers
+test/qwen3: 5775/18000 new answers
+test/qwen3: 5800/18000 new answers
+test/qwen3: 5825/18000 new answers
+test/qwen3: 5850/18000 new answers
+test/qwen3: 5875/18000 new answers
+test/qwen3: 5900/18000 new answers
+test/qwen3: 5925/18000 new answers
+test/qwen3: 5950/18000 new answers
+test/qwen3: 5975/18000 new answers
+test/qwen3: 6000/18000 new answers
+test/qwen3: 6025/18000 new answers
+test/qwen3: 6050/18000 new answers
+test/qwen3: 6075/18000 new answers
+test/qwen3: 6100/18000 new answers
+test/qwen3: 6125/18000 new answers
+test/qwen3: 6150/18000 new answers
+test/qwen3: 6175/18000 new answers
+test/qwen3: 6200/18000 new answers
+test/qwen3: 6225/18000 new answers
+test/qwen3: 6250/18000 new answers
+test/qwen3: 6275/18000 new answers
+test/qwen3: 6300/18000 new answers
+test/qwen3: 6325/18000 new answers
+test/qwen3: 6350/18000 new answers
+test/qwen3: 6375/18000 new answers
+test/qwen3: 6400/18000 new answers
+test/qwen3: 6425/18000 new answers
+test/qwen3: 6450/18000 new answers
+test/qwen3: 6475/18000 new answers
+test/qwen3: 6500/18000 new answers
+test/qwen3: 6525/18000 new answers
+test/qwen3: 6550/18000 new answers
+test/qwen3: 6575/18000 new answers
+test/qwen3: 6600/18000 new answers
+test/qwen3: 6625/18000 new answers
+test/qwen3: 6650/18000 new answers
+test/qwen3: 6675/18000 new answers
+test/qwen3: 6700/18000 new answers
+test/qwen3: 6725/18000 new answers
+test/qwen3: 6750/18000 new answers
+test/qwen3: 6775/18000 new answers
+test/qwen3: 6800/18000 new answers
+test/qwen3: 6825/18000 new answers
+test/qwen3: 6850/18000 new answers
+test/qwen3: 6875/18000 new answers
+test/qwen3: 6900/18000 new answers
+test/qwen3: 6925/18000 new answers
+test/qwen3: 6950/18000 new answers
+test/qwen3: 6975/18000 new answers
+test/qwen3: 7000/18000 new answers
+test/qwen3: 7025/18000 new answers
+test/qwen3: 7050/18000 new answers
+test/qwen3: 7075/18000 new answers
+test/qwen3: 7100/18000 new answers
+test/qwen3: 7125/18000 new answers
+test/qwen3: 7150/18000 new answers
+test/qwen3: 7175/18000 new answers
+test/qwen3: 7200/18000 new answers
+test/qwen3: 7225/18000 new answers
+test/qwen3: 7250/18000 new answers
+test/qwen3: 7275/18000 new answers
+test/qwen3: 7300/18000 new answers
+test/qwen3: 7325/18000 new answers
+test/qwen3: 7350/18000 new answers
+test/qwen3: 7375/18000 new answers
+test/qwen3: 7400/18000 new answers
+test/qwen3: 7425/18000 new answers
+test/qwen3: 7450/18000 new answers
+test/qwen3: 7475/18000 new answers
+test/qwen3: 7500/18000 new answers
+test/qwen3: 7525/18000 new answers
+test/qwen3: 7550/18000 new answers
+test/qwen3: 7575/18000 new answers
+test/qwen3: 7600/18000 new answers
+test/qwen3: 7625/18000 new answers
+test/qwen3: 7650/18000 new answers
+test/qwen3: 7675/18000 new answers
+test/qwen3: 7700/18000 new answers
+test/qwen3: 7725/18000 new answers
+test/qwen3: 7750/18000 new answers
+test/qwen3: 7775/18000 new answers
+test/qwen3: 7800/18000 new answers
+test/qwen3: 7825/18000 new answers
+test/qwen3: 7850/18000 new answers
+test/qwen3: 7875/18000 new answers
+test/qwen3: 7900/18000 new answers
+test/qwen3: 7925/18000 new answers
+test/qwen3: 7950/18000 new answers
+test/qwen3: 7975/18000 new answers
+test/qwen3: 8000/18000 new answers
+test/qwen3: 8025/18000 new answers
+test/qwen3: 8050/18000 new answers
+test/qwen3: 8075/18000 new answers
+test/qwen3: 8100/18000 new answers
+test/qwen3: 8125/18000 new answers
+test/qwen3: 8150/18000 new answers
+test/qwen3: 8175/18000 new answers
+test/qwen3: 8200/18000 new answers
+test/qwen3: 8225/18000 new answers
+test/qwen3: 8250/18000 new answers
+test/qwen3: 8275/18000 new answers
+test/qwen3: 8300/18000 new answers
+test/qwen3: 8325/18000 new answers
+test/qwen3: 8350/18000 new answers
+test/qwen3: 8375/18000 new answers
+test/qwen3: 8400/18000 new answers
+test/qwen3: 8425/18000 new answers
+test/qwen3: 8450/18000 new answers
+test/qwen3: 8475/18000 new answers
+test/qwen3: 8500/18000 new answers
+test/qwen3: 8525/18000 new answers
+test/qwen3: 8550/18000 new answers
+test/qwen3: 8575/18000 new answers
+test/qwen3: 8600/18000 new answers
+test/qwen3: 8625/18000 new answers
+test/qwen3: 8650/18000 new answers
+test/qwen3: 8675/18000 new answers
+test/qwen3: 8700/18000 new answers
+test/qwen3: 8725/18000 new answers
+test/qwen3: 8750/18000 new answers
+test/qwen3: 8775/18000 new answers
+test/qwen3: 8800/18000 new answers
+test/qwen3: 8825/18000 new answers
+test/qwen3: 8850/18000 new answers
+test/qwen3: 8875/18000 new answers
+test/qwen3: 8900/18000 new answers
+test/qwen3: 8925/18000 new answers
+test/qwen3: 8950/18000 new answers
+test/qwen3: 8975/18000 new answers
+test/qwen3: 9000/18000 new answers
+test/qwen3: 9025/18000 new answers
+test/qwen3: 9050/18000 new answers
+test/qwen3: 9075/18000 new answers
+test/qwen3: 9100/18000 new answers
+test/qwen3: 9125/18000 new answers
+test/qwen3: 9150/18000 new answers
+test/qwen3: 9175/18000 new answers
+test/qwen3: 9200/18000 new answers
+test/qwen3: 9225/18000 new answers
+test/qwen3: 9250/18000 new answers
+test/qwen3: 9275/18000 new answers
+test/qwen3: 9300/18000 new answers
+test/qwen3: 9325/18000 new answers
+test/qwen3: 9350/18000 new answers
+test/qwen3: 9375/18000 new answers
+test/qwen3: 9400/18000 new answers
+test/qwen3: 9425/18000 new answers
+test/qwen3: 9450/18000 new answers
+test/qwen3: 9475/18000 new answers
+test/qwen3: 9500/18000 new answers
+test/qwen3: 9525/18000 new answers
+test/qwen3: 9550/18000 new answers
+test/qwen3: 9575/18000 new answers
+test/qwen3: 9600/18000 new answers
+test/qwen3: 9625/18000 new answers
+test/qwen3: 9650/18000 new answers
+test/qwen3: 9675/18000 new answers
+test/qwen3: 9700/18000 new answers
+test/qwen3: 9725/18000 new answers
+test/qwen3: 9750/18000 new answers
+test/qwen3: 9775/18000 new answers
+test/qwen3: 9800/18000 new answers
+test/qwen3: 9825/18000 new answers
+test/qwen3: 9850/18000 new answers
+test/qwen3: 9875/18000 new answers
+test/qwen3: 9900/18000 new answers
+test/qwen3: 9925/18000 new answers
+test/qwen3: 9950/18000 new answers
+test/qwen3: 9975/18000 new answers
+test/qwen3: 10000/18000 new answers
+test/qwen3: 10025/18000 new answers
+test/qwen3: 10050/18000 new answers
+test/qwen3: 10075/18000 new answers
+test/qwen3: 10100/18000 new answers
+test/qwen3: 10125/18000 new answers
+test/qwen3: 10150/18000 new answers
+test/qwen3: 10175/18000 new answers
+test/qwen3: 10200/18000 new answers
+test/qwen3: 10225/18000 new answers
+test/qwen3: 10250/18000 new answers
+test/qwen3: 10275/18000 new answers
+test/qwen3: 10300/18000 new answers
+test/qwen3: 10325/18000 new answers
+test/qwen3: 10350/18000 new answers
+test/qwen3: 10375/18000 new answers
+test/qwen3: 10400/18000 new answers
+test/qwen3: 10425/18000 new answers
+test/qwen3: 10450/18000 new answers
+test/qwen3: 10475/18000 new answers
+test/qwen3: 10500/18000 new answers
+test/qwen3: 10525/18000 new answers
+test/qwen3: 10550/18000 new answers
+test/qwen3: 10575/18000 new answers
+test/qwen3: 10600/18000 new answers
+test/qwen3: 10625/18000 new answers
+test/qwen3: 10650/18000 new answers
+test/qwen3: 10675/18000 new answers
+test/qwen3: 10700/18000 new answers
+test/qwen3: 10725/18000 new answers
+test/qwen3: 10750/18000 new answers
+test/qwen3: 10775/18000 new answers
+test/qwen3: 10800/18000 new answers
+test/qwen3: 10825/18000 new answers
+test/qwen3: 10850/18000 new answers
+test/qwen3: 10875/18000 new answers
+test/qwen3: 10900/18000 new answers
+test/qwen3: 10925/18000 new answers
+test/qwen3: 10950/18000 new answers
+test/qwen3: 10975/18000 new answers
+test/qwen3: 11000/18000 new answers
+test/qwen3: 11025/18000 new answers
+test/qwen3: 11050/18000 new answers
+test/qwen3: 11075/18000 new answers
+test/qwen3: 11100/18000 new answers
+test/qwen3: 11125/18000 new answers
+test/qwen3: 11150/18000 new answers
+test/qwen3: 11175/18000 new answers
+test/qwen3: 11200/18000 new answers
+test/qwen3: 11225/18000 new answers
+test/qwen3: 11250/18000 new answers
+test/qwen3: 11275/18000 new answers
+test/qwen3: 11300/18000 new answers
+test/qwen3: 11325/18000 new answers
+test/qwen3: 11350/18000 new answers
+test/qwen3: 11375/18000 new answers
+test/qwen3: 11400/18000 new answers
+test/qwen3: 11425/18000 new answers
+test/qwen3: 11450/18000 new answers
+test/qwen3: 11475/18000 new answers
+test/qwen3: 11500/18000 new answers
+test/qwen3: 11525/18000 new answers
+test/qwen3: 11550/18000 new answers
+test/qwen3: 11575/18000 new answers
+test/qwen3: 11600/18000 new answers
+test/qwen3: 11625/18000 new answers
+test/qwen3: 11650/18000 new answers
+test/qwen3: 11675/18000 new answers
+test/qwen3: 11700/18000 new answers
+test/qwen3: 11725/18000 new answers
+test/qwen3: 11750/18000 new answers
+test/qwen3: 11775/18000 new answers
+test/qwen3: 11800/18000 new answers
+test/qwen3: 11825/18000 new answers
+test/qwen3: 11850/18000 new answers
+test/qwen3: 11875/18000 new answers
+test/qwen3: 11900/18000 new answers
+test/qwen3: 11925/18000 new answers
+test/qwen3: 11950/18000 new answers
+test/qwen3: 11975/18000 new answers
+test/qwen3: 12000/18000 new answers
+test/qwen3: 12025/18000 new answers
+test/qwen3: 12050/18000 new answers
+test/qwen3: 12075/18000 new answers
+test/qwen3: 12100/18000 new answers
+test/qwen3: 12125/18000 new answers
+test/qwen3: 12150/18000 new answers
+test/qwen3: 12175/18000 new answers
+test/qwen3: 12200/18000 new answers
+test/qwen3: 12225/18000 new answers
+test/qwen3: 12250/18000 new answers
+test/qwen3: 12275/18000 new answers
+test/qwen3: 12300/18000 new answers
+test/qwen3: 12325/18000 new answers
+test/qwen3: 12350/18000 new answers
+test/qwen3: 12375/18000 new answers
+test/qwen3: 12400/18000 new answers
+test/qwen3: 12425/18000 new answers
+test/qwen3: 12450/18000 new answers
+test/qwen3: 12475/18000 new answers
+test/qwen3: 12500/18000 new answers
+test/qwen3: 12525/18000 new answers
+test/qwen3: 12550/18000 new answers
+test/qwen3: 12575/18000 new answers
+test/qwen3: 12600/18000 new answers
+test/qwen3: 12625/18000 new answers
+test/qwen3: 12650/18000 new answers
+test/qwen3: 12675/18000 new answers
+test/qwen3: 12700/18000 new answers
+test/qwen3: 12725/18000 new answers
+test/qwen3: 12750/18000 new answers
+test/qwen3: 12775/18000 new answers
+test/qwen3: 12800/18000 new answers
+test/qwen3: 12825/18000 new answers
+test/qwen3: 12850/18000 new answers
+test/qwen3: 12875/18000 new answers
+test/qwen3: 12900/18000 new answers
+test/qwen3: 12925/18000 new answers
+test/qwen3: 12950/18000 new answers
+test/qwen3: 12975/18000 new answers
+test/qwen3: 13000/18000 new answers
+test/qwen3: 13025/18000 new answers
+test/qwen3: 13050/18000 new answers
+test/qwen3: 13075/18000 new answers
+test/qwen3: 13100/18000 new answers
+test/qwen3: 13125/18000 new answers
+test/qwen3: 13150/18000 new answers
+test/qwen3: 13175/18000 new answers
+test/qwen3: 13200/18000 new answers
+test/qwen3: 13225/18000 new answers
+test/qwen3: 13250/18000 new answers
+test/qwen3: 13275/18000 new answers
+test/qwen3: 13300/18000 new answers
+test/qwen3: 13325/18000 new answers
+test/qwen3: 13350/18000 new answers
+test/qwen3: 13375/18000 new answers
+test/qwen3: 13400/18000 new answers
+test/qwen3: 13425/18000 new answers
+test/qwen3: 13450/18000 new answers
+test/qwen3: 13475/18000 new answers
+test/qwen3: 13500/18000 new answers
+test/qwen3: 13525/18000 new answers
+test/qwen3: 13550/18000 new answers
+test/qwen3: 13575/18000 new answers
+test/qwen3: 13600/18000 new answers
+test/qwen3: 13625/18000 new answers
+test/qwen3: 13650/18000 new answers
+test/qwen3: 13675/18000 new answers
+test/qwen3: 13700/18000 new answers
+test/qwen3: 13725/18000 new answers
+test/qwen3: 13750/18000 new answers
+test/qwen3: 13775/18000 new answers
+test/qwen3: 13800/18000 new answers
+test/qwen3: 13825/18000 new answers
+test/qwen3: 13850/18000 new answers
+test/qwen3: 13875/18000 new answers
+test/qwen3: 13900/18000 new answers
+test/qwen3: 13925/18000 new answers
+test/qwen3: 13950/18000 new answers
+test/qwen3: 13975/18000 new answers
+test/qwen3: 14000/18000 new answers
+test/qwen3: 14025/18000 new answers
+test/qwen3: 14050/18000 new answers
+test/qwen3: 14075/18000 new answers
+test/qwen3: 14100/18000 new answers
+test/qwen3: 14125/18000 new answers
+test/qwen3: 14150/18000 new answers
+test/qwen3: 14175/18000 new answers
+test/qwen3: 14200/18000 new answers
+test/qwen3: 14225/18000 new answers
+test/qwen3: 14250/18000 new answers
+test/qwen3: 14275/18000 new answers
+test/qwen3: 14300/18000 new answers
+test/qwen3: 14325/18000 new answers
+test/qwen3: 14350/18000 new answers
+test/qwen3: 14375/18000 new answers
+test/qwen3: 14400/18000 new answers
+test/qwen3: 14425/18000 new answers
+test/qwen3: 14450/18000 new answers
+test/qwen3: 14475/18000 new answers
+test/qwen3: 14500/18000 new answers
+test/qwen3: 14525/18000 new answers
+test/qwen3: 14550/18000 new answers
+test/qwen3: 14575/18000 new answers
+test/qwen3: 14600/18000 new answers
+test/qwen3: 14625/18000 new answers
+test/qwen3: 14650/18000 new answers
+test/qwen3: 14675/18000 new answers
+test/qwen3: 14700/18000 new answers
+test/qwen3: 14725/18000 new answers
+test/qwen3: 14750/18000 new answers
+test/qwen3: 14775/18000 new answers
+test/qwen3: 14800/18000 new answers
+test/qwen3: 14825/18000 new answers
+test/qwen3: 14850/18000 new answers
+test/qwen3: 14875/18000 new answers
+test/qwen3: 14900/18000 new answers
+test/qwen3: 14925/18000 new answers
+test/qwen3: 14950/18000 new answers
+test/qwen3: 14975/18000 new answers
+test/qwen3: 15000/18000 new answers
+test/qwen3: 15025/18000 new answers
+test/qwen3: 15050/18000 new answers
+test/qwen3: 15075/18000 new answers
+test/qwen3: 15100/18000 new answers
+test/qwen3: 15125/18000 new answers
+test/qwen3: 15150/18000 new answers
+test/qwen3: 15175/18000 new answers
+test/qwen3: 15200/18000 new answers
+test/qwen3: 15225/18000 new answers
+test/qwen3: 15250/18000 new answers
+test/qwen3: 15275/18000 new answers
+test/qwen3: 15300/18000 new answers
+test/qwen3: 15325/18000 new answers
+test/qwen3: 15350/18000 new answers
+test/qwen3: 15375/18000 new answers
+test/qwen3: 15400/18000 new answers
+test/qwen3: 15425/18000 new answers
+test/qwen3: 15450/18000 new answers
+test/qwen3: 15475/18000 new answers
+test/qwen3: 15500/18000 new answers
+test/qwen3: 15525/18000 new answers
+test/qwen3: 15550/18000 new answers
+test/qwen3: 15575/18000 new answers
+test/qwen3: 15600/18000 new answers
+test/qwen3: 15625/18000 new answers
+test/qwen3: 15650/18000 new answers
+test/qwen3: 15675/18000 new answers
+test/qwen3: 15700/18000 new answers
+test/qwen3: 15725/18000 new answers
+test/qwen3: 15750/18000 new answers
+test/qwen3: 15775/18000 new answers
+test/qwen3: 15800/18000 new answers
+test/qwen3: 15825/18000 new answers
+test/qwen3: 15850/18000 new answers
+test/qwen3: 15875/18000 new answers
+test/qwen3: 15900/18000 new answers
+test/qwen3: 15925/18000 new answers
+test/qwen3: 15950/18000 new answers
+test/qwen3: 15975/18000 new answers
+test/qwen3: 16000/18000 new answers
+test/qwen3: 16025/18000 new answers
+test/qwen3: 16050/18000 new answers
+test/qwen3: 16075/18000 new answers
+test/qwen3: 16100/18000 new answers
+test/qwen3: 16125/18000 new answers
+test/qwen3: 16150/18000 new answers
+test/qwen3: 16175/18000 new answers
+test/qwen3: 16200/18000 new answers
+test/qwen3: 16225/18000 new answers
+test/qwen3: 16250/18000 new answers
+test/qwen3: 16275/18000 new answers
+test/qwen3: 16300/18000 new answers
+test/qwen3: 16325/18000 new answers
+test/qwen3: 16350/18000 new answers
+test/qwen3: 16375/18000 new answers
+test/qwen3: 16400/18000 new answers
+test/qwen3: 16425/18000 new answers
+test/qwen3: 16450/18000 new answers
+test/qwen3: 16475/18000 new answers
+test/qwen3: 16500/18000 new answers
+test/qwen3: 16525/18000 new answers
+test/qwen3: 16550/18000 new answers
+test/qwen3: 16575/18000 new answers
+test/qwen3: 16600/18000 new answers
+test/qwen3: 16625/18000 new answers
+test/qwen3: 16650/18000 new answers
+test/qwen3: 16675/18000 new answers
+test/qwen3: 16700/18000 new answers
+test/qwen3: 16725/18000 new answers
+test/qwen3: 16750/18000 new answers
+test/qwen3: 16775/18000 new answers
+test/qwen3: 16800/18000 new answers
+test/qwen3: 16825/18000 new answers
+test/qwen3: 16850/18000 new answers
+test/qwen3: 16875/18000 new answers
+test/qwen3: 16900/18000 new answers
+test/qwen3: 16925/18000 new answers
+test/qwen3: 16950/18000 new answers
+test/qwen3: 16975/18000 new answers
+test/qwen3: 17000/18000 new answers
+test/qwen3: 17025/18000 new answers
+test/qwen3: 17050/18000 new answers
+test/qwen3: 17075/18000 new answers
+test/qwen3: 17100/18000 new answers
+test/qwen3: 17125/18000 new answers
+test/qwen3: 17150/18000 new answers
+test/qwen3: 17175/18000 new answers
+test/qwen3: 17200/18000 new answers
+test/qwen3: 17225/18000 new answers
+test/qwen3: 17250/18000 new answers
+test/qwen3: 17275/18000 new answers
+test/qwen3: 17300/18000 new answers
+test/qwen3: 17325/18000 new answers
+test/qwen3: 17350/18000 new answers
+test/qwen3: 17375/18000 new answers
+test/qwen3: 17400/18000 new answers
+test/qwen3: 17425/18000 new answers
+test/qwen3: 17450/18000 new answers
+test/qwen3: 17475/18000 new answers
+test/qwen3: 17500/18000 new answers
+test/qwen3: 17525/18000 new answers
+test/qwen3: 17550/18000 new answers
+test/qwen3: 17575/18000 new answers
+test/qwen3: 17600/18000 new answers
+test/qwen3: 17625/18000 new answers
+test/qwen3: 17650/18000 new answers
+test/qwen3: 17675/18000 new answers
+test/qwen3: 17700/18000 new answers
+test/qwen3: 17725/18000 new answers
+test/qwen3: 17750/18000 new answers
+test/qwen3: 17775/18000 new answers
+test/qwen3: 17800/18000 new answers
+test/qwen3: 17825/18000 new answers
+test/qwen3: 17850/18000 new answers
+test/qwen3: 17875/18000 new answers
+test/qwen3: 17900/18000 new answers
+test/qwen3: 17925/18000 new answers
+test/qwen3: 17950/18000 new answers
+test/qwen3: 17975/18000 new answers
+test/qwen3: 18000/18000 new answers
+[2026-12-01 11:01:25] DONE  py -3.12 evaluate_qwen_hotpot.py test --model qwen3
+[2026-12-01 11:01:25] START py -3.12 evaluate_qwen_hotpot.py report
+Wrote 36000 test answers, aggregates, statistics and plot to results\qwen_hotpot_1500.
+[2026-12-01 11:01:27] DONE  py -3.12 evaluate_qwen_hotpot.py report
+[2026-12-01 11:01:27] START py -3.12 run_experiments.py r10_nemotron3_nano_4b
+[1/1] r10_nemotron3_nano_4b started at 11:01 | {'TRAIN_MINILM': False, 'LLM_NAME': 'nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16', 'GPU_MAX_GB': 14.0, 'GEN_MAX_BATCH_TOKENS': 3072}
+
+[1/1] r10_nemotron3_nano_4b done in 150.1 min | sweep so far 150.1 min
+All runs done in 150.1 min
+[2026-12-01 13:31:36] DONE  py -3.12 run_experiments.py r10_nemotron3_nano_4b
+[2026-12-01 13:31:36] ALL DONE

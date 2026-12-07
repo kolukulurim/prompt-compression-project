@@ -1,8 +1,13 @@
 """Tests for Madhumita's hard-negative pipeline: export, mining, weighting, evaluation and the training loop.
 
+Group members: Madhumita, Swapnanil and Anupama (CS6120 NLP project: prompt compression on HotpotQA)
+
 Everything runs offline on one tiny made-up question; no pretrained model or dataset is downloaded.
 
     py -3.12 -m pytest -q test_hard_negative_pipeline.py
+
+Output: only pytest's pass / fail report (submission/output_tests.txt has ours).
+Where it fits: not part of the results; it checks steps 1 to 5 of Madhumita's pipeline before a real run.
 """
 import importlib.util
 import json

@@ -1,5 +1,7 @@
 """The shared code of Madhumita's hard-negative pipeline: data checks, the MiniLM model, metrics and training.
 
+Group members: Madhumita, Swapnanil and Anupama (CS6120 NLP project: prompt compression on HotpotQA)
+
 mine_hard_negatives.py, train_relevance_classifier.py and evaluate_relevance_classifier.py all import from here,
 so the rules live in one place:
 
@@ -10,6 +12,10 @@ so the rules live in one place:
 5. Training: fit() trains and keeps the epoch with the best dev score.
 
 Importing this module doesn't download a model or start training.
+
+Output: nothing on its own. Through fit() and the model's save(), train_relevance_classifier.py writes the model,
+best_epoch.json, training_report.json and split_ids.json.
+Where it fits: the shared library of Madhumita's pipeline; steps 2 to 4 import it.
 """
 from __future__ import annotations
 

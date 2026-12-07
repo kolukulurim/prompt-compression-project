@@ -1,9 +1,15 @@
 """Pick paragraphs to fit a token budget, instead of keeping a fixed number k (ready, but not used in our runs yet).
 
+Group members: Madhumita, Swapnanil and Anupama (CS6120 NLP project: prompt compression on HotpotQA)
+
 The notebook always keeps a fixed number of paragraphs (k = 1-5). This module keeps adding the best-scored
 paragraphs for as long as the whole prompt still fits in a token budget, so a few long paragraphs can't blow up
 the prompt, and short ones leave room for more. It loads no model and needs no libraries: you pass in the
 scores, a prompt builder and a token counter. Tests: test_budget_compressor.py.
+
+Output: nothing on disk; select_under_budget() returns which paragraphs to keep.
+Where it fits: an optional step between scoring the paragraphs and building the prompt, instead of the
+notebook's fixed top-k. Not used in our runs yet (see "What's next" in the README).
 """
 from dataclasses import dataclass
 from math import isfinite

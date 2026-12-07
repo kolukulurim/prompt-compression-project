@@ -1,0 +1,36 @@
+Output of the offline tests (pytest), run on the submitted code on 2026-12-07.
+Command: py -3.12 -m pytest -v test_relevance_model.py test_hard_negative_pipeline.py test_budget_compressor.py
+They download nothing and train nothing real; they check Madhumita's hard-negative pipeline and budget_compressor.py.
+==============================================================================================================
+
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.0.2, pluggy-1.6.0 -- C:\Users\<user>\AppData\Local\Programs\Python\Python312\python.exe
+rootdir: <repo>
+plugins: anyio-4.12.1
+collecting ... collected 23 items
+
+test_relevance_model.py::DataTests::test_config_rejects_invalid_values PASSED [  4%]
+test_relevance_model.py::DataTests::test_jsonl_and_labels PASSED         [  8%]
+test_relevance_model.py::DataTests::test_metrics_distinguish_accuracy_from_all_evidence_retained PASSED [ 13%]
+test_relevance_model.py::DataTests::test_reviewed_negatives_cannot_relabel_gold_or_leak_dev PASSED [ 17%]
+test_relevance_model.py::DataTests::test_split_leakage_and_conflicting_pairs_rejected PASSED [ 21%]
+test_relevance_model.py::ArchitectureTests::test_pair_encoding_single_logit_loss_gradients_and_budget_handoff PASSED [ 26%]
+test_hard_negative_pipeline.py::PipelineTests::test_checkpoint_scores_choose_hardest_negative_in_original_training_only PASSED [ 30%]
+test_hard_negative_pipeline.py::PipelineTests::test_export_matches_original_paragraph_format_and_blocks_overlap PASSED [ 34%]
+test_hard_negative_pipeline.py::PipelineTests::test_mined_weights_reject_gold_leakage_and_edits PASSED [ 39%]
+test_hard_negative_pipeline.py::PipelineTests::test_mining_uses_negatives_and_never_claims_human_verification PASSED [ 43%]
+test_hard_negative_pipeline.py::PipelineTests::test_question_type_breakdown_uses_export_metadata PASSED [ 47%]
+test_hard_negative_pipeline.py::PipelineTests::test_random_control_has_same_question_coverage_and_size PASSED [ 52%]
+test_hard_negative_pipeline.py::PipelineTests::test_split_manifest_blocks_train_and_dev_in_test_evaluation PASSED [ 56%]
+test_hard_negative_pipeline.py::ObjectiveTests::test_all_one_weights_preserve_loss_and_gradients PASSED [ 60%]
+test_hard_negative_pipeline.py::ObjectiveTests::test_hard_weight_only_increases_selected_negative_gradient PASSED [ 65%]
+test_hard_negative_pipeline.py::ObjectiveTests::test_real_local_checkpoint_roundtrip_and_evaluation_cli PASSED [ 69%]
+test_hard_negative_pipeline.py::ObjectiveTests::test_training_loop_records_best_checkpoint_without_updating_a_model PASSED [ 73%]
+test_budget_compressor.py::BudgetTests::test_counts_whole_serialization_with_shared_overhead PASSED [ 78%]
+test_budget_compressor.py::BudgetTests::test_invalid_inputs PASSED       [ 82%]
+test_budget_compressor.py::BudgetTests::test_overhead_and_empty_selection PASSED [ 86%]
+test_budget_compressor.py::BudgetTests::test_scorer_and_gold_independence PASSED [ 91%]
+test_budget_compressor.py::BudgetTests::test_skip_long_candidate_and_restore_original_order PASSED [ 95%]
+test_budget_compressor.py::BudgetTests::test_stable_ties_and_signed_logits PASSED [100%]
+
+==================== 23 passed, 6 subtests passed in 8.65s ====================

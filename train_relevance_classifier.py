@@ -1,10 +1,17 @@
 """Train a MiniLM relevance model, optionally with extra weight on hard negatives (Madhumita's pipeline).
 
+Group members: Madhumita, Swapnanil and Anupama (CS6120 NLP project: prompt compression on HotpotQA)
+
 It trains the same cross-encoder as the notebook (cross-encoder/ms-marco-MiniLM-L-6-v2, with the same defaults)
 on the exported pair files, keeps the epoch with the best dev "all gold in top-k" and saves it to
 <output-dir>/best. With --mined-hard-negatives, the distractors picked by mine_hard_negatives.py count
 --hard-negative-weight times (3 by default) in the loss. --validate-only only checks the input files and loads
 no model.
+
+Output, in --output-dir (ours: models/minilm-hard-negatives/): best/ with the chosen epoch's model, plus
+best_epoch.json, training_report.json, split_ids.json, input_provenance.json and a copy of the mined hard
+negatives.
+Where it fits: step 3 of Madhumita's pipeline, after the mining; steps 4 and 5 use its best/ model.
 """
 # Example (as in the README):
 #   py -3.12 train_relevance_classifier.py --train-pairs data/model_pairs/train.jsonl \

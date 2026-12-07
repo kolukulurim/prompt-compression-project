@@ -1,10 +1,16 @@
 """Find the most convincing distractor of training questions (a "hard negative") for Madhumita's training.
 
+Group members: Madhumita, Swapnanil and Anupama (CS6120 NLP project: prompt compression on HotpotQA)
+
 A hard negative is a paragraph that isn't gold but that the model finds very relevant: the mistakes most worth
 practising on. For each of N random training questions, this picks the distractor the given MiniLM scores
 highest. Without a checkpoint it falls back to the one sharing the most words with the question, and --strategy
 random picks a random distractor instead, as a control. It only picks from the dataset's own distractors and
 never changes a label. train_relevance_classifier.py --mined-hard-negatives reads the output file.
+
+Output: one JSONL file of mined hard negatives (ours: data/hard_negatives_20k.jsonl, 19,943 rows).
+Where it fits: step 2 of Madhumita's pipeline, after prepare_relevance_data.py and before
+train_relevance_classifier.py.
 """
 # Example (as in the README):
 #   py -3.12 mine_hard_negatives.py --train-pairs data/model_pairs/train.jsonl --output data/hard_negatives_20k.jsonl \

@@ -1,0 +1,20 @@
+Other things worth knowing
+Madhumita, Swapnanil and Anupama, CS6120 prompt compression project
+
+- Hardware: everything ran on one RTX 5070 Ti (16 GB VRAM) under Windows 11. The answer test (notebook Section 9)
+  needs a CUDA GPU. Sections 1-8 also run on a CPU, but very slowly on the full dataset. Run times are in the
+  README under "Compute and run times".
+- Python: we ran Python 3.12 through the Windows launcher (py -3.12); on Linux or macOS use python3.12. The tested
+  versions are in requirements.txt. Keep the same transformers version between runs, or the answer cache built by
+  the first run can't be reused.
+- The saved outputs of relevance_classifier.ipynb are from our best run, r4_len384, and Section 11 sums up every
+  run. experiments/ has the executed notebook of each run.
+- Nemotron (r10) runs faster with the optional Mamba kernels (the last lines of requirements.txt; the install notes
+  are in reader_memory_fixes.py).
+- Anupama's evaluator fingerprints its own two files, so results never mix code versions. We added comments and
+  headers to those files after the run, so its stages that add new answers to results/qwen_hotpot_1500/ will
+  refuse to continue; its report stage still works. For a fresh run, give it a new --out folder. The exact code
+  that produced results/qwen_hotpot_1500/ is in commit 9edb25d.
+- results/qwen_hotpot/ (300 questions) and results/qwen_hotpot_500/ (500 questions) are from earlier runs and are
+  kept for reference. The current results are from the 1,500-question run on 2026-12-01.
+- The model weights are not in git; see links.txt.

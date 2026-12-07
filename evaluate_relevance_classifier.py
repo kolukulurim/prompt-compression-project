@@ -1,8 +1,13 @@
 """Score a saved MiniLM on the dev or test pairs and report how well it ranks the paragraphs.
 
+Group members: Madhumita, Swapnanil and Anupama (CS6120 NLP project: prompt compression on HotpotQA)
+
 No training and no answering LLM: this only measures the relevance model (accuracy, precision, recall and "all
 gold in top-k" for each k, overall and per question type). If the checkpoint recorded its split, it refuses
 questions the model was trained on. It writes metrics.json and one logit per pair (scores.jsonl) to a new folder.
+
+Output: metrics.json and scores.jsonl in a new --output-dir (ours: results/r8_hard_negatives_dev/ and _test/).
+Where it fits: step 4 of Madhumita's hard-negative pipeline, right after train_relevance_classifier.py.
 """
 # Example (as in the README):
 #   py -3.12 evaluate_relevance_classifier.py --checkpoint models/minilm-hard-negatives/best \

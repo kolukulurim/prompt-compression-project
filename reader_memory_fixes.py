@@ -1,5 +1,7 @@
 """Memory fixes that let two bigger readers, Gemma 4 E4B (r9) and Nemotron 3 Nano 4B (r10), run on our 16 GB GPU.
 
+Group members: Madhumita, Swapnanil and Anupama (CS6120 NLP project: prompt compression on HotpotQA)
+
 Without them, long prompts need far more GPU memory than they should. The notebook (Section 9) applies the fixes
 only to these two model types, so runs r1-r8 keep exactly the code they ran with. None of them change the maths:
 the answers are the same up to float rounding (check() compares the two Mamba versions).
@@ -24,6 +26,10 @@ kernels are loaded (Git Bash; triton-windows 3.7 matches PyTorch 2.11):
 
 On 80 prompts the kernels were 1.5 times faster than the low-memory scan and peaked 2.5 GB lower, with the same
 answer for 79 of them (the other one changed through bf16 rounding).
+
+Output: nothing on disk; it patches the loaded reader in memory.
+Where it fits: the notebook's Section 9 (the answer test) calls apply() right after loading the reader. It only
+acts on Gemma 4 (r9) and Nemotron (r10).
 """
 import functools
 import importlib.util

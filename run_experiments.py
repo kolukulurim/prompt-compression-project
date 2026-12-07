@@ -1,5 +1,7 @@
 """Run the whole notebook once per experiment ("run"), each time with that run's settings.
 
+Group members: Madhumita, Swapnanil and Anupama (CS6120 NLP project: prompt compression on HotpotQA)
+
 relevance_classifier.ipynb keeps every setting in one cell (Section 0). This script uses papermill to run the
 notebook from top to bottom once for every run in RUNS below, with that run's settings swapped in. Each run
 saves its executed notebook to experiments/<run>.ipynb (updated after every cell, so you can open it while
@@ -12,6 +14,12 @@ a row are skipped, so after an interruption you just start the script again.
 
 The notebook runs on the Jupyter kernel "prompt-optimizer-nlp" (see the README). Set NB_KERNEL to use
 another one, e.g. NB_KERNEL=python3.
+
+Output (written by the notebook it runs): experiments/<run>.ipynb, one row per run in results/experiments.csv,
+results/runs/<run>_answers.csv, <run>_dev_answers.csv and <run>_accuracy_vs_tokens.png, the answer caches
+results/e2e_cache_*.jsonl, and the best MiniLM so far in models/minilm-hotpotqa-best/.
+Where it fits: the top of the main pipeline. It runs the whole notebook (data, baselines, MiniLM training, answer
+test, report) once for every run setting.
 """
 import os
 import sys
