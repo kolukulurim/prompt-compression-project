@@ -1,9 +1,14 @@
 """Export the notebook's train / dev / test questions as pair files for Madhumita's training scripts.
 
+Group members: Madhumita, Swapnanil and Anupama (CS6120 NLP project: prompt compression on HotpotQA)
+
 It rebuilds exactly the same split as the notebook's Section 3 (same dataset, seed and fractions) and writes one
 row per (question, paragraph) pair, in the same text format as the notebook, to train.jsonl, dev.jsonl and
 test.jsonl in the output folder, plus split_config.json with the settings. No model is loaded or trained, and
 an existing output folder is never overwritten.
+
+Output: train.jsonl, dev.jsonl, test.jsonl and split_config.json in --output-dir (ours: data/model_pairs/).
+Where it fits: step 1 of Madhumita's pipeline; every later step reads these files.
 """
 # Example (as in the README):
 #   py -3.12 prepare_relevance_data.py --output-dir data/model_pairs

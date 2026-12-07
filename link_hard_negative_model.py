@@ -1,11 +1,17 @@
 """Make Madhumita's hard-negative MiniLM usable by the notebook and Anupama's evaluator.
 
+Group members: Madhumita, Swapnanil and Anupama (CS6120 NLP project: prompt compression on HotpotQA)
+
 train_relevance_classifier.py saves its model together with its own report files. The notebook (with
 TRAIN_MINILM = False and MINILM_DIR set to that model) and Anupama's evaluator expect a best_run.json next to
 the model instead, like the one in models/minilm-hotpotqa-best. This script writes that file from the training
 reports, with the setting names the notebook uses. It never overwrites an existing best_run.json.
 
     py -3.12 link_hard_negative_model.py --training-dir models/minilm-hard-negatives --run-name r8_hard_negatives
+
+Output: best_run.json inside the trained model folder (ours: models/minilm-hard-negatives/best/).
+Where it fits: step 5 of Madhumita's pipeline, the bridge back to the main pipeline. After it,
+`run_experiments.py r8_hard_negatives` tests her model end to end in the notebook.
 """
 import argparse
 import json

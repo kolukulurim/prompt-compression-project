@@ -1,0 +1,47 @@
+LLM usage
+Madhumita, Swapnanil and Anupama, CS6120 prompt compression project
+
+The LLM we used was Claude (through Claude Code in VS Code). We used it a bit all through the project, but mostly
+in the second half (mid November to early December), when the runs got bigger and the problems got a lot harder.
+The basic parts, like loading HotpotQA and the pandas work on the data, we wrote ourselves. Towards the end there
+were quite a few things we couldn't have done on our own, and that's where most of the LLM's help went.
+
+Code it generated (mostly the hardest parts)
+- GPU memory handling for the answering LLMs. Our GPU has 16 GB, so the notebook caps VRAM (so Windows never
+  spills into shared memory) and splits a batch in half and retries when the GPU runs out of memory. During the
+  long runs it also kept an eye on VRAM and lowered the batch size when it was too high for the card (that's why
+  Qwen3-4B, Gemma and Nemotron run with smaller batch budgets in run_experiments.py).
+- reader_memory_fixes.py, which lets Gemma 4 and Nemotron run on our card at all, plus getting the Mamba kernels
+  for Nemotron installed on Windows.
+- The setup for the bigger readers (Qwen3-4B, Gemma 4, Nemotron), the later additions to run_experiments.py (fresh
+  sweeps and per-run VRAM limits) and the helper scripts that ran the long runs unattended and picked up
+  again after a stop.
+- The significance tests (McNemar with Holm correction) and the Section 11 wrap-up charts.
+- link_hard_negative_model.py, which plugs Madhumita's model into the notebook and Anupama's evaluator.
+
+Debugging (mostly near the end)
+- Out-of-memory crashes with long prompts, which turned out to be PyTorch on Windows falling back to an attention
+  kernel that builds the whole attention matrix.
+- Windows-only problems: no flash attention, building the Mamba kernels, console encoding errors.
+- Answer-cache mismatches between transformers versions, and a few bugs that showed up when Anupama's evaluator was
+  run together with the notebook's split.
+- Fixing inconsistent variable and setting names across the notebook and the scripts.
+
+Writing
+- Making our comments, notebook headers and README clearer and easier to read, and fixing grammar.
+- Checking the README and notebook text against the saved results.
+
+Madhumita's and Anupama's parts
+They wrote their parts mostly themselves and only used an LLM lightly, for small things like quick debugging
+questions and cleaning up comments.
+
+How we checked what it gave us
+- Nothing went in without one of us reading it and running it. New code had to pass the offline tests
+  (output_tests.txt) and give sensible numbers on a small run before we trusted it in a full run.
+- When it only changed comments or text, we checked that the code itself stayed exactly the same (a syntax-tree
+  comparison against git).
+- Every number in the README and the notebook text was checked against results/experiments.csv and the saved run
+  notebooks in experiments/.
+- It wasn't always right. A few of its explanations didn't match what the code or the results actually showed (for
+  example numbers carried over from an earlier run, or wording that described a step wrongly), and we caught and
+  fixed those. Before submitting, Madhumita and Anupama also went through the code in a team code review.

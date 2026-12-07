@@ -1,0 +1,363 @@
+Console output of Madhumita's hard-negative pipeline (not in the repo).
+Step 1 (split export) is from results/hn_run.log, 2026-11-30 morning. Steps 2-5 (mining, training, linking,
+dev and test evaluation) are from results/final_run.log, the same evening; the export was skipped there
+because it already existed. The trained model is models/minilm-hard-negatives/best (see links.txt), its
+metrics are in results/r8_hard_negatives_dev/ and _test/, and its end-to-end run (r8_hard_negatives) is in
+output_run_1500.txt and experiments/r8_hard_negatives.ipynb.
+Cleaned up for reading: progress bars, repeated library warnings and local paths removed, nothing else changed.
+==============================================================================================================
+
+[2026-11-30 12:24:06] START py -3.12 prepare_relevance_data.py --output-dir data/model_pairs
+{
+  "dataset": "hotpotqa/hotpot_qa",
+  "configuration": "distractor",
+  "datasets_version": "5.0.1",
+  "seed": 42,
+  "sample_frac": 1.0,
+  "test_frac": 0.2,
+  "dev_frac": 0.05,
+  "counts": {
+    "train": {
+      "questions": 74366,
+      "pairs": 739809
+    },
+    "dev": {
+      "questions": 3915,
+      "pairs": 39017
+    },
+    "test": {
+      "questions": 19571,
+      "pairs": 194541
+    }
+  },
+  "fingerprints": {
+    "train": "489c1f6f53e64c6c",
+    "dev": "8fcd558c0c9a1df9",
+    "test": "7ace982646ecfb6b"
+  }
+}
+No model was loaded or trained. Share these exact split exports across experiments.
+[2026-11-30 12:24:39] DONE  py -3.12 prepare_relevance_data.py --output-dir data/model_pairs
+
+[2026-11-30 18:09:55] START py -3.12 mine_hard_negatives.py --train-pairs data/model_pairs/train.jsonl --output data/hard_negatives_20k.jsonl --checkpoint models/minilm-hotpotqa-best --questions 20000 --per-question 1 --device cuda
+
+Wrote 19943 training-only candidates to data\hard_negatives_20k.jsonl
+These use original negative labels; they are not manually verified examples.
+[2026-11-30 18:12:33] DONE  py -3.12 mine_hard_negatives.py --train-pairs data/model_pairs/train.jsonl --output data/hard_negatives_20k.jsonl --checkpoint models/minilm-hotpotqa-best --questions 20000 --per-question 1 --device cuda
+[2026-11-30 18:12:33] START py -3.12 train_relevance_classifier.py --train-pairs data/model_pairs/train.jsonl --dev-pairs data/model_pairs/dev.jsonl --mined-hard-negatives data/hard_negatives_20k.jsonl --output-dir models/minilm-hard-negatives --epochs 4 --device cuda
+Validated 739809 training / 39017 dev pairs; 0 reviewed hard negatives
+Emphasizing 19943 original distractors with loss weight 3.0
+
+{"epoch": 1, "train_loss": 0.435383104267085, "dev": {"accuracy": 0.9475356895712126, "precision": 0.8317842799770511, "recall": 0.9257982120051086, "f1": 0.87627682079178, "all_gold_at_k": 0.878927203065134, "gold_paragraph_recall_at_k": 0.937037037037037, "k": 2, "loss": 0.14279330241806978}}
+
+{"epoch": 2, "train_loss": 0.26720300221709603, "dev": {"accuracy": 0.958274598252044, "precision": 0.8838821490467937, "recall": 0.9118773946360154, "f1": 0.8976615539351269, "all_gold_at_k": 0.8924648786717753, "gold_paragraph_recall_at_k": 0.9444444444444444, "k": 2, "loss": 0.12105672900836677}}
+
+{"epoch": 3, "train_loss": 0.2171974464399714, "dev": {"accuracy": 0.9620934464464208, "precision": 0.8963924603669954, "recall": 0.9171136653895274, "f1": 0.9066346821539044, "all_gold_at_k": 0.8991060025542784, "gold_paragraph_recall_at_k": 0.9481481481481482, "k": 2, "loss": 0.12505806163693575}}
+
+{"epoch": 4, "train_loss": 0.1860955060574043, "dev": {"accuracy": 0.9628879719096803, "precision": 0.8981781881707013, "recall": 0.9192848020434228, "f1": 0.9086089371370867, "all_gold_at_k": 0.9031928480204342, "gold_paragraph_recall_at_k": 0.9500638569604087, "k": 2, "loss": 0.138788015984647}}
+[2026-11-30 19:29:52] DONE  py -3.12 train_relevance_classifier.py --train-pairs data/model_pairs/train.jsonl --dev-pairs data/model_pairs/dev.jsonl --mined-hard-negatives data/hard_negatives_20k.jsonl --output-dir models/minilm-hard-negatives --epochs 4 --device cuda
+[2026-11-30 19:29:52] START py -3.12 link_hard_negative_model.py --training-dir models/minilm-hard-negatives --run-name r8_hard_negatives
+{
+  "run": "r8_hard_negatives",
+  "dev_metric": 0.9031928480204342,
+  "SEED": 42,
+  "SAMPLE_FRAC": 1.0,
+  "TEST_FRAC": 0.2,
+  "DEV_FRAC": 0.05,
+  "MAX_LENGTH": 256,
+  "TRAIN_BATCH_SIZE": 32,
+  "EVAL_BATCH_SIZE": 512,
+  "EPOCHS": 4,
+  "LEARNING_RATE": 2e-05,
+  "WARMUP_FRAC": 0.1,
+  "TRAIN_FRAC": 1.0,
+  "BEST_METRIC_K": 2,
+  "TRAIN_MINILM": true,
+  "best_epoch": 4,
+  "trained_with": "train_relevance_classifier.py",
+  "base_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "training_seed": 42,
+  "hard_negatives": {
+    "method": "mined_reweighting",
+    "mined_count": 19943,
+    "hard_negative_weight": 3.0,
+    "mined_hard_negatives": {
+      "path": "data/hard_negatives_20k.jsonl",
+      "sha256": "6c2feab0764b3d5b1ec2e5b17459f0b91ce51b0ea7d38a114a9ebff9cb1c9404"
+    }
+  }
+}
+Wrote models\minilm-hard-negatives\best\best_run.json
+[2026-11-30 19:29:52] DONE  py -3.12 link_hard_negative_model.py --training-dir models/minilm-hard-negatives --run-name r8_hard_negatives
+[2026-11-30 19:29:52] START py -3.12 evaluate_relevance_classifier.py --checkpoint models/minilm-hard-negatives/best --pairs data/model_pairs/dev.jsonl --split dev --output-dir results/r8_hard_negatives_dev --device cuda
+
+{
+  "checkpoint": "models/minilm-hard-negatives/best",
+  "pairs": "data/model_pairs/dev.jsonl",
+  "split": "dev",
+  "pair_file_sha256": "5262ef9b113bb194eb37e69a18680d14893390d66b55413f4963d8eee2bf797c",
+  "split_ids_checked": true,
+  "questions": 3915,
+  "paragraph_pairs": 39017,
+  "loss": 0.1387880156448504,
+  "scoring_seconds": 21.08674229999815,
+  "metrics": {
+    "2": {
+      "accuracy": 0.9628879719096803,
+      "precision": 0.8981781881707013,
+      "recall": 0.9192848020434228,
+      "f1": 0.9086089371370867,
+      "all_gold_at_k": 0.9031928480204342,
+      "gold_paragraph_recall_at_k": 0.9500638569604087,
+      "k": 2
+    },
+    "3": {
+      "accuracy": 0.9628879719096803,
+      "precision": 0.8981781881707013,
+      "recall": 0.9192848020434228,
+      "f1": 0.9086089371370867,
+      "all_gold_at_k": 0.9621966794380588,
+      "gold_paragraph_recall_at_k": 0.9803320561941251,
+      "k": 3
+    },
+    "4": {
+      "accuracy": 0.9628879719096803,
+      "precision": 0.8981781881707013,
+      "recall": 0.9192848020434228,
+      "f1": 0.9086089371370867,
+      "all_gold_at_k": 0.978544061302682,
+      "gold_paragraph_recall_at_k": 0.9888888888888889,
+      "k": 4
+    },
+    "5": {
+      "accuracy": 0.9628879719096803,
+      "precision": 0.8981781881707013,
+      "recall": 0.9192848020434228,
+      "f1": 0.9086089371370867,
+      "all_gold_at_k": 0.9864623243933589,
+      "gold_paragraph_recall_at_k": 0.9932311621966794,
+      "k": 5
+    }
+  },
+  "by_question_type": {
+    "bridge": {
+      "2": {
+        "accuracy": 0.9553194172920477,
+        "precision": 0.878392884526913,
+        "recall": 0.9017632241813602,
+        "f1": 0.8899246484890857,
+        "all_gold_at_k": 0.8822418136020151,
+        "gold_paragraph_recall_at_k": 0.9392317380352645,
+        "k": 2
+      },
+      "3": {
+        "accuracy": 0.9553194172920477,
+        "precision": 0.878392884526913,
+        "recall": 0.9017632241813602,
+        "f1": 0.8899246484890857,
+        "all_gold_at_k": 0.9537153652392947,
+        "gold_paragraph_recall_at_k": 0.9759130982367759,
+        "k": 3
+      },
+      "4": {
+        "accuracy": 0.9553194172920477,
+        "precision": 0.878392884526913,
+        "recall": 0.9017632241813602,
+        "f1": 0.8899246484890857,
+        "all_gold_at_k": 0.9738664987405542,
+        "gold_paragraph_recall_at_k": 0.9864609571788413,
+        "k": 4
+      },
+      "5": {
+        "accuracy": 0.9553194172920477,
+        "precision": 0.878392884526913,
+        "recall": 0.9017632241813602,
+        "f1": 0.8899246484890857,
+        "all_gold_at_k": 0.9833123425692695,
+        "gold_paragraph_recall_at_k": 0.9916561712846348,
+        "k": 5
+      }
+    },
+    "comparison": {
+      "2": {
+        "accuracy": 0.9957551691085855,
+        "precision": 0.9845947756195579,
+        "recall": 0.9945872801082544,
+        "f1": 0.9895658027600134,
+        "all_gold_at_k": 0.993234100135318,
+        "gold_paragraph_recall_at_k": 0.996617050067659,
+        "k": 2
+      },
+      "3": {
+        "accuracy": 0.9957551691085855,
+        "precision": 0.9845947756195579,
+        "recall": 0.9945872801082544,
+        "f1": 0.9895658027600134,
+        "all_gold_at_k": 0.9986468200270636,
+        "gold_paragraph_recall_at_k": 0.9993234100135318,
+        "k": 3
+      },
+      "4": {
+        "accuracy": 0.9957551691085855,
+        "precision": 0.9845947756195579,
+        "recall": 0.9945872801082544,
+        "f1": 0.9895658027600134,
+        "all_gold_at_k": 0.9986468200270636,
+        "gold_paragraph_recall_at_k": 0.9993234100135318,
+        "k": 4
+      },
+      "5": {
+        "accuracy": 0.9957551691085855,
+        "precision": 0.9845947756195579,
+        "recall": 0.9945872801082544,
+        "f1": 0.9895658027600134,
+        "all_gold_at_k": 1.0,
+        "gold_paragraph_recall_at_k": 1.0,
+        "k": 5
+      }
+    }
+  },
+  "note": "Paragraph relevance metrics, NOT downstream answer accuracy."
+}
+[2026-11-30 19:30:23] DONE  py -3.12 evaluate_relevance_classifier.py --checkpoint models/minilm-hard-negatives/best --pairs data/model_pairs/dev.jsonl --split dev --output-dir results/r8_hard_negatives_dev --device cuda
+[2026-11-30 19:30:23] START py -3.12 evaluate_relevance_classifier.py --checkpoint models/minilm-hard-negatives/best --pairs data/model_pairs/test.jsonl --split test --output-dir results/r8_hard_negatives_test --device cuda
+
+{
+  "checkpoint": "models/minilm-hard-negatives/best",
+  "pairs": "data/model_pairs/test.jsonl",
+  "split": "test",
+  "pair_file_sha256": "1fb1cf80ec081a3f2db0491037b4cac64bf102aff00382ef892ed3bd8c5b236c",
+  "split_ids_checked": true,
+  "questions": 19571,
+  "paragraph_pairs": 194541,
+  "loss": 0.1436288221823321,
+  "scoring_seconds": 101.60133589999896,
+  "metrics": {
+    "2": {
+      "accuracy": 0.9621005340776494,
+      "precision": 0.894518540595584,
+      "recall": 0.9201369373051964,
+      "f1": 0.9071469051067312,
+      "all_gold_at_k": 0.8958152368300035,
+      "gold_paragraph_recall_at_k": 0.9465791221705585,
+      "k": 2
+    },
+    "3": {
+      "accuracy": 0.9621005340776494,
+      "precision": 0.894518540595584,
+      "recall": 0.9201369373051964,
+      "f1": 0.9071469051067312,
+      "all_gold_at_k": 0.9583567523376424,
+      "gold_paragraph_recall_at_k": 0.9785652240560012,
+      "k": 3
+    },
+    "4": {
+      "accuracy": 0.9621005340776494,
+      "precision": 0.894518540595584,
+      "recall": 0.9201369373051964,
+      "f1": 0.9071469051067312,
+      "all_gold_at_k": 0.9792550201829238,
+      "gold_paragraph_recall_at_k": 0.989295386030351,
+      "k": 4
+    },
+    "5": {
+      "accuracy": 0.9621005340776494,
+      "precision": 0.894518540595584,
+      "recall": 0.9201369373051964,
+      "f1": 0.9071469051067312,
+      "all_gold_at_k": 0.9884012058658219,
+      "gold_paragraph_recall_at_k": 0.9940728629094068,
+      "k": 5
+    }
+  },
+  "by_question_type": {
+    "bridge": {
+      "2": {
+        "accuracy": 0.9542640531839914,
+        "precision": 0.8737378387502686,
+        "recall": 0.9021167374358324,
+        "f1": 0.8877005347593584,
+        "all_gold_at_k": 0.871791621775778,
+        "gold_paragraph_recall_at_k": 0.9342480512073008,
+        "k": 2
+      },
+      "3": {
+        "accuracy": 0.9542640531839914,
+        "precision": 0.8737378387502686,
+        "recall": 0.9021167374358324,
+        "f1": 0.8877005347593584,
+        "all_gold_at_k": 0.9484124469231257,
+        "gold_paragraph_recall_at_k": 0.9734457189935991,
+        "k": 3
+      },
+      "4": {
+        "accuracy": 0.9542640531839914,
+        "precision": 0.8737378387502686,
+        "recall": 0.9021167374358324,
+        "f1": 0.8877005347593584,
+        "all_gold_at_k": 0.9742695988338932,
+        "gold_paragraph_recall_at_k": 0.9867228594967995,
+        "k": 4
+      },
+      "5": {
+        "accuracy": 0.9542640531839914,
+        "precision": 0.8737378387502686,
+        "recall": 0.9021167374358324,
+        "f1": 0.8877005347593584,
+        "all_gold_at_k": 0.985613790481019,
+        "gold_paragraph_recall_at_k": 0.9926484568096837,
+        "k": 5
+      }
+    },
+    "comparison": {
+      "2": {
+        "accuracy": 0.9954116059379218,
+        "precision": 0.9826822916666667,
+        "recall": 0.9951213080168776,
+        "f1": 0.988862683438155,
+        "all_gold_at_k": 0.9957805907172996,
+        "gold_paragraph_recall_at_k": 0.9978902953586498,
+        "k": 2
+      },
+      "3": {
+        "accuracy": 0.9954116059379218,
+        "precision": 0.9826822916666667,
+        "recall": 0.9951213080168776,
+        "f1": 0.988862683438155,
+        "all_gold_at_k": 0.9997362869198312,
+        "gold_paragraph_recall_at_k": 0.9998681434599156,
+        "k": 3
+      },
+      "4": {
+        "accuracy": 0.9954116059379218,
+        "precision": 0.9826822916666667,
+        "recall": 0.9951213080168776,
+        "f1": 0.988862683438155,
+        "all_gold_at_k": 1.0,
+        "gold_paragraph_recall_at_k": 1.0,
+        "k": 4
+      },
+      "5": {
+        "accuracy": 0.9954116059379218,
+        "precision": 0.9826822916666667,
+        "recall": 0.9951213080168776,
+        "f1": 0.988862683438155,
+        "all_gold_at_k": 1.0,
+        "gold_paragraph_recall_at_k": 1.0,
+        "k": 5
+      }
+    }
+  },
+  "note": "Paragraph relevance metrics, NOT downstream answer accuracy."
+}
+[2026-11-30 19:32:16] DONE  py -3.12 evaluate_relevance_classifier.py --checkpoint models/minilm-hard-negatives/best --pairs data/model_pairs/test.jsonl --split test --output-dir results/r8_hard_negatives_test --device cuda
+
+==============================================================================================================
+Per-epoch numbers from models/minilm-hard-negatives/training_report.json (epoch 4 has the best dev top-2, so it was kept):
+
+Epoch | train loss | dev loss | dev all gold in top-2 | dev precision | dev recall | dev F1
+------|------------|----------|-----------------------|---------------|------------|-------
+    1 |     0.4354 |   0.1428 |                87.89% |        83.18% |     92.58% | 87.63%
+    2 |     0.2672 |   0.1211 |                89.25% |        88.39% |     91.19% | 89.77%
+    3 |     0.2172 |   0.1251 |                89.91% |        89.64% |     91.71% | 90.66%
+    4 |     0.1861 |   0.1388 |                90.32% |        89.82% |     91.93% | 90.86%

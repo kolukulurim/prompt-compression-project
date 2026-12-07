@@ -1,6 +1,11 @@
 """Tests for budget_compressor.py: pure Python, no models.
 
+Group members: Madhumita, Swapnanil and Anupama (CS6120 NLP project: prompt compression on HotpotQA)
+
     py -3.12 -m pytest -q test_budget_compressor.py
+
+Output: only pytest's pass / fail report (submission/output_tests.txt has ours).
+Where it fits: not part of the results; it checks budget_compressor.py.
 """
 import unittest
 from budget_compressor import select_under_budget

@@ -1,9 +1,15 @@
 """Data, prompts and scoring for Anupama's evaluator (evaluate_qwen_hotpot.py).
 
+Group members: Madhumita, Swapnanil and Anupama (CS6120 NLP project: prompt compression on HotpotQA)
+
 It rebuilds the notebook's exact train / dev / test split, checks it against the question ids the notebook
 saved, and picks the evaluator's questions: the first N_TEST test questions in the notebook's order, and N_DEV
 dev questions for choosing the instruction. It also audits how many gold paragraphs of each question already
 appear somewhere in our training data, and it holds the prompt templates and the EM / F1 scoring.
+
+Output: nothing on its own. evaluate_qwen_hotpot.py's prepare stage uses it to write question_ids.json and the
+overlap audit (paragraph_overlap.csv) next to its other files.
+Where it fits: the data and scoring layer of Anupama's evaluator; nothing else imports it.
 """
 
 import csv

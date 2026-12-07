@@ -1,8 +1,13 @@
 """Tests for relevance_model.py: the data checks, metrics, settings and the model wrapper.
 
+Group members: Madhumita, Swapnanil and Anupama (CS6120 NLP project: prompt compression on HotpotQA)
+
 Offline: no pretrained model is downloaded and nothing is fine-tuned.
 
     py -3.12 -m pytest -q test_relevance_model.py
+
+Output: only pytest's pass / fail report (submission/output_tests.txt has ours).
+Where it fits: not part of the results; it checks relevance_model.py, the shared code of Madhumita's pipeline.
 """
 import importlib.util
 import json

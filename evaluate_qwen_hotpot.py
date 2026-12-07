@@ -1,11 +1,19 @@
 """Anupama's evaluator: our MiniLM against a dense retriever, with two Qwen readers.
 
+Group members: Madhumita, Swapnanil and Anupama (CS6120 NLP project: prompt compression on HotpotQA)
+
 Each test question is answered from its full prompt, from its gold paragraphs (oracle), and from the top k = 1-5
 paragraphs picked by either our fine-tuned MiniLM ("cross") or a dense retriever that never saw HotpotQA
 ("dense"). Two readers answer everything: Qwen2.5-3B-Instruct and Qwen3-4B with thinking off. The instruction
 is picked on dev questions only. Every ranking and answer is saved to an SQLite file as soon as it's made, so
 an interrupted stage simply continues when you run it again. The stages, in order: prepare; rank and pilot;
 rank and dev; freeze; rank and test; report. QWEN_HOTPOT_EVALUATION.md has the exact commands.
+
+Output: results/qwen_hotpot_1500/ (the name follows N_TEST): the SQLite store with every ranking and answer, the
+pilot / dev / test CSV and JSON files, test_answers.csv, test_aggregate.csv, primary_comparisons.csv and the chart
+accuracy_vs_token_reduction.png.
+Where it fits: a separate check that runs after the main sweep. It needs the best MiniLM that run_experiments.py
+saved (models/minilm-hotpotqa-best) and the answers of the best run in results/experiments.csv.
 """
 
 import argparse

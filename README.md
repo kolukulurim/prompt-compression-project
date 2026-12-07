@@ -22,6 +22,19 @@ NLP (CS6120) project by **Madhumita, Swapnanil and Anupama**. Long prompts are e
 
 Everything is in [`relevance_classifier.ipynb`](relevance_classifier.ipynb). [`run_experiments.py`](run_experiments.py) runs the whole notebook once per hyper-parameter setting. Anupama's separate evaluator, [`evaluate_qwen_hotpot.py`](evaluate_qwen_hotpot.py), compares our fine-tuned MiniLM with a dense selector using two Qwen readers (see *Results*). Madhumita's hard-negative pipeline ([`relevance_model.py`](relevance_model.py) and the scripts next to it) trains the same MiniLM with extra weight on the most convincing distractors (see *Hard-negative mining*).
 
+### Pipeline at a glance
+
+1. **Data** (Sections 1–4): HotpotQA's distractor setting, split by question into train / dev / test, then one row per (question, paragraph) pair.
+2. **Baselines** (Sections 5, 7): TF-IDF + logistic regression, and BM25.
+3. **Relevance model** (Section 8): fine-tune the MiniLM cross-encoder. `run_experiments.py` runs the notebook once per setting and keeps the model with the best dev top-2.
+4. **Compression and answer test** (Sections 9, 9b): keep each question's top-k paragraphs, let a reader LLM answer, and compare EM / F1 and prompt tokens with the full prompt (McNemar tests).
+5. **Report** (Sections 10–11): one row per run in `results/experiments.csv`, then the wrap-up and charts.
+
+Two side pipelines use the same split:
+
+- **Madhumita's hard negatives:** `prepare_relevance_data.py` → `mine_hard_negatives.py` → `train_relevance_classifier.py` → `evaluate_relevance_classifier.py` → `link_hard_negative_model.py`, then the notebook tests her model as `r8_hard_negatives`.
+- **Anupama's evaluator:** `evaluate_qwen_hotpot.py` compares our MiniLM with a dense retriever, using two Qwen readers.
+
 ## Metrics
 
 **(A) Relevance model:** does it keep the right paragraphs?
@@ -470,6 +483,26 @@ py -3.12 run_experiments.py r4_len384    # a single run
 - Section 9 needs a CUDA GPU (~6 GB download for SmolLM3, ~8 GB for Qwen3-4B and Nemotron, ~16 GB for Gemma 4 E4B). If memory is tight, lower `GEN_MAX_BATCH_TOKENS`.
 - Delete `results/e2e_cache_*.jsonl` to force every answer to regenerate.
 
+## How to replicate our results
+
+Run these in order from the repository root, after *Setup*:
+
+1. **MiniLM sweep:** trains the 5 MiniLM runs, picks the best on dev and saves it to `models/minilm-hotpotqa-best/`.
+   ```bash
+   py -3.12 run_experiments.py --fresh r1_baseline r2_bs16 r3_bs64_lr4e-5 r4_len384 r7_bs64_lr3e-5_4ep
+   ```
+2. **Madhumita's hard-negative model:** the commands under *Hard-negative mining* (export, mine with the best MiniLM, train, link, evaluate).
+3. **Reader runs:** no training. `r6`, `r9` and `r10` reuse the best MiniLM, and `r8` uses Madhumita's model.
+   ```bash
+   py -3.12 run_experiments.py r6_qwen3_4b r8_hard_negatives r9_gemma4_e4b r10_nemotron3_nano_4b
+   ```
+4. **Anupama's evaluator:** the stages in [`QWEN_HOTPOT_EVALUATION.md`](QWEN_HOTPOT_EVALUATION.md), in order. Give it a new `--out` folder, since `results/qwen_hotpot_1500/` already holds our run.
+5. **Wrap-up:** open the notebook and run Section 11. It only reads the saved results, so it shows the key numbers and charts for everything above.
+
+**Without retraining:** download our two fine-tuned models (links in [`submission/links.txt`](submission/links.txt)) into `models/` and skip steps 1 and 2. For the SmolLM3 results, set `TRAIN_MINILM = False` in the notebook's settings cell and Run All; then do steps 3–5.
+
+**Only checking our numbers:** everything is saved. That means `results/experiments.csv`, `results/runs/`, `results/qwen_hotpot_1500/`, the executed notebooks in `experiments/`, and the run logs in `submission/output_*.txt`.
+
 ## Compute and run times
 
 Hardware: one RTX 5070 Ti (16 GB VRAM), Intel Core Ultra 7 265KF, 32 GB RAM. Software: Python 3.12.10, torch 2.11.0 (CUDA 12.8), transformers 5.17.0.
@@ -510,7 +543,7 @@ experiments/                          executed notebook of each run (r1–r4, r6
 results/experiments.csv               one row per run: settings, metrics, timings, peak VRAM
 results/runs/                         per-run LLM answers (test and dev) and accuracy-vs-tokens plot
 results/e2e_cache_*.jsonl             cached LLM answers (git-ignored)
-models/minilm-hotpotqa-best/          the best fine-tuned MiniLM + best_run.json (git-ignored)
+models/minilm-hotpotqa-best/          the best fine-tuned MiniLM + best_run.json (git-ignored; link in submission/links.txt)
 evaluate_qwen_hotpot.py               Anupama's separate evaluator: dense vs fine-tuned selector, two Qwen readers
 qwen_hotpot_data.py                   its split rebuild, prompts and scoring
 QWEN_HOTPOT_EVALUATION.md             how to run it and what it writes
@@ -525,10 +558,13 @@ evaluate_relevance_classifier.py      relevance metrics for a saved checkpoint
 budget_compressor.py                  keeps the best paragraphs that fit a token budget
 link_hard_negative_model.py           writes best_run.json for a checkpoint of that pipeline (notebook link)
 reader_memory_fixes.py                memory fixes for the Gemma 4 and Nemotron readers (r9, r10), incl. the Mamba kernels
-models/minilm-hard-negatives/         her trained model; best/ holds the chosen epoch + best_run.json (git-ignored)
+models/minilm-hard-negatives/         her trained model; best/ holds the chosen epoch + best_run.json (git-ignored;
+                                      link in submission/links.txt)
 results/r8_hard_negatives_*/          its dev and test relevance metrics (the per-pair scores are git-ignored)
 data/model_pairs/                     the exported pairs (git-ignored)
 test_*.py                             the pipeline's offline tests (pytest)
+submission/                           the course files: github, llms_usage, contributions, links, unshareable_data,
+                                      other, and output_*.txt (cleaned run logs and test results; the raw logs are git-ignored)
 ```
 
 ## What's next

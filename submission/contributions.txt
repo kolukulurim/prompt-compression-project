@@ -1,0 +1,33 @@
+Contributions
+Madhumita, Swapnanil and Anupama, CS6120 prompt compression project
+
+Madhumita
+- Built the hard-negative pipeline: prepare_relevance_data.py, mine_hard_negatives.py, train_relevance_classifier.py,
+  evaluate_relevance_classifier.py and the shared relevance_model.py, with its 23 offline tests.
+- Wrote budget_compressor.py (picking paragraphs by a token budget instead of a fixed k, ready for future work).
+- Her hard-negative MiniLM runs end to end in the notebook as r8_hard_negatives, compared against our best model.
+
+Anupama
+- Built the separate evaluator (evaluate_qwen_hotpot.py, qwen_hotpot_data.py, QWEN_HOTPOT_EVALUATION.md). It tests
+  our fine-tuned MiniLM against a dense retriever that never saw HotpotQA, with two Qwen readers, on the notebook's
+  exact split, and picks its prompt on dev questions only.
+- That gave us an independent second check of the main result (+9.9 and +11.7 EM points at k = 2).
+
+Swapnanil
+- The main notebook (relevance_classifier.ipynb): data and split, the TF-IDF and BM25 baselines, the manual review
+  sheet, MiniLM fine-tuning, the end-to-end answer test, the significance tests and the wrap-up.
+- run_experiments.py and the hyper-parameter sweep, and the reader runs with Qwen3-4B, Gemma 4 and Nemotron
+  (including reader_memory_fixes.py).
+- Ran the long GPU runs, connected everyone's parts (link_hard_negative_model.py) and wrote the README.
+
+How we made sure everyone knew every part
+- Our parts depend on each other. Madhumita's pipeline and Anupama's evaluator both rebuild the notebook's exact
+  split and read its saved model, and the notebook runs Madhumita's model as r8. So each of us had to understand
+  the notebook's data, split and prompt format, not just our own piece.
+- Everything went in through pull requests on GitHub, so the others could see and look over every change before
+  it was merged.
+- When one of us changed someone else's code, we messaged them what changed and why (for example the evaluator
+  fixes we sent Anupama).
+- Before submitting we did a code review of the whole project. Every notebook cell and script got a plain-language
+  header first, so Madhumita and Anupama could go through the parts they hadn't written, ask questions and point
+  out anything unclear, which we then fixed.
