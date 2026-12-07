@@ -1,5 +1,5 @@
 LLM usage
-Madhumita, Swapnanil and Anupama, CS6120 prompt compression project
+Madhumita Kolukuluri, Swapnanil Bala and Anupama Kolsur, CS6120 prompt compression project
 
 The LLM we used was Claude (through Claude Code in VS Code). We used it a bit all through the project, but mostly
 in the second half (mid November to early December), when the runs got bigger and the problems got a lot harder.
