@@ -1,6 +1,6 @@
 """Score a saved MiniLM on the dev or test pairs and report how well it ranks the paragraphs.
 
-Group members: Madhumita, Swapnanil and Anupama (CS6120 NLP project: prompt compression on HotpotQA)
+Group members: Madhumita Kolukuluri, Swapnanil Bala and Anupama Kolsur (CS6120, prompt compression on HotpotQA)
 
 No training and no answering LLM: this only measures the relevance model (accuracy, precision, recall and "all
 gold in top-k" for each k, overall and per question type). If the checkpoint recorded its split, it refuses

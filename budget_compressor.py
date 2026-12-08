@@ -1,6 +1,6 @@
 """Pick paragraphs to fit a token budget, instead of keeping a fixed number k (ready, but not used in our runs yet).
 
-Group members: Madhumita, Swapnanil and Anupama (CS6120 NLP project: prompt compression on HotpotQA)
+Group members: Madhumita Kolukuluri, Swapnanil Bala and Anupama Kolsur (CS6120, prompt compression on HotpotQA)
 
 The notebook always keeps a fixed number of paragraphs (k = 1-5). This module keeps adding the best-scored
 paragraphs for as long as the whole prompt still fits in a token budget, so a few long paragraphs can't blow up

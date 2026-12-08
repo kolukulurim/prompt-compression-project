@@ -1,6 +1,6 @@
 """The shared code of Madhumita's hard-negative pipeline: data checks, the MiniLM model, metrics and training.
 
-Group members: Madhumita, Swapnanil and Anupama (CS6120 NLP project: prompt compression on HotpotQA)
+Group members: Madhumita Kolukuluri, Swapnanil Bala and Anupama Kolsur (CS6120, prompt compression on HotpotQA)
 
 mine_hard_negatives.py, train_relevance_classifier.py and evaluate_relevance_classifier.py all import from here,
 so the rules live in one place:

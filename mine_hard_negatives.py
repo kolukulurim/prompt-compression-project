@@ -1,6 +1,6 @@
 """Find the most convincing distractor of training questions (a "hard negative") for Madhumita's training.
 
-Group members: Madhumita, Swapnanil and Anupama (CS6120 NLP project: prompt compression on HotpotQA)
+Group members: Madhumita Kolukuluri, Swapnanil Bala and Anupama Kolsur (CS6120, prompt compression on HotpotQA)
 
 A hard negative is a paragraph that isn't gold but that the model finds very relevant: the mistakes most worth
 practising on. For each of N random training questions, this picks the distractor the given MiniLM scores

@@ -1,6 +1,6 @@
 """Data, prompts and scoring for Anupama's evaluator (evaluate_qwen_hotpot.py).
 
-Group members: Madhumita, Swapnanil and Anupama (CS6120 NLP project: prompt compression on HotpotQA)
+Group members: Madhumita Kolukuluri, Swapnanil Bala and Anupama Kolsur (CS6120, prompt compression on HotpotQA)
 
 It rebuilds the notebook's exact train / dev / test split, checks it against the question ids the notebook
 saved, and picks the evaluator's questions: the first N_TEST test questions in the notebook's order, and N_DEV

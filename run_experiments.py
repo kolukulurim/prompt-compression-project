@@ -1,6 +1,6 @@
 """Run the whole notebook once per experiment ("run"), each time with that run's settings.
 
-Group members: Madhumita, Swapnanil and Anupama (CS6120 NLP project: prompt compression on HotpotQA)
+Group members: Madhumita Kolukuluri, Swapnanil Bala and Anupama Kolsur (CS6120, prompt compression on HotpotQA)
 
 relevance_classifier.ipynb keeps every setting in one cell (Section 0). This script uses papermill to run the
 notebook from top to bottom once for every run in RUNS below, with that run's settings swapped in. Each run
