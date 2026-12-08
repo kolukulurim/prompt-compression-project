@@ -1,6 +1,6 @@
 """Make Madhumita's hard-negative MiniLM usable by the notebook and Anupama's evaluator.
 
-Group members: Madhumita, Swapnanil and Anupama (CS6120 NLP project: prompt compression on HotpotQA)
+Group members: Madhumita Kolukuluri, Swapnanil Bala and Anupama Kolsur (CS6120, prompt compression on HotpotQA)
 
 train_relevance_classifier.py saves its model together with its own report files. The notebook (with
 TRAIN_MINILM = False and MINILM_DIR set to that model) and Anupama's evaluator expect a best_run.json next to

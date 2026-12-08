@@ -1,6 +1,6 @@
 """Train a MiniLM relevance model, optionally with extra weight on hard negatives (Madhumita's pipeline).
 
-Group members: Madhumita, Swapnanil and Anupama (CS6120 NLP project: prompt compression on HotpotQA)
+Group members: Madhumita Kolukuluri, Swapnanil Bala and Anupama Kolsur (CS6120, prompt compression on HotpotQA)
 
 It trains the same cross-encoder as the notebook (cross-encoder/ms-marco-MiniLM-L-6-v2, with the same defaults)
 on the exported pair files, keeps the epoch with the best dev "all gold in top-k" and saves it to

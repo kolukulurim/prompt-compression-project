@@ -1,19 +1,19 @@
 Contributions
-Madhumita, Swapnanil and Anupama, CS6120 prompt compression project
+Madhumita Kolukuluri, Swapnanil Bala and Anupama Kolsur, CS6120 prompt compression project
 
-Madhumita
+Madhumita Kolukuluri
 - Built the hard-negative pipeline: prepare_relevance_data.py, mine_hard_negatives.py, train_relevance_classifier.py,
   evaluate_relevance_classifier.py and the shared relevance_model.py, with its 23 offline tests.
 - Wrote budget_compressor.py (picking paragraphs by a token budget instead of a fixed k, ready for future work).
 - Her hard-negative MiniLM runs end to end in the notebook as r8_hard_negatives, compared against our best model.
 
-Anupama
+Anupama Kolsur
 - Built the separate evaluator (evaluate_qwen_hotpot.py, qwen_hotpot_data.py, QWEN_HOTPOT_EVALUATION.md). It tests
   our fine-tuned MiniLM against a dense retriever that never saw HotpotQA, with two Qwen readers, on the notebook's
   exact split, and picks its prompt on dev questions only.
 - That gave us an independent second check of the main result (+9.9 and +11.7 EM points at k = 2).
 
-Swapnanil
+Swapnanil Bala
 - The main notebook (relevance_classifier.ipynb): data and split, the TF-IDF and BM25 baselines, the manual review
   sheet, MiniLM fine-tuning, the end-to-end answer test, the significance tests and the wrap-up.
 - run_experiments.py and the hyper-parameter sweep, and the reader runs with Qwen3-4B, Gemma 4 and Nemotron

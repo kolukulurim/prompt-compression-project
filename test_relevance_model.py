@@ -1,6 +1,6 @@
 """Tests for relevance_model.py: the data checks, metrics, settings and the model wrapper.
 
-Group members: Madhumita, Swapnanil and Anupama (CS6120 NLP project: prompt compression on HotpotQA)
+Group members: Madhumita Kolukuluri, Swapnanil Bala and Anupama Kolsur (CS6120, prompt compression on HotpotQA)
 
 Offline: no pretrained model is downloaded and nothing is fine-tuned.
 

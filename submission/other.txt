@@ -1,5 +1,5 @@
 Other things worth knowing
-Madhumita, Swapnanil and Anupama, CS6120 prompt compression project
+Madhumita Kolukuluri, Swapnanil Bala and Anupama Kolsur, CS6120 prompt compression project
 
 - Hardware: everything ran on one RTX 5070 Ti (16 GB VRAM) under Windows 11. The answer test (notebook Section 9)
   needs a CUDA GPU. Sections 1-8 also run on a CPU, but very slowly on the full dataset. Run times are in the

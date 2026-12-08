@@ -1,5 +1,5 @@
 Links
-Madhumita, Swapnanil and Anupama, CS6120 prompt compression project
+Madhumita Kolukuluri, Swapnanil Bala and Anupama Kolsur, CS6120 prompt compression project
 
 Repository
 https://github.com/kolukulurim/prompt-compression-project

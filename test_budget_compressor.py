@@ -1,6 +1,6 @@
 """Tests for budget_compressor.py: pure Python, no models.
 
-Group members: Madhumita, Swapnanil and Anupama (CS6120 NLP project: prompt compression on HotpotQA)
+Group members: Madhumita Kolukuluri, Swapnanil Bala and Anupama Kolsur (CS6120, prompt compression on HotpotQA)
 
     py -3.12 -m pytest -q test_budget_compressor.py
 

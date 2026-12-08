@@ -1,6 +1,6 @@
 """Memory fixes that let two bigger readers, Gemma 4 E4B (r9) and Nemotron 3 Nano 4B (r10), run on our 16 GB GPU.
 
-Group members: Madhumita, Swapnanil and Anupama (CS6120 NLP project: prompt compression on HotpotQA)
+Group members: Madhumita Kolukuluri, Swapnanil Bala and Anupama Kolsur (CS6120, prompt compression on HotpotQA)
 
 Without them, long prompts need far more GPU memory than they should. The notebook (Section 9) applies the fixes
 only to these two model types, so runs r1-r8 keep exactly the code they ran with. None of them change the maths:

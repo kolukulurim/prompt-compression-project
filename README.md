@@ -1,6 +1,6 @@
 # Prompt Compression with Relevance Maintainer
 
-NLP (CS6120) project by **Madhumita, Swapnanil and Anupama**. Long prompts are expensive and mostly noise. We train a **relevance classifier** that scores each context paragraph against the question, so a prompt can be cut to its top-*k* paragraphs **without losing what is needed to answer it**.
+NLP (CS6120) project by **Madhumita Kolukuluri, Swapnanil Bala and Anupama Kolsur**. Long prompts are expensive and mostly noise. We train a **relevance classifier** that scores each context paragraph against the question, so a prompt can be cut to its top-*k* paragraphs **without losing what is needed to answer it**.
 
 **Main result** (1,500-question run on 2026-12-01, HotpotQA, best MiniLM `r4_len384`): the fine-tuned MiniLM keeps both gold paragraphs in its top 2 for **90.0%** of test questions (BM25: 25.9%). Cutting the prompt to those 2 paragraphs removes **76–77% of the tokens** and **raises** answer accuracy for three of our four readers, on 1,500 test and 1,500 dev questions, all significant after correction (McNemar + Holm): SmolLM3-3B 49.8% → 55.8% EM on test (+6.0), Qwen3-4B +3.7 and Gemma 4 E4B +8.7. The best reader is **Nemotron 3 Nano 4B**: 77.1% with the full prompt, only 1 point below its oracle, so distractors barely hurt it and its top 2 costs 2.4 points on test (3.1 on dev). Its top 4 matches the full prompt with **59% fewer tokens**, at 77.9%, the best test EM of any compressed prompt (only its oracle, at 78.1%, does better). Each correct answer costs **4–5× fewer prompt tokens** at k = 2. Anupama's evaluator finds +9.9 and +11.7 points with two Qwen readers. Madhumita's hard-negative training reaches the same level (90.3% dev top-2 vs 90.5%), but not higher.
 
@@ -565,7 +565,16 @@ data/model_pairs/                     the exported pairs (git-ignored)
 test_*.py                             the pipeline's offline tests (pytest)
 submission/                           the course files: github, llms_usage, contributions, links, unshareable_data,
                                       other, and output_*.txt (cleaned run logs and test results; the raw logs are git-ignored)
+*.txt (except requirements.txt)       copies of the submission/ files in the root, as the course asks
 ```
+
+## Limitations
+
+- **One tidy dataset.** HotpotQA always has exactly 2 gold paragraphs out of 10, and its distractors are picked on purpose. Real prompts are messier, so the best k could be different there.
+- **A sample for the answer tests.** MiniLM's ranking is scored on all 19,571 test questions, but the readers answer 1,500 test and 1,500 dev questions. On 1,500 questions a difference of a couple of points can still be luck, which is why every gain is checked with McNemar's test.
+- **One seed per setting.** The five sweep runs land between 90.0% and 90.5% dev top-2, and `r4_len384` beats `r1_baseline` by just 2 of the 3,915 dev questions. It came out on top, but we can't call it a better setting.
+- **Exact Match is strict.** A right answer worded differently counts as wrong, which is why answer F1 is reported too.
+- **A fixed k and small readers.** Every question keeps the same number of paragraphs, while Nemotron needs 4 where the others do best with 2; `budget_compressor.py` would handle that but is untested. All readers are 3–4B models on one 16 GB GPU, and since Nemotron is barely bothered by distractors, the gains from compression could shrink with bigger models.
 
 ## What's next
 

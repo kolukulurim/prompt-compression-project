@@ -1,6 +1,6 @@
 """Anupama's evaluator: our MiniLM against a dense retriever, with two Qwen readers.
 
-Group members: Madhumita, Swapnanil and Anupama (CS6120 NLP project: prompt compression on HotpotQA)
+Group members: Madhumita Kolukuluri, Swapnanil Bala and Anupama Kolsur (CS6120, prompt compression on HotpotQA)
 
 Each test question is answered from its full prompt, from its gold paragraphs (oracle), and from the top k = 1-5
 paragraphs picked by either our fine-tuned MiniLM ("cross") or a dense retriever that never saw HotpotQA

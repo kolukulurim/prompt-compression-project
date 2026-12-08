@@ -1,6 +1,6 @@
 """Export the notebook's train / dev / test questions as pair files for Madhumita's training scripts.
 
-Group members: Madhumita, Swapnanil and Anupama (CS6120 NLP project: prompt compression on HotpotQA)
+Group members: Madhumita Kolukuluri, Swapnanil Bala and Anupama Kolsur (CS6120, prompt compression on HotpotQA)
 
 It rebuilds exactly the same split as the notebook's Section 3 (same dataset, seed and fractions) and writes one
 row per (question, paragraph) pair, in the same text format as the notebook, to train.jsonl, dev.jsonl and
