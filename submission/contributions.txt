@@ -14,8 +14,8 @@ Anupama Kolsur
 - That gave us an independent second check of the main result (+9.9 and +11.7 EM points at k = 2).
 
 Swapnanil Bala
-- The main notebook (relevance_classifier.ipynb): data and split, the TF-IDF and BM25 baselines, the manual review
-  sheet, MiniLM fine-tuning, the end-to-end answer test, the significance tests and the wrap-up.
+- The main notebook (relevance_classifier.ipynb): data and split, the TF-IDF and BM25 baselines, MiniLM
+  fine-tuning, the end-to-end answer test, the significance tests and the wrap-up.
 - run_experiments.py and the hyper-parameter sweep, and the reader runs with Qwen3-4B, Gemma 4 and Nemotron
   (including reader_memory_fixes.py).
 - Ran the long GPU runs, connected everyone's parts (link_hard_negative_model.py) and wrote the README.

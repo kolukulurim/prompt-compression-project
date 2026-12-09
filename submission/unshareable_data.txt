@@ -1,5 +1,4 @@
 Unshareable data
 Madhumita Kolukuluri, Swapnanil Bala and Anupama Kolsur, CS6120 prompt compression project
 
-None. Everything we used is public: HotpotQA (CC BY-SA 4.0) and public models from Hugging Face. The manual review
-sheets in data/ only hold HotpotQA questions and our own notes.
+None. Everything we used is public: HotpotQA (CC BY-SA 4.0) and public models from Hugging Face.

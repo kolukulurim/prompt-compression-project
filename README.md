@@ -12,7 +12,7 @@ NLP (CS6120) project by **Madhumita Kolukuluri, Swapnanil Bala and Anupama Kolsu
 | 1–2 | Install dependencies, download and inspect HotpotQA |
 | 3–4 | Whole dataset (97,852 questions), **80/20 train/test split by question** with a 5% dev set held out of train, expanded into paragraph pairs |
 | 5 | Baseline: TF-IDF + logistic regression |
-| 6 | Export 66 random questions to Excel for manual review |
+| 6 | *Dropped (an early manual-review export we no longer use). The other section numbers stay the same, so they match the saved runs.* |
 | 7 | Baseline: BM25 ranking |
 | 8 | Fine-tune the `cross-encoder/ms-marco-MiniLM-L-6-v2` cross-encoder, compare all models, compression demo |
 | 9 | **End-to-end test:** a local LLM (`SmolLM3-3B`, or another reader per run) answers 1,500 test questions from full, oracle, random, BM25 and MiniLM prompts (k = 1–5). Exact Match / F1 against tokens saved, with McNemar significance tests |
@@ -92,10 +92,6 @@ There are two separate models: the **relevance model** we train (it only scores 
 
 - **TF-IDF + logistic regression:** element-wise product of the question and paragraph TF-IDF vectors (uni/bigrams, fitted on train only) plus their cosine similarity, `class_weight="balanced"`. Word overlap only.
 - **BM25:** unsupervised (`k1 = 1.5`, `b = 0.75`), with IDF computed over the whole dataset. Scored on the test questions like the other models, and on the whole dataset as a check.
-
-### Manual review sheet (Section 6)
-
-`data/hotpotqa_66_manual_review.xlsx` holds 66 random questions with their evidence sentences, all 10 paragraphs tagged **★ RELEVANT** or *distractor*, and an empty `notes` column. The notebook never overwrites it.
 
 ### MiniLM cross-encoder (Section 8)
 
@@ -536,8 +532,6 @@ Hardware: one RTX 5070 Ti (16 GB VRAM), Intel Core Ultra 7 265KF, 32 GB RAM. Sof
 relevance_classifier.ipynb            main notebook (Sections 0–11); Sections 1–10 show the outputs of r4_len384,
                                       Section 11 the summary of the 1,500-question run
 run_experiments.py                    runs the notebook once per run setting (papermill)
-data/hotpotqa_66_manual_review.xlsx   66-question sheet for manual notes (never overwritten by the notebook)
-data/hotpotqa_250_manual_review.xlsx  older 250-question sheet from run 0's 30% sample
 requirements.txt
 experiments/                          executed notebook of each run (r1–r4, r6–r10; r5_2epochs from the previous sweep)
 results/experiments.csv               one row per run: settings, metrics, timings, peak VRAM

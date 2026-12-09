@@ -62,9 +62,6 @@ desktop.ini
 .vscode/
 .idea/
 
-# Excel lock files created while a workbook is open
-~$*.xlsx
-
 # ---- Local only (not shared yet) ----
 /paper/
 project_overview.pdf
